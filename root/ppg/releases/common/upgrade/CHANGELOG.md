@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [common-upgrade-4] - 2026-11-30
+
+### Added
+<!-- TODO: fill in manually -->
+
+### Changed
+<!-- TODO: fill in manually -->
+
 ## [common-upgrade-3] - 2026-11-26
 
 ### Added
