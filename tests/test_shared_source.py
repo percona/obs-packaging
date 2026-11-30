@@ -353,3 +353,30 @@ def test_git_pathspecs_symlinked_package_with_obs_link(tmp_path):
     link = proj / "pkg"
     link.symlink_to("../_shared/pkg")
     assert _package_pathspecs(link) == [link, pkg_target, scripts]
+
+
+def test_git_pathspecs_follow_links_nested_in_obs(tmp_path):
+    upgrade = tmp_path / "root/ppg/staging/common/upgrade"
+    shared = upgrade / "_shared/upgrade-scripts"
+    shared.mkdir(parents=True)
+    lib = upgrade / "_shared/lib"
+    lib.mkdir()
+    # a link inside the shared tree is relative to the tree's real location
+    (shared / "lib").symlink_to("../lib")
+    obs = upgrade / "containers/img/obs"
+    (obs / "extra").mkdir(parents=True)
+    (obs / "extra/other").symlink_to("../../../../_shared/lib")
+    (obs / "upgrade-scripts").symlink_to("../../../_shared/upgrade-scripts")
+    assert _package_pathspecs(obs.parent) == [obs.parent, lib, shared]
+
+
+def test_git_pathspecs_tolerate_broken_obs_links(tmp_path):
+    obs = tmp_path / "root/ppg/staging/17/pkg/obs"
+    (obs / "sub").mkdir(parents=True)
+    (obs / "sub/loop").symlink_to("..")
+    (obs / "gone").symlink_to("../../nowhere")
+    assert _package_pathspecs(obs.parent) == [
+        obs.parent,
+        tmp_path / "root/ppg/staging/17/nowhere",
+        obs,
+    ]

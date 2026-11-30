@@ -380,3 +380,41 @@ def test_obs_files_reach_workdir_with_macros_expanded(fake_services):
         )
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
+
+
+def test_nested_dangling_obs_link_fails_clearly(cat_services):
+    _, obs_dir, _ = cat_services
+    (obs_dir / "upgrade-scripts").mkdir()
+    (obs_dir / "upgrade-scripts" / "lib").symlink_to("../../nowhere")
+    with pytest.raises(SystemExit) as exc:
+        _run_local_services(obs_dir, cache=False)
+    assert "upgrade-scripts/lib" in str(exc.value)
+    assert "does not exist" in str(exc.value)
+
+
+def test_obs_link_loop_fails_clearly(cat_services):
+    _, obs_dir, _ = cat_services
+    (obs_dir / "upgrade-scripts").mkdir()
+    (obs_dir / "upgrade-scripts" / "again").symlink_to(".")
+    with pytest.raises(SystemExit) as exc:
+        _run_local_services(obs_dir, cache=False)
+    assert "upgrade-scripts/again" in str(exc.value)
+    assert "loops" in str(exc.value)
+
+
+def test_obs_tree_reaching_one_dir_twice_is_not_a_loop(cat_services):
+    _, obs_dir, _ = cat_services
+    shared = obs_dir.parent.parent / "shared" / "upgrade-scripts"
+    shared.mkdir(parents=True)
+    (shared / "a.sh").write_text(SCRIPT_TEXT)
+    (obs_dir / "upgrade-scripts").symlink_to(
+        os.path.relpath(shared, obs_dir), target_is_directory=True
+    )
+    (obs_dir / "more").symlink_to(
+        os.path.relpath(shared, obs_dir), target_is_directory=True
+    )
+    workdir = _run_local_services(obs_dir, cache=False)
+    try:
+        assert (workdir / "seen.txt").read_text() == SCRIPT_TEXT
+    finally:
+        shutil.rmtree(workdir, ignore_errors=True)

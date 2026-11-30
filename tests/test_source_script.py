@@ -504,3 +504,16 @@ def test_source_mode_argument_errors(srcdir, tmp_path, capsys, args, cause):
     assert cause in err
     assert err.startswith("source_script: ")
     assert len(err.strip().splitlines()) == 1
+
+
+def test_manual_cache_key_rejects_broken_obs_tree(tmp_path):
+    obs = tmp_path / "obs"
+    (obs / "sub").mkdir(parents=True)
+    (obs / "sub" / "gone").symlink_to("../../nowhere")
+    with pytest.raises(SystemExit, match="sub/gone.*does not exist"):
+        services._manual_cache_key(COMMIT, [_manual()], obs)
+
+    (obs / "sub" / "gone").unlink()
+    (obs / "sub" / "up").symlink_to("..")
+    with pytest.raises(SystemExit, match="sub/up.*loops"):
+        services._manual_cache_key(COMMIT, [_manual()], obs)
