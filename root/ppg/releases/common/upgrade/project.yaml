@@ -23,6 +23,12 @@ project-config: '# --- from root/project.yaml ---
 
   # with a "# --- from <file> ---" header.  See root/README.md.
 
+  # Only acts under rebuild="local" (a frozen unit): _aggregate packages stop
+
+  # re-copying when their source package rebuilds.
+
+  BuildFlags: aggregate-checklocal
+
   %if "%_repository" == "RockyLinux_8" || "%_repository" == "UBI_8"
 
   ExpandFlags: module:llvm-toolset-rhel8
