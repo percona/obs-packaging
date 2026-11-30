@@ -11,6 +11,7 @@
   <service name="npm_lockfile" mode="manual">
     <param name="archive">percona-pgadmin4*.obscpio</param>
     <param name="subdir">web</param>
+    <param name="yarn-lock">yarn.lock</param>
   </service>
   <service name="node_modules" mode="manual">
     <!-- obs-service-node_modules now refuses the cpio parameter unless legacy
