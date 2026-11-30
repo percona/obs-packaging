@@ -9,6 +9,7 @@ from typing import Callable
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from .linked_tree import LinkedTree, walk_linked_tree
 from .common import (
     _REPO_DIR,
     apply_env_substitution,
@@ -366,21 +367,11 @@ def _manual_cache_key(
     for svc in manual_svcs:
         digest.update(svc.get("name", "").encode())
         digest.update(_service_params_cache_key(svc).encode())
-    for src in sorted(obs_dir.iterdir()):
-        if src.is_file() and src.name != "_service":
-            digest.update(src.name.encode())
-            digest.update(hashlib.sha256(src.read_bytes()).digest())
-    for src in sorted(obs_dir.iterdir()):
-        if not src.is_dir():
+    for path in _checked_obs_tree(obs_dir).files:
+        if path == obs_dir / "_service":
             continue
-        for root, dirs, files in os.walk(src, followlinks=True):
-            dirs.sort()
-            for fname in sorted(files):
-                path = Path(root) / fname
-                if not path.is_file():
-                    continue
-                digest.update(str(path.relative_to(obs_dir)).encode())
-                digest.update(hashlib.sha256(path.read_bytes()).digest())
+        digest.update(str(path.relative_to(obs_dir)).encode())
+        digest.update(hashlib.sha256(path.read_bytes()).digest())
     return f"{commit_hash}-{digest.hexdigest()[:16]}"
 
 
@@ -388,16 +379,25 @@ def _copy_obs_subdirs(obs_dir: Path, workdir: Path) -> None:
     """Copy the ``obs/`` subdirectories (symlinks followed) into *workdir*.
 
     Copied verbatim, with no macro or env substitution, so a service can pack
-    a directory of the package.  Raises SystemExit on a dangling link.
+    a directory of the package.  Raises SystemExit on a dangling link or a
+    link loop anywhere in the tree.
     """
+    try:
+        _checked_obs_tree(obs_dir)
+    except SystemExit:
+        shutil.rmtree(workdir, ignore_errors=True)
+        raise
     for src in sorted(obs_dir.iterdir()):
         if src.is_dir():
             shutil.copytree(src, workdir / src.name, symlinks=False)
-        elif src.is_symlink() and not src.exists():
-            shutil.rmtree(workdir, ignore_errors=True)
-            raise SystemExit(
-                f"error: {src}: link target {os.readlink(src)!r} does not exist"
-            )
+
+
+def _checked_obs_tree(obs_dir: Path) -> LinkedTree:
+    """Walk *obs_dir* (symlinks followed); SystemExit on any broken link."""
+    tree = walk_linked_tree(obs_dir)
+    if tree.problems:
+        raise SystemExit("\n".join(f"error: {p}" for p in tree.problems))
+    return tree
 
 
 def _cache_entry_lookup(entry: Path) -> list[str] | None:

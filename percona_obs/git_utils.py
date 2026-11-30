@@ -5,6 +5,8 @@ import sys
 import threading
 from pathlib import Path
 
+from .linked_tree import walk_linked_tree
+
 _REPO_DIR = Path(__file__).parent.parent
 # Top of the packaging tree; mirrors common.REPO_ROOT.  Defined locally to keep
 # this module free of an import cycle with common (which imports git_utils).
@@ -62,10 +64,10 @@ def _package_pathspecs(package_path: Path) -> list[Path]:
     stays inside the worktree's own path namespace even when the checkout
     itself sits under a symlink.
 
-    Symlinks directly inside the package's ``obs/`` (e.g. a shared
-    ``upgrade-scripts`` tree) add their lexical targets too, resolved from the
-    package's real location (the link target when the package itself is a
-    symlink).
+    Symlinks anywhere under the package's ``obs/`` (e.g. a shared
+    ``upgrade-scripts`` tree, and links inside it) add their lexical targets
+    too, resolved from the package's real location (the link target when the
+    package itself is a symlink).
     """
     paths = [package_path]
     if package_path.is_symlink():
@@ -73,11 +75,11 @@ def _package_pathspecs(package_path: Path) -> list[Path]:
         paths.append(Path(target))
     obs = paths[-1] / "obs"
     if obs.is_dir():
-        for link in sorted(obs.iterdir()):
-            if link.is_symlink():
-                target_path = Path(os.path.normpath(link.parent / os.readlink(link)))
-                if target_path not in paths:
-                    paths.append(target_path)
+        # Broken links are not this caller's to report: a dangling target is
+        # still a harmless pathspec, and the upload path fails on both.
+        for _link, target_path in walk_linked_tree(obs).links:
+            if target_path not in paths:
+                paths.append(target_path)
     return paths
 
 
