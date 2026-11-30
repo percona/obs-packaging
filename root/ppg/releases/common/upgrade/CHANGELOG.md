@@ -4,6 +4,141 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [common-upgrade-4] - 2026-11-30
+
+### Added
+- percona-distribution-postgresql-upgrade-18 [container image]: add image common-upgrade-4
+  - [ubi8, ubi9, ubi10] SFCGAL 2.3.0
+  - [ubi8, ubi9] blas 3.9.0
+  - [ubi9] boost-serialization 1.75.0
+  - [ubi10] boost-serialization 1.83.0
+  - [ubi8, ubi9, ubi10] curl 8.23.0
+  - [ubi9] flexiblas 3.0.4
+  - [ubi9] flexiblas-netlib 3.0.4
+  - [ubi9] flexiblas-netlib64 3.0.4
+  - [ubi9] flexiblas-openblas-threads 3.0.4
+  - [ubi9, ubi10] gdal313-libs 3.13.3
+  - [ubi8] gdal38-libs 3.8.5
+  - [ubi8, ubi9, ubi10] geos315 3.15.0
+  - [ubi8, ubi9] lapack 3.9.0
+  - [ubi8, ubi9, ubi10] libcurl 8.23.0
+  - [ubi8, ubi9, ubi10] libgeotiff17 1.7.4
+  - [ubi9] libicu 67.1
+  - [ubi9] libproxy 0.4.15
+  - [ubi9] libqhull_r 7.2.1
+  - [ubi8, ubi9, ubi10] librttopo 1.1.0
+  - [ubi8, ubi9, ubi10] libspatialite50 5.1.0
+  - [ubi9] libusbx 1.0.30
+  - [ubi8] llvm 21.1.8
+  - [ubi8] llvm-filesystem 21.1.8
+  - [ubi8] llvm-libs 21.1.8
+  - [ubi8, ubi9, ubi10] percona-credcheck14 6.0
+  - [ubi8, ubi9, ubi10] percona-credcheck15 6.0
+  - [ubi8, ubi9, ubi10] percona-credcheck16 6.0
+  - [ubi8, ubi9, ubi10] percona-credcheck17 6.0
+  - [ubi8, ubi9, ubi10] percona-credcheck18 6.0
+  - [ubi8, ubi9, ubi10] percona-pg_cron_14 1.6.8
+  - [ubi8, ubi9, ubi10] percona-pg_cron_15 1.6.8
+  - [ubi8, ubi9, ubi10] percona-pg_cron_16 1.6.8
+  - [ubi8, ubi9, ubi10] percona-pg_cron_17 1.6.8
+  - [ubi8, ubi9, ubi10] percona-pg_cron_18 1.6.8
+  - [ubi8, ubi9, ubi10] percona-pg_oidc_validator18 1.1.0
+  - [ubi8, ubi9, ubi10] percona-pg_repack14 1.5.3
+  - [ubi8, ubi9, ubi10] percona-pg_repack15 1.5.3
+  - [ubi8, ubi9, ubi10] percona-pg_repack16 1.5.3
+  - [ubi8, ubi9, ubi10] percona-pg_repack17 1.5.3
+  - [ubi8, ubi9, ubi10] percona-pg_repack18 1.5.3
+  - [ubi8, ubi9, ubi10] percona-pg_stat_monitor14 2.4.0
+  - [ubi8, ubi9, ubi10] percona-pg_stat_monitor15 2.4.0
+  - [ubi8, ubi9, ubi10] percona-pg_stat_monitor16 2.4.0
+  - [ubi8, ubi9, ubi10] percona-pg_stat_monitor17 2.4.0
+  - [ubi8, ubi9, ubi10] percona-pg_stat_monitor18 2.4.0
+  - [ubi8, ubi9, ubi10] percona-pg_tde17 2.2.2
+  - [ubi8, ubi9, ubi10] percona-pg_tde18 2.2.2
+  - [ubi8, ubi9, ubi10] percona-pgaudit14 1.6.4
+  - [ubi8, ubi9, ubi10] percona-pgaudit14_set_user 4.3.0
+  - [ubi8, ubi9, ubi10] percona-pgaudit15 1.7.2
+  - [ubi8, ubi9, ubi10] percona-pgaudit15_set_user 4.3.0
+  - [ubi8, ubi9, ubi10] percona-pgaudit16 16.2
+  - [ubi8, ubi9, ubi10] percona-pgaudit16_set_user 4.3.0
+  - [ubi8, ubi9, ubi10] percona-pgaudit17 17.2
+  - [ubi8, ubi9, ubi10] percona-pgaudit17_set_user 4.3.0
+  - [ubi8, ubi9, ubi10] percona-pgaudit18 18.1
+  - [ubi8, ubi9, ubi10] percona-pgaudit18_set_user 4.3.0
+  - [ubi8, ubi9, ubi10] percona-pgvector_14 0.8.7
+  - [ubi8, ubi9, ubi10] percona-pgvector_14-llvmjit 0.8.7
+  - [ubi8, ubi9, ubi10] percona-pgvector_15 0.8.7
+  - [ubi8, ubi9, ubi10] percona-pgvector_15-llvmjit 0.8.7
+  - [ubi8, ubi9, ubi10] percona-pgvector_16 0.8.7
+  - [ubi8, ubi9, ubi10] percona-pgvector_16-llvmjit 0.8.7
+  - [ubi8, ubi9, ubi10] percona-pgvector_17 0.8.7
+  - [ubi8, ubi9, ubi10] percona-pgvector_17-llvmjit 0.8.7
+  - [ubi8, ubi9, ubi10] percona-pgvector_18 0.8.7
+  - [ubi8, ubi9, ubi10] percona-pgvector_18-llvmjit 0.8.7
+  - [ubi8, ubi9, ubi10] percona-postgis35_14 3.5.7
+  - [ubi8, ubi9, ubi10] percona-postgis35_14-llvmjit 3.5.7
+  - [ubi8, ubi9, ubi10] percona-postgis35_15 3.5.7
+  - [ubi8, ubi9, ubi10] percona-postgis35_15-llvmjit 3.5.7
+  - [ubi8, ubi9, ubi10] percona-postgis35_16 3.5.7
+  - [ubi8, ubi9, ubi10] percona-postgis35_16-llvmjit 3.5.7
+  - [ubi8, ubi9, ubi10] percona-postgis35_17 3.5.7
+  - [ubi8, ubi9, ubi10] percona-postgis35_17-llvmjit 3.5.7
+  - [ubi8, ubi9, ubi10] percona-postgis35_18 3.5.7
+  - [ubi8, ubi9, ubi10] percona-postgis35_18-client 3.5.7
+  - [ubi8, ubi9, ubi10] percona-postgis35_18-gui 3.5.7
+  - [ubi8, ubi9, ubi10] percona-postgis35_18-llvmjit 3.5.7
+  - [ubi8, ubi9, ubi10] percona-postgis35_18-utils 3.5.7
+  - [ubi8, ubi9, ubi10] percona-postgresql-client-common 297
+  - [ubi8, ubi9, ubi10] percona-postgresql-common 297
+  - [ubi8, ubi9, ubi10] percona-postgresql14 14.25
+  - [ubi8, ubi9, ubi10] percona-postgresql14-contrib 14.25
+  - [ubi8, ubi9, ubi10] percona-postgresql14-libs 14.25
+  - [ubi8, ubi9, ubi10] percona-postgresql14-llvmjit 14.25
+  - [ubi8, ubi9, ubi10] percona-postgresql14-server 14.25
+  - [ubi8, ubi9, ubi10] percona-postgresql15 15.20
+  - [ubi8, ubi9, ubi10] percona-postgresql15-contrib 15.20
+  - [ubi8, ubi9, ubi10] percona-postgresql15-libs 15.20
+  - [ubi8, ubi9, ubi10] percona-postgresql15-llvmjit 15.20
+  - [ubi8, ubi9, ubi10] percona-postgresql15-server 15.20
+  - [ubi8, ubi9, ubi10] percona-postgresql16 16.16
+  - [ubi8, ubi9, ubi10] percona-postgresql16-contrib 16.16
+  - [ubi8, ubi9, ubi10] percona-postgresql16-libs 16.16
+  - [ubi8, ubi9, ubi10] percona-postgresql16-llvmjit 16.16
+  - [ubi8, ubi9, ubi10] percona-postgresql16-server 16.16
+  - [ubi8, ubi9, ubi10] percona-postgresql17 17.12.1
+  - [ubi8, ubi9, ubi10] percona-postgresql17-contrib 17.12.1
+  - [ubi8, ubi9, ubi10] percona-postgresql17-libs 17.12.1
+  - [ubi8, ubi9, ubi10] percona-postgresql17-llvmjit 17.12.1
+  - [ubi8, ubi9, ubi10] percona-postgresql17-server 17.12.1
+  - [ubi8, ubi9, ubi10] percona-postgresql18 18.7.1
+  - [ubi8, ubi9, ubi10] percona-postgresql18-contrib 18.7.1
+  - [ubi8, ubi9, ubi10] percona-postgresql18-ecpg-libs 18.7.1
+  - [ubi8, ubi9, ubi10] percona-postgresql18-libs 18.7.1
+  - [ubi8, ubi9, ubi10] percona-postgresql18-llvmjit 18.7.1
+  - [ubi8, ubi9, ubi10] percona-postgresql18-server 18.7.1
+  - [ubi8, ubi9, ubi10] percona-wal2json14 2.7
+  - [ubi8, ubi9, ubi10] percona-wal2json15 2.7
+  - [ubi8, ubi9, ubi10] percona-wal2json16 2.7
+  - [ubi8, ubi9, ubi10] percona-wal2json17 2.7
+  - [ubi8, ubi9, ubi10] percona-wal2json18 2.7
+  - [ubi8] perl-DBD-Pg 3.7.4
+  - [ubi8] perl-IO-Socket-SSL 2.066
+  - [ubi8, ubi9] perl-JSON 4.03
+  - [ubi10] perl-JSON 4.10
+  - [ubi8] perl-Mozilla-CA 20160104
+  - [ubi8] perl-Net-SSLeay 1.88
+  - [ubi8] proj96 9.6.2
+  - [ubi9, ubi10] proj98 9.8.1
+  - [ubi9] qt5-qtbase 5.15.9
+  - [ubi9] qt5-qtbase-common 5.15.9
+  - [ubi9] snappy 1.1.8
+  - [ubi10] snappy 1.1.10
+
+### Changed
+#### Version updates
+- percona-distribution-postgresql-upgrade [container image]: update image common-upgrade-3 → common-upgrade-4
+  - [ubi9] added: boost-serialization 1.75.0
+
 ## [common-upgrade-3] - 2026-11-26
 
 ### Added
