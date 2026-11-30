@@ -596,6 +596,366 @@ qa:
     - true
     - false
   pipeline: docker-server-parallel-upgrade
+- matrix:
+  - WITH_POSTGIS
+  name: percona-distribution-postgresql-upgrade-18.ubi8-14-to-15
+  package: percona-distribution-postgresql-upgrade-18
+  parameters:
+    NEW_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:15:containers
+      repository: ubi8
+    NEW_SERVER_VERSION: '15.20'
+    NEW_VERSION_DOCKER_TAG: '15'
+    OLD_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:14:containers
+      repository: ubi8
+    OLD_SERVER_VERSION: '14.25'
+    OLD_VERSION_DOCKER_TAG: '14'
+    REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:15:containers
+      repository: ubi8
+    TESTING_BRANCH: main
+    UPGRADE_DOCKER_TAG: 18-17-16-15-14
+    UPGRADE_REPOSITORY:
+      image: percona-distribution-postgresql-upgrade-18
+      repository: ubi8
+    WITH_POSTGIS:
+    - true
+    - false
+  pipeline: docker-server-parallel-upgrade
+- matrix:
+  - WITH_POSTGIS
+  name: percona-distribution-postgresql-upgrade-18.ubi8-15-to-16
+  package: percona-distribution-postgresql-upgrade-18
+  parameters:
+    NEW_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:16:containers
+      repository: ubi8
+    NEW_SERVER_VERSION: '16.16'
+    NEW_VERSION_DOCKER_TAG: '16'
+    OLD_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:15:containers
+      repository: ubi8
+    OLD_SERVER_VERSION: '15.20'
+    OLD_VERSION_DOCKER_TAG: '15'
+    REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:16:containers
+      repository: ubi8
+    TESTING_BRANCH: main
+    UPGRADE_DOCKER_TAG: 18-17-16-15-14
+    UPGRADE_REPOSITORY:
+      image: percona-distribution-postgresql-upgrade-18
+      repository: ubi8
+    WITH_POSTGIS:
+    - true
+    - false
+  pipeline: docker-server-parallel-upgrade
+- matrix:
+  - WITH_POSTGIS
+  name: percona-distribution-postgresql-upgrade-18.ubi8-16-to-17
+  package: percona-distribution-postgresql-upgrade-18
+  parameters:
+    NEW_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:17:containers
+      repository: ubi8
+    NEW_SERVER_VERSION: '17.12'
+    NEW_VERSION_DOCKER_TAG: '17'
+    OLD_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:16:containers
+      repository: ubi8
+    OLD_SERVER_VERSION: '16.16'
+    OLD_VERSION_DOCKER_TAG: '16'
+    REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:17:containers
+      repository: ubi8
+    TESTING_BRANCH: main
+    UPGRADE_DOCKER_TAG: 18-17-16-15-14
+    UPGRADE_REPOSITORY:
+      image: percona-distribution-postgresql-upgrade-18
+      repository: ubi8
+    WITH_POSTGIS:
+    - true
+    - false
+  pipeline: docker-server-parallel-upgrade
+- matrix:
+  - WITH_POSTGIS
+  name: percona-distribution-postgresql-upgrade-18.ubi8-17-to-18
+  package: percona-distribution-postgresql-upgrade-18
+  parameters:
+    NEW_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:18:containers
+      repository: ubi8
+    NEW_SERVER_VERSION: '18.7'
+    NEW_VERSION_DOCKER_TAG: '18'
+    OLD_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:17:containers
+      repository: ubi8
+    OLD_SERVER_VERSION: '17.12'
+    OLD_VERSION_DOCKER_TAG: '17'
+    REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:18:containers
+      repository: ubi8
+    TESTING_BRANCH: main
+    UPGRADE_DOCKER_TAG: 18-17-16-15-14
+    UPGRADE_REPOSITORY:
+      image: percona-distribution-postgresql-upgrade-18
+      repository: ubi8
+    WITH_POSTGIS:
+    - true
+    - false
+  pipeline: docker-server-parallel-upgrade
+- matrix:
+  - WITH_POSTGIS
+  name: percona-distribution-postgresql-upgrade-18.ubi9-14-to-15
+  package: percona-distribution-postgresql-upgrade-18
+  parameters:
+    NEW_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:15:containers
+      repository: ubi9
+    NEW_SERVER_VERSION: '15.20'
+    NEW_VERSION_DOCKER_TAG: '15'
+    OLD_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:14:containers
+      repository: ubi9
+    OLD_SERVER_VERSION: '14.25'
+    OLD_VERSION_DOCKER_TAG: '14'
+    REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:15:containers
+      repository: ubi9
+    TESTING_BRANCH: main
+    UPGRADE_DOCKER_TAG: 18-17-16-15-14
+    UPGRADE_REPOSITORY:
+      image: percona-distribution-postgresql-upgrade-18
+      repository: ubi9
+    WITH_POSTGIS:
+    - true
+    - false
+  pipeline: docker-server-parallel-upgrade
+- matrix:
+  - WITH_POSTGIS
+  name: percona-distribution-postgresql-upgrade-18.ubi9-15-to-16
+  package: percona-distribution-postgresql-upgrade-18
+  parameters:
+    NEW_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:16:containers
+      repository: ubi9
+    NEW_SERVER_VERSION: '16.16'
+    NEW_VERSION_DOCKER_TAG: '16'
+    OLD_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:15:containers
+      repository: ubi9
+    OLD_SERVER_VERSION: '15.20'
+    OLD_VERSION_DOCKER_TAG: '15'
+    REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:16:containers
+      repository: ubi9
+    TESTING_BRANCH: main
+    UPGRADE_DOCKER_TAG: 18-17-16-15-14
+    UPGRADE_REPOSITORY:
+      image: percona-distribution-postgresql-upgrade-18
+      repository: ubi9
+    WITH_POSTGIS:
+    - true
+    - false
+  pipeline: docker-server-parallel-upgrade
+- matrix:
+  - WITH_POSTGIS
+  name: percona-distribution-postgresql-upgrade-18.ubi9-16-to-17
+  package: percona-distribution-postgresql-upgrade-18
+  parameters:
+    NEW_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:17:containers
+      repository: ubi9
+    NEW_SERVER_VERSION: '17.12'
+    NEW_VERSION_DOCKER_TAG: '17'
+    OLD_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:16:containers
+      repository: ubi9
+    OLD_SERVER_VERSION: '16.16'
+    OLD_VERSION_DOCKER_TAG: '16'
+    REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:17:containers
+      repository: ubi9
+    TESTING_BRANCH: main
+    UPGRADE_DOCKER_TAG: 18-17-16-15-14
+    UPGRADE_REPOSITORY:
+      image: percona-distribution-postgresql-upgrade-18
+      repository: ubi9
+    WITH_POSTGIS:
+    - true
+    - false
+  pipeline: docker-server-parallel-upgrade
+- matrix:
+  - WITH_POSTGIS
+  name: percona-distribution-postgresql-upgrade-18.ubi9-17-to-18
+  package: percona-distribution-postgresql-upgrade-18
+  parameters:
+    NEW_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:18:containers
+      repository: ubi9
+    NEW_SERVER_VERSION: '18.7'
+    NEW_VERSION_DOCKER_TAG: '18'
+    OLD_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:17:containers
+      repository: ubi9
+    OLD_SERVER_VERSION: '17.12'
+    OLD_VERSION_DOCKER_TAG: '17'
+    REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:18:containers
+      repository: ubi9
+    TESTING_BRANCH: main
+    UPGRADE_DOCKER_TAG: 18-17-16-15-14
+    UPGRADE_REPOSITORY:
+      image: percona-distribution-postgresql-upgrade-18
+      repository: ubi9
+    WITH_POSTGIS:
+    - true
+    - false
+  pipeline: docker-server-parallel-upgrade
+- matrix:
+  - WITH_POSTGIS
+  name: percona-distribution-postgresql-upgrade-18.ubi10-14-to-15
+  package: percona-distribution-postgresql-upgrade-18
+  parameters:
+    NEW_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:15:containers
+      repository: ubi10
+    NEW_SERVER_VERSION: '15.20'
+    NEW_VERSION_DOCKER_TAG: '15'
+    OLD_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:14:containers
+      repository: ubi10
+    OLD_SERVER_VERSION: '14.25'
+    OLD_VERSION_DOCKER_TAG: '14'
+    REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:15:containers
+      repository: ubi10
+    TESTING_BRANCH: main
+    UPGRADE_DOCKER_TAG: 18-17-16-15-14
+    UPGRADE_REPOSITORY:
+      image: percona-distribution-postgresql-upgrade-18
+      repository: ubi10
+    WITH_POSTGIS:
+    - true
+    - false
+  pipeline: docker-server-parallel-upgrade
+- matrix:
+  - WITH_POSTGIS
+  name: percona-distribution-postgresql-upgrade-18.ubi10-15-to-16
+  package: percona-distribution-postgresql-upgrade-18
+  parameters:
+    NEW_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:16:containers
+      repository: ubi10
+    NEW_SERVER_VERSION: '16.16'
+    NEW_VERSION_DOCKER_TAG: '16'
+    OLD_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:15:containers
+      repository: ubi10
+    OLD_SERVER_VERSION: '15.20'
+    OLD_VERSION_DOCKER_TAG: '15'
+    REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:16:containers
+      repository: ubi10
+    TESTING_BRANCH: main
+    UPGRADE_DOCKER_TAG: 18-17-16-15-14
+    UPGRADE_REPOSITORY:
+      image: percona-distribution-postgresql-upgrade-18
+      repository: ubi10
+    WITH_POSTGIS:
+    - true
+    - false
+  pipeline: docker-server-parallel-upgrade
+- matrix:
+  - WITH_POSTGIS
+  name: percona-distribution-postgresql-upgrade-18.ubi10-16-to-17
+  package: percona-distribution-postgresql-upgrade-18
+  parameters:
+    NEW_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:17:containers
+      repository: ubi10
+    NEW_SERVER_VERSION: '17.12'
+    NEW_VERSION_DOCKER_TAG: '17'
+    OLD_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:16:containers
+      repository: ubi10
+    OLD_SERVER_VERSION: '16.16'
+    OLD_VERSION_DOCKER_TAG: '16'
+    REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:17:containers
+      repository: ubi10
+    TESTING_BRANCH: main
+    UPGRADE_DOCKER_TAG: 18-17-16-15-14
+    UPGRADE_REPOSITORY:
+      image: percona-distribution-postgresql-upgrade-18
+      repository: ubi10
+    WITH_POSTGIS:
+    - true
+    - false
+  pipeline: docker-server-parallel-upgrade
+- matrix:
+  - WITH_POSTGIS
+  name: percona-distribution-postgresql-upgrade-18.ubi10-17-to-18
+  package: percona-distribution-postgresql-upgrade-18
+  parameters:
+    NEW_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:18:containers
+      repository: ubi10
+    NEW_SERVER_VERSION: '18.7'
+    NEW_VERSION_DOCKER_TAG: '18'
+    OLD_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:17:containers
+      repository: ubi10
+    OLD_SERVER_VERSION: '17.12'
+    OLD_VERSION_DOCKER_TAG: '17'
+    REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:18:containers
+      repository: ubi10
+    TESTING_BRANCH: main
+    UPGRADE_DOCKER_TAG: 18-17-16-15-14
+    UPGRADE_REPOSITORY:
+      image: percona-distribution-postgresql-upgrade-18
+      repository: ubi10
+    WITH_POSTGIS:
+    - true
+    - false
+  pipeline: docker-server-parallel-upgrade
 repositories:
 - archs:
   - x86_64
