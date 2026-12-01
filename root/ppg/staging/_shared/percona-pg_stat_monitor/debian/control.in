@@ -9,10 +9,10 @@ Build-Depends:
  libssl-dev,
  postgresql-server-dev-all (>= 153~) | percona-postgresql-server-dev-all (>= 153~),
 
-Package: percona-pg-stat-monitorPGVERSION
+Package: percona-pg-stat-monitor%!{PG_MAJOR_VERSION}
 Architecture: any
 Depends:
- postgresql-PGVERSION,
+ postgresql-%!{PG_MAJOR_VERSION},
  ${misc:Depends},
  ${shlibs:Depends},
 Description: enhancement query planning and execution statistics collector

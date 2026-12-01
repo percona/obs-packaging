@@ -1,6 +1,7 @@
 %define pg_version %!{PG_MAJOR_VERSION}
 %define pgminorversion %!{PG_VERSION}
 %define pg_name percona-postgresql%{pg_version}
+%define pgepoch %!{PG_EPOCH_RPM}
 
 %if 0%{?rhel} >= 8 && 0%{?rhel} <= 9
 %global gts_version 14
@@ -49,8 +50,8 @@ Vendor:         Percona, LLC
 # subpackages require each other's exact version-release (all of them pin
 # the client package, which pins -libs), so the server, contrib etc. follow
 # -devel at build time and -libs at runtime.
-BuildRequires:  %{pg_name}-devel >= %{pgminorversion}, %{pg_name} >= %{pgminorversion}
-Requires:	%{pg_name}-libs >= %{pgminorversion}
+BuildRequires:  %{pg_name}-devel >= %{pgepoch}:%{pgminorversion}, %{pg_name} >= %{pgepoch}:%{pgminorversion}
+Requires:	%{pg_name}-libs >= %{pgepoch}:%{pgminorversion}
 %endif
 %if %{pg_version} >= 19
 BuildRequires:  %{pg_name}-static

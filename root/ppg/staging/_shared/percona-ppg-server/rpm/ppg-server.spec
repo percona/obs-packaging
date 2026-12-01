@@ -1,5 +1,7 @@
 %global pgmajor %!{PG_MAJOR_VERSION}
 %global pgminorversion %!{PG_MINOR_VERSION}
+%global pgauditversion %!{PGAUDIT_VERSION}
+%global ppgcommonversion %!{POSTGRESQL_COMMON_VERSION}
 
 Summary:        Percona base selection of PostgreSQL %{pgmajor} components
 Name:           percona-ppg-server%{pgmajor}
@@ -13,10 +15,10 @@ Vendor:         Percona, LLC
 Epoch:          1
 
 Requires:       percona-postgresql%{pgmajor}-server
-Requires:       percona-postgresql-common >= %{pgmajor}.%{pgminorversion}
+Requires:       percona-postgresql-common >= 1:%{ppgcommonversion}
 Requires:       percona-postgresql%{pgmajor}-contrib
 Requires:       percona-pg-stat-monitor%{pgmajor}
-Requires:       percona-pgaudit%{pgmajor} >= %{pgmajor}.%{pgminorversion}
+Requires:       percona-pgaudit%{pgmajor} >= 1:%{pgauditversion}
 Requires:       percona-pg_repack%{pgmajor}
 Requires:       percona-wal2json%{pgmajor}
 

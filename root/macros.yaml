@@ -25,6 +25,8 @@
 - PG_19_MINOR_VERSION: 0
 - PG_19_PERCONA_PATCH_VERSION: 1
 
+- PG_EPOCH_RPM: 1
+
 # Base image of every UBI container image, one per UBI major.  The containers
 # project.yaml files pass it to the Dockerfiles as `BuildFlags:
 # dockerarg:UBI_BASE=...` on the matching ubiN repository (the Dockerfiles'

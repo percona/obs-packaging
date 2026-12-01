@@ -1,4 +1,6 @@
 %define pgmajorversion %!{PG_MAJOR_VERSION}
+%define pgminorversion %!{PG_VERSION}
+%define pgepoch %!{PG_EPOCH_RPM}
 
 %{!?llvm:%global llvm 1}
 %{!?runselftest:%global runselftest 0}
@@ -35,8 +37,8 @@ Vendor:         Percona, LLC
 # subpackages require each other's exact version-release (all of them pin
 # the client package, which pins -libs), so the server, contrib etc. follow
 # -devel at build time and -libs at runtime.
-BuildRequires:	percona-postgresql%{pgmajorversion}-devel >= %{pgminorversion}
-Requires:	percona-postgresql%{pgmajorversion}-libs%{?_isa} >= %{pgminorversion}
+BuildRequires:	percona-postgresql%{pgmajorversion}-devel >= %{pgepoch}:%{pgminorversion}
+Requires:	percona-postgresql%{pgmajorversion}-libs%{?_isa} >= %{pgepoch}:%{pgminorversion}
 %endif
 
 License:        PostgreSQL

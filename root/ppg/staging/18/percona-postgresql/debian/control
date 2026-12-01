@@ -202,7 +202,7 @@ Package: percona-postgresql-client-%!{PG_MAJOR_VERSION}
 Architecture: any
 Multi-Arch: foreign
 Depends:
- libpq5 (>= ${source:Upstream-Version}),
+ libpq5 (>= ${binary:Version}),
  postgresql-client-common (>= 182~),
  sensible-utils,
  ${misc:Depends},

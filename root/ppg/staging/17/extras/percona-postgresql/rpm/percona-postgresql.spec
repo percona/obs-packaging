@@ -75,6 +75,7 @@
 Summary:        PostgreSQL client programs and libraries
 Name:           percona-postgresql%{pgmajorversion}
 Version:        1.0
+Epoch:          1
 Release:        %!{PKG_REVISION}%{?dist}
 License:        PostgreSQL
 Group:          Productivity/Databases/Tools
@@ -262,11 +263,10 @@ Requires(preun):        systemd
 Requires(postun):       systemd
 %endif
 
-Requires:       %{name}-libs >= %{version}-%{release}
+Requires:       %{name}-libs = %{epoch}:%{version}-%{release}
 
 Requires(post): %{_sbindir}/update-alternatives
 Requires(postun):       %{_sbindir}/update-alternatives
-Epoch:          1
 
 Provides:       %{sname} = %{epoch}:%{version}-%{release}
 Provides:       %{vname} = %{epoch}:%{version}-%{release}
@@ -328,11 +328,10 @@ PostgreSQL server.
 %package server
 Summary:        The programs needed to create and run a PostgreSQL server
 Group:          Productivity/Databases/Servers
-Requires:       %{name} >= %{version}-%{release}
-Requires:       %{name}-libs >= %{version}-%{release}
+Requires:       %{name} = %{epoch}:%{version}-%{release}
+Requires:       %{name}-libs = %{epoch}:%{version}-%{release}
 Requires(pre):  /usr/sbin/useradd /usr/sbin/groupadd
 Requires:       percona-pg-telemetry%{pgmajorversion}
-Requires:       percona-pg_tde%{pgmajorversion}
 # for /sbin/ldconfig
 Requires(post):         glibc
 Requires(postun):       glibc
@@ -389,8 +388,8 @@ includes HTML version of the documentation.
 %package contrib
 Summary:        Contributed source and binaries distributed with PostgreSQL
 Group:          Productivity/Databases/Tools
-Requires:       %{name} >= %{version}-%{release}
-Requires:       %{name}-libs >= %{version}-%{release}
+Requires:       %{name} = %{epoch}:%{version}-%{release}
+Requires:       %{name}-libs = %{epoch}:%{version}-%{release}
 Provides:       postgresql-contrib >= %{version}-%{release}
 Provides:       %{vname}-contrib = %{epoch}:%{version}-%{release}
 Provides:       %{sname}-contrib = %{epoch}:%{version}-%{release}
@@ -412,9 +411,9 @@ included in the PostgreSQL distribution.
 %package devel
 Summary:        PostgreSQL development header files and libraries
 Group:          Development/Libraries/C and C++
-Requires:       %{name} >= %{version}-%{release}
-Requires:       %{name} >= %{version}-%{release}
-Requires:       %{name}-libs >= %{version}-%{release}
+Requires:       %{name} = %{epoch}:%{version}-%{release}
+Requires:       %{name} = %{epoch}:%{version}-%{release}
+Requires:       %{name}-libs = %{epoch}:%{version}-%{release}
 %if %icu
 Requires:       libicu-devel
 %endif
@@ -467,7 +466,7 @@ to develop applications which will interact with a PostgreSQL server.
 %package llvmjit
 Summary:        Just-in-time compilation support for PostgreSQL
 Group:          Productivity/Databases/Servers
-Requires:       %{name}-server >= %{version}-%{release}
+Requires:       %{name}-server = %{epoch}:%{version}-%{release}
 %if 0%{?fedora} || 0%{?rhel}
 Requires:       llvm >= 19
 %endif
@@ -495,7 +494,7 @@ goal of accelerating analytics queries.
 %package plperl
 Summary:        The Perl procedural language for PostgreSQL
 Group:          Productivity/Databases/Servers
-Requires:       %{name}-server >= %{version}-%{release}
+Requires:       %{name}-server = %{epoch}:%{version}-%{release}
 Requires:       perl(:MODULE_COMPAT_%(eval "`%{__perl} -V:version`"; echo $version))
 %ifarch ppc ppc64
 BuildRequires:  perl-devel
@@ -523,8 +522,8 @@ Install this if you want to write database functions in Perl.
 %package plpython3
 Summary:        The Python3 procedural language for PostgreSQL
 Group:          Productivity/Databases/Servers
-Requires:       %{name} >= %{version}-%{release}
-Requires:       %{name}-server >= %{version}-%{release}
+Requires:       %{name} = %{epoch}:%{version}-%{release}
+Requires:       %{name}-server = %{epoch}:%{version}-%{release}
 Obsoletes:      %{name}-pl <= %{version}-%{release}
 Provides:       postgresql-plpython3 >= %{version}-%{release}
 %if 0%{?rhel} == 7
@@ -551,8 +550,8 @@ Install this if you want to write database functions in Python 3.
 %package pltcl
 Summary:        The Tcl procedural language for PostgreSQL
 Group:          Productivity/Databases/Tools
-Requires:       %{name} >= %{version}-%{release}
-Requires:       %{name}-server >= %{version}-%{release}
+Requires:       %{name} = %{epoch}:%{version}-%{release}
+Requires:       %{name}-server = %{epoch}:%{version}-%{release}
 Requires:       tcl
 Obsoletes:      %{name}-pl <= %{version}-%{release}
 Provides:       postgresql-pltcl >= %{version}-%{release}
@@ -577,8 +576,8 @@ for the backend.
 %package test
 Summary:        The test suite distributed with PostgreSQL
 Group:          Development/Libraries/C and C++
-Requires:       %{name}-server >= %{version}-%{release}
-Requires:       %{name}-devel >= %{version}-%{release}
+Requires:       %{name}-server = %{epoch}:%{version}-%{release}
+Requires:       %{name}-devel = %{epoch}:%{version}-%{release}
 Provides:       postgresql-test >= %{version}-%{release}
 Provides:       %{vname}-test = %{epoch}:%{version}-%{release}
 Provides:       %{sname}-test = %{epoch}:%{version}-%{release}
