@@ -1373,9 +1373,10 @@ then
 fi
 
 echo "=== Verification: bundled libcurl audit ==="
-# Every PPG package is built against the Percona curl from ppg:common:deps
-# (>= 8.23.0; the recipe BuildRequires it), so the artifact must bundle
-# exactly that libcurl. Each bundled copy must carry the chroot RPM's
+# The artifact bundles the Percona curl from ppg:common:deps:tarballs
+# (>= 8.23.0; the recipe BuildRequires it) in place of the distro libcurl
+# the PPG packages are built against, so it must bundle exactly that
+# libcurl. Each bundled copy must carry the chroot RPM's
 # version string and define the CURL_OPENSSL_4 symbol version, which only
 # the Percona build has on EL (the distro libcurl is unversioned). Bytes
 # are not compared: patch_rpath rewrites the bundled copies' RUNPATH.
@@ -1388,7 +1389,7 @@ echo "=== Verification: bundled libcurl audit ==="
 LIBCURL_VER=$(rpm -q --qf '%{version}' libcurl) \
     || { echo "FATAL: libcurl RPM not installed in the chroot" >&2; exit 1; }
 if ! printf '%s\n' 8.23.0 "$LIBCURL_VER" | sort -V -C; then
-    echo "FATAL: chroot libcurl $LIBCURL_VER is older than 8.23.0 (not the ppg:common:deps build)" >&2
+    echo "FATAL: chroot libcurl $LIBCURL_VER is older than 8.23.0 (not the ppg:common:deps:tarballs build)" >&2
     exit 1
 fi
 LIBCURL_BUNDLED=$(find /opt/percona-* -name 'libcurl.so.4*' -type f)

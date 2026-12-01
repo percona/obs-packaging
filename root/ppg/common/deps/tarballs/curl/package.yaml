@@ -1,0 +1,11 @@
+title: curl 8.23.0 for the binary tarballs
+description: |
+  curl/libcurl 8.23.0 (CVE fixes; curl >= 8.22.0 requires OpenSSL >= 3.0)
+  bundled into the binary tarballs (RockyLinux 8/9.6/9) in place of the
+  distro libcurl the PPG packages are built against. This project is never
+  published and only the tarball projects path it, so this curl never
+  reaches a package repository.
+
+  Full copy of ppg:common:deps/curl (UBI only, for the container images):
+  a _link to it does not work, because that package exists only on the
+  labs instance. Keep rpm/ and obs/ identical in both.

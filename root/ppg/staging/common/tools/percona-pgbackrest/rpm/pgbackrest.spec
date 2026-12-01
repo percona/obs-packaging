@@ -37,7 +37,7 @@ Source8:        %{sname}-sshd-selinux.te
 
 BuildRequires:	gcc zlib-devel percona-postgresql%{pgmajorversion}-devel
 BuildRequires:	libzstd-devel libxml2-devel meson
-BuildRequires:	libssh2-devel libyaml-devel libcurl-devel >= 8.23.0
+BuildRequires:	libssh2-devel libyaml-devel libcurl-devel
 
 %if %sshd_selinux
 BuildRequires:        selinux-policy-devel

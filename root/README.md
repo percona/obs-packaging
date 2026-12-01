@@ -473,6 +473,18 @@ component moves here the majors list an equal-version build with a lower counter
 than the one they built themselves. Nothing breaks (same bytes, same version); the
 next upstream bump supersedes it.
 
+`curl` 8.23.0 is built for the container images and the binary tarballs only,
+never for the package repositories: its package names match the distro's, so
+shipping it replaced the OS curl/libcurl on customer hosts. `ppg:common:deps/curl`
+builds on UBI 8/9/10 only (the images install it over their own), and
+`ppg:common:deps:tarballs/curl` is an identical copy for RockyLinux 8/9.6/9 (the
+tarballs bundle it; a `_link` does not work across the boo/labs slices). The PPG
+RPM packages build on RockyLinux against the distro libcurl. The tarball's
+`libcurl >= 8.23.0` BuildRequires and its section-15 audit make sure the artifact
+bundles the Percona build. If PPG RPM packages are ever built on UBI, move the UBI
+build out of `ppg:common:deps` (which every staging repository path-prefixes) into
+a project only the container projects path.
+
 The image subprojects are `common/upgrade/containers` (the major-version upgrade
 image), `common/upgrade/extras/containers` (the custom upgrade image) and
 `common/tools/containers` (the pgbouncer/pgbackrest images). `common/upgrade` and

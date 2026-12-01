@@ -14,6 +14,9 @@ description: |
   - EL8-only portability rebuilds whose libraries the ssl1.1 tarball
     bundles (krb5 with builtin crypto, libssh with the libgcrypt
     backend): no RHEL-OpenSSL-1.1-fork symbol nodes.
+  - curl 8.23.0 (copy of ppg:common:deps/curl, which is UBI only):
+    the libcurl the tarballs bundle in place of the distro one. It must
+    never reach a package repository (it replaces the OS curl/libcurl).
   - percona-gis-compat: payload-free shim providing the distro GDAL/PROJ
     package NAMES PostGIS requires by name, so image expansion has a
     choice that `Prefer: percona-gis-compat` resolves (prjconf Ignore:
