@@ -1,10 +1,11 @@
 # Package dependency QA: the "Package deps" job of OBS Nightly QA.
 # How it works and how to read the report: docs/package-dependency-qa.md
 #
-# Three checks per staging project (isv:percona:ppg:staging:<major>):
+# Four checks per staging project (isv:percona:ppg:staging:<major>):
 #   1. parity              - RPM and Debian packages depend on the same Percona packages
 #   2. server_dependency   - every server extension depends on its PostgreSQL server package
 #   3. installable         - every package installs on every OS listed under repos:
+#   4. epoch               - versioned dependencies include the epoch of their target
 #
 # With PACKAGE_DEPS_STRICT=true, a finding fails the job unless it is listed
 # under that check's "allowed" with a reason. Only list INTENDED behaviour
@@ -133,4 +134,20 @@ installable:
   allowed: []
   #  - package: percona-example        # regular expression on the package name
   #    repo: "*"
+  #    reason: ...
+
+# ---------------------------------------------------------------------------
+# 4. Epoch: a versioned dependency on a package that has an epoch (all our
+#    server packages: RPM 1, Debian 2/3) must say the epoch, or the version is
+#    not checked: "percona-postgresql18-libs >= 18.7" is read as >= 0:18.7,
+#    and every 1:... version, 1:18.6 included, satisfies it. Reported as a bug,
+#    or as a wrong version when the version is higher than the target's own
+#    (it only installs because the epoch is missing). Minimums below every
+#    version of the target (libpq5 >= 9.0~) are not reported.
+epoch:
+  # package and dependency are regular expressions on the binary package and
+  # dependency names (architecture suffix like "(x86-64)" removed).
+  allowed: []
+  #  - package: 'percona-example1[0-9]'
+  #    dependency: "*"
   #    reason: ...

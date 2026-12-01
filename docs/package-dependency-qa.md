@@ -1,12 +1,13 @@
 # Package dependency QA
 
-Every night, before the Jenkins tests even matter, we ask three simple
+Every night, before the Jenkins tests even matter, we ask four simple
 questions about the packages in each staging project
 (`ppg:staging:14` … `ppg:staging:19`):
 
 1. **Do the RPM and the Debian package ask for the same things?**
 2. **Does every extension ask for the PostgreSQL server it belongs to?**
 3. **Can every package actually be installed on every OS we check?**
+4. **Does every versioned dependency on our packages include the epoch?**
 
 A "no" to any of them is almost always a packaging mistake that a customer
 would hit on the very first `dnf install` or `apt install`.
@@ -22,6 +23,8 @@ look at what a package *declares* it needs. So these bugs slipped through:
 | `percona-pg-tde17` installs on a machine with no PostgreSQL server (both formats) | 2 |
 | `percona-pgaudit17-llvmjit` cannot be installed on any EL version (a missing `Epoch` in its Requires) | 3 |
 | `percona-patroni-consul` cannot be installed on any EL version (needs `consul`, which no repository has) | 3 |
+| A customer installed `percona-postgis35_18` (built against 18.7.1) next to an 18.6 server and it failed to load (`undefined symbol`): its `Requires: percona-postgresql18-libs >= 18.7.1` has no epoch, so `1:18.6` satisfies it | 4 |
+| `percona-ppg-server14`…`18` require `percona-pgaudit<N> >= <server version>`, but pgaudit has its own version (18.1). It only installs because the epoch is missing | 4 |
 
 ## How it works
 
@@ -83,6 +86,32 @@ every package in the repository.
 - **Debian 12/13, Ubuntu 22.04/24.04/26.04:** `apt-get install --simulate`
   for every package.
 
+### 4. Versioned dependencies include the epoch
+
+All our server packages have an epoch (RPM: `1`, Debian: `2` or `3`). The
+package managers compare the epoch first, and a dependency without one means
+epoch 0. So `Requires: percona-postgresql18-libs >= 18.7` is read as
+`>= 0:18.7`, and every `1:…` version, `1:18.6` included, satisfies it. The
+minimum version is simply not checked. An exact or upper bound (`=`, `<=`,
+`<`) without the epoch can never be met.
+
+We read the repository indexes only (no containers, about a minute). For every
+versioned dependency without an epoch, on a package of the same repository
+that has one, the result is:
+
+- **Bug:** the version check does not work. Fix: write the epoch, e.g.
+  `>= 1:%{pgminorversion}` (RPM) or `(>= 2:18.7)` (Debian).
+- **Wrong version:** the required version is higher than every version of the
+  target (`percona-pgaudit18 >= 18.6`, while pgaudit is `18.1`). It installs
+  only *because* the epoch is missing. Adding the epoch alone would break the
+  install, so the version must be fixed too.
+- Not reported: minimums below the whole line, such as Debian's automatic
+  `libpq5 (>= 9.0~)`. They change nothing.
+
+The same dependency line on several OSes, architectures or releases is shown
+once, with the list of repositories. The summary starts with a table "What to
+fix, by source package", which is usually what the build team needs.
+
 ## When it runs
 
 It runs as part of **OBS Nightly QA**, in the job
@@ -102,6 +131,8 @@ Open the job and look at its **Summary**. There is one section per check:
   repositories.
 - **3.** A table of packages that cannot be installed, with what is missing.
   Below it is the "needs EPEL/CRB" list, collapsed.
+- **4.** "What to fix, by source package", then the bugs and the wrong
+  versions, one row per dependency line.
 
 The raw results (JSON) are attached to the run as the `package-deps-<major>`
 artifact.
@@ -144,6 +175,7 @@ P=isv:percona:ppg:staging:17
 python3 .github/scripts/package_dep_parity.py  --project $P     # 1, about a minute
 python3 .github/scripts/package_server_dep.py  --project $P     # 2, about a minute
 python3 .github/scripts/package_installable.py --project $P     # 3, about 30 minutes
+python3 .github/scripts/package_epoch_deps.py  --project $P     # 4, about a minute
 ```
 
 Each one prints the same report that the nightly job shows. The exit code
@@ -168,5 +200,6 @@ OSes.
 | `.github/scripts/package_dep_parity.py` | Check 1 |
 | `.github/scripts/package_server_dep.py` | Check 2 |
 | `.github/scripts/package_installable.py` | Check 3 |
+| `.github/scripts/package_epoch_deps.py` | Check 4 |
 | `.github/workflows/obs-nightly-qa.yml` | The `package-deps` job |
 | `tests/test_package_*.py` | Unit tests, built from the real bugs above |
