@@ -1,6 +1,7 @@
 %global short_name      pgpool-II
 %global pgmajorversion  %!{PG_MAJOR_VERSION}
 %define pgminorversion %!{PG_VERSION}
+%define pgepoch %!{PG_EPOCH_RPM}
 
 %if 0%{?rhel} >= 8 && 0%{?rhel} <= 9
 %global gts_version 14
@@ -52,8 +53,8 @@ Patch3:         pgpool.conf.sample.patch
 # subpackages require each other's exact version-release (all of them pin
 # the client package, which pins -libs), so the server, contrib etc. follow
 # -devel at build time and -libs at runtime.
-BuildRequires:	percona-postgresql%{pgmajorversion}-devel >= %{pgminorversion}
-Requires:	percona-postgresql%{pgmajorversion}-libs >= %{pgminorversion}
+BuildRequires:	percona-postgresql%{pgmajorversion}-devel >= %{pgepoch}:%{pgminorversion}
+Requires:	percona-postgresql%{pgmajorversion}-libs >= %{pgepoch}:%{pgminorversion}
 %endif
 
 BuildRequires:  bison flex
@@ -94,7 +95,7 @@ BuildRequires:  systemd
 %if %sshd_selinux
 BuildRequires:  selinux-policy-devel
 %endif
-Requires:       percona-postgresql%{pgmajorversion} >= %{pgmajorversion}
+Requires:       percona-postgresql%{pgmajorversion} >= %{pgepoch}:%{pgmajorversion}
 Requires:       percona-postgresql%{pgmajorversion}-server
 Requires:       %{name}-pcp = %{version}-%{release}
 %if 0%{?rhel}

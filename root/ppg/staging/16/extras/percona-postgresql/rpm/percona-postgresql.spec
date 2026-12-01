@@ -81,6 +81,7 @@
 Summary:        PostgreSQL client programs and libraries
 Name:           percona-postgresql%{pgmajorversion}
 Version:        1.0
+Epoch:          1
 Release:        %!{PKG_REVISION}%{?dist}
 License:        PostgreSQL
 Url:            https://www.postgresql.org/
@@ -278,11 +279,10 @@ Requires(preun):        systemd
 Requires(postun):       systemd
 %endif
 
-Requires:       %{name}-libs >= %{version}-%{release}
+Requires:       %{name}-libs = %{epoch}:%{version}-%{release}
 
 Requires(post): %{_sbindir}/update-alternatives
 Requires(postun):       %{_sbindir}/update-alternatives
-Epoch:          1
 
 Provides:       %{sname} = %{epoch}:%{version}-%{release}
 Provides:       %{vname} = %{epoch}:%{version}-%{release}
@@ -347,8 +347,8 @@ PostgreSQL server.
 
 %package server
 Summary:        The programs needed to create and run a PostgreSQL server
-Requires:       %{name} >= %{version}-%{release}
-Requires:       %{name}-libs >= %{version}-%{release}
+Requires:       %{name} = %{epoch}:%{version}-%{release}
+Requires:       %{name}-libs = %{epoch}:%{version}-%{release}
 %if ! %sysuserd
 Requires(pre):  /usr/sbin/useradd /usr/sbin/groupadd
 %endif
@@ -404,10 +404,10 @@ includes HTML version of the documentation.
 
 %package contrib
 Summary:        Contributed source and binaries distributed with PostgreSQL
-Requires:       %{name} >= %{version}-%{release}
-Requires:       %{name}-libs >= %{version}-%{release}
+Requires:       %{name} = %{epoch}:%{version}-%{release}
+Requires:       %{name}-libs = %{epoch}:%{version}-%{release}
 Provides:       postgresql-contrib >= %{version}-%{release}
-Requires:       %{name}-server >= %{version}-%{release}
+Requires:       %{name}-server = %{epoch}:%{version}-%{release}
 Provides:       %{vname}-contrib = %{epoch}:%{version}-%{release}
 Provides:       %{sname}-contrib = %{epoch}:%{version}-%{release}
 Obsoletes:      %{sname}-contrib <= %{epoch}:%{version}-%{release}
@@ -426,11 +426,10 @@ included in the PostgreSQL distribution.
 
 %package devel
 Summary:        PostgreSQL development header files and libraries
-Requires:       %{name} >= %{version}-%{release}
-Requires:       %{name}-libs >= %{version}-%{release}
+Requires:       %{name} = %{epoch}:%{version}-%{release}
+Requires:       %{name}-libs = %{epoch}:%{version}-%{release}
 
 %if %llvm
-Requires:	%{name} >= %{version}-%{release}
 %if 0%{?suse_version} == 1500
 Requires:	llvm17-devel clang17-devel
 %endif
@@ -483,7 +482,7 @@ to develop applications which will interact with a PostgreSQL server.
 %if %llvm
 %package llvmjit
 Summary:        Just-in-time compilation support for PostgreSQL
-Requires:       %{name}-server >= %{version}-%{release}
+Requires:       %{name}-server = %{epoch}:%{version}-%{release}
 %if 0%{?suse_version} == 1500
 Requires:        libLLVM17
 %endif
@@ -512,7 +511,7 @@ goal of accelerating analytics queries.
 %if %plperl
 %package plperl
 Summary:        The Perl procedural language for PostgreSQL
-Requires:       %{name}-server >= %{version}-%{release}
+Requires:       %{name}-server = %{epoch}:%{version}-%{release}
 Requires:       perl(:MODULE_COMPAT_%(eval "`%{__perl} -V:version`"; echo $version))
 %ifarch ppc ppc64
 BuildRequires:        perl-devel
@@ -538,8 +537,8 @@ Install this if you want to write database functions in Perl.
 %if %plpython3
 %package plpython3
 Summary:        The Python3 procedural language for PostgreSQL
-Requires:       %{name} >= %{version}-%{release}
-Requires:       %{name}-server >= %{version}-%{release}
+Requires:       %{name} = %{epoch}:%{version}-%{release}
+Requires:       %{name}-server = %{epoch}:%{version}-%{release}
 Obsoletes:      %{name}-pl <= %{version}-%{release}
 Provides:       postgresql-plpython3 >= %{version}-%{release}
 %if 0%{?suse_version} >= 1315
@@ -566,8 +565,8 @@ Install this if you want to write database functions in Python 3.
 %if %pltcl
 %package pltcl
 Summary:        The Tcl procedural language for PostgreSQL
-Requires:       %{name} >= %{version}-%{release}
-Requires:       %{name}-server >= %{version}-%{release}
+Requires:       %{name} = %{epoch}:%{version}-%{release}
+Requires:       %{name}-server = %{epoch}:%{version}-%{release}
 Requires:       tcl
 Obsoletes:      %{name}-pl <= %{version}-%{release}
 Provides:       postgresql-pltcl >= %{version}-%{release}
@@ -590,8 +589,8 @@ for the backend.
 %if %test
 %package test
 Summary:        The test suite distributed with PostgreSQL
-Requires:       %{name}-server >= %{version}-%{release}
-Requires:       %{name}-devel >= %{version}-%{release}
+Requires:       %{name}-server = %{epoch}:%{version}-%{release}
+Requires:       %{name}-devel = %{epoch}:%{version}-%{release}
 Provides:       postgresql-test >= %{version}-%{release}
 Provides:       %{vname}-test = %{epoch}:%{version}-%{release}
 Provides:       %{sname}-test = %{epoch}:%{version}-%{release}
