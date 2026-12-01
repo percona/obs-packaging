@@ -1,8 +1,11 @@
-# PERCONA build of curl 8.23.0 (CVE fixes) for every PPG RPM repository
-# (ppg:common:deps: RockyLinux 8/9/9.6/10, UBI 8/9/10, openSUSE Leap 16).
-# Every PPG staging repository, the binary tarballs and the container
-# images resolve ppg:common:deps first, so all PPG packages build against
-# this libcurl, and the staging repositories ship it (_aggregate).
+# PERCONA build of curl 8.23.0 (CVE fixes) for the container images and
+# the binary tarballs only. Two identical copies of this package exist:
+# ppg:common:deps/curl (UBI 8/9/10, for the images) and
+# ppg:common:deps:tarballs/curl (RockyLinux 8/9.6/9, bundled into the
+# tarballs). Keep rpm/ and obs/ identical in both. It is never shipped in
+# a package repository: its package names match the distro's, so on a
+# customer host it would replace the OS curl/libcurl. PPG RPM packages are
+# built on RockyLinux against the distro libcurl.
 #
 #   - curl >= 8.22.0 requires OpenSSL >= 3.0. EL8 only has OpenSSL 1.1.1,
 #     so there a static OpenSSL 3 is built in a private prefix and linked
@@ -13,19 +16,15 @@
 #     stores (RHEL-family bundle file, Debian/Ubuntu/SUSE hashed directory)
 #     and libcurl uses them (--with-ca-fallback), so the tarball's libcurl
 #     finds CA certificates on any distro.
-#   - Feature set matches the distro's full libcurl (this build replaces
-#     it on customer hosts): HTTP/2, IDN, PSL, brotli, GSS-API/Kerberos,
-#     SCP/SFTP (libssh), LDAP/LDAPS, NTLM (opt-in upstream since 8.20.0;
-#     SMB was removed upstream in 8.23.0), plus zstd on SUSE.
-#   - Versioned symbols (CURL_OPENSSL_4). The EL and SUSE libcurl are
-#     unversioned, so every package built against this one automatically
-#     requires libcurl.so.4(CURL_OPENSSL_4)(64bit), which only this build
-#     provides: installing a PPG package pulls it in. Programs built
-#     against the distro libcurl keep working with it.
+#   - Feature set matches the distro's full libcurl: HTTP/2, IDN, PSL,
+#     brotli, GSS-API/Kerberos, SCP/SFTP (libssh), LDAP/LDAPS, NTLM (opt-in
+#     upstream since 8.20.0; SMB was removed upstream in 8.23.0).
+#   - Versioned symbols (CURL_OPENSSL_4): the tarball audit
+#     (build-tarball.sh) uses them to tell this libcurl from the distro's.
+#     Programs built against the distro libcurl keep working with it.
 #
-# Binary package names, the libcurl.so.4 soname and the public ABI match
-# the distro's (libcurl on EL, libcurl4 on SUSE). The Debian build of the
-# same sources is in ../debian (Ubuntu keeps the distro curl).
+# The SUSE conditionals below are kept from when this package was also
+# built for openSUSE; neither copy builds on SUSE now.
 
 %global openssl_version 3.5.4
 %global openssl_prefix %{_builddir}/openssl3-static
@@ -293,6 +292,13 @@ fi
 %{_datadir}/aclocal/libcurl.m4
 
 %changelog
+* Tue Dec 01 2026 Percona Development Team <info@percona.com> - 8.23.0-3
+- Built only for the container images (ppg:common:deps, UBI) and the
+  binary tarballs (ppg:common:deps:tarballs, RockyLinux), never shipped in
+  the package repositories, where it replaced the OS curl/libcurl (broke
+  Spacewalk/dnf on EL8). PPG packages build against the distro libcurl
+  again (PG-2991).
+
 * Fri Nov 06 2026 Percona Development Team <info@percona.com> - 8.23.0-2
 - libcurl conflicts with older curl: the distro curl tool (7.61.1 on EL8)
   fails every transfer with curl: (4) against libcurl 8.23.0, which broke

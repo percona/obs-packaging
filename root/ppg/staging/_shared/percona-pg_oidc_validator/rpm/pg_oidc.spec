@@ -39,7 +39,7 @@ BuildRequires:  gcc-toolset-%{gts_version}-gcc gcc-toolset-%{gts_version}-gcc-c+
 BuildRequires:  percona-postgresql%{pgmajorversion}-devel >= %{pgminorversion}
 Requires:	percona-postgresql%{pgmajorversion}-libs >= %{pgminorversion}
 %endif
-BuildRequires:  libcurl-devel >= 8.23.0
+BuildRequires:  libcurl-devel
 BuildRequires:  openssl-devel
 BuildRequires:  krb5-devel
 BuildRequires:  gcc-c++

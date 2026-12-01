@@ -1,32 +1,31 @@
-title: curl 8.23.0 for the PPG repositories
+title: curl 8.23.0 for the container images
 description: |
-  curl/libcurl 8.23.0 (CVE fixes; curl >= 8.22.0 requires OpenSSL >= 3.0),
-  replacing the distro curl on the PPG EL, SUSE (Leap) and Debian
-  repositories. Every PPG staging repository, the binary tarballs and the
-  container images resolve ppg:common:deps first, so the PPG packages there
-  build against it; the staging repositories ship it through _aggregate
-  packages (root/ppg/staging/_shared/curl). Not built for Ubuntu and
-  Tumbleweed, which keep the distro curl (see build: below).
+  curl/libcurl 8.23.0 (CVE fixes; curl >= 8.22.0 requires OpenSSL >= 3.0)
+  for the UBI container images, which install it over the image's own
+  curl-minimal/libcurl-minimal. Built on UBI only: the PPG RPM packages
+  are built on RockyLinux, against the distro libcurl, and the package
+  repositories never ship this curl (its package names match the
+  distro's, so it would replace the OS curl/libcurl on customer hosts).
+  The binary tarballs use the copy in ppg:common:deps:tarballs/curl;
+  keep rpm/ and obs/ identical in both.
 
-  RPM (rpm/curl.spec): binary package names match the distro's (curl,
-  libcurl / libcurl4 on SUSE, libcurl-devel) and obsolete the minimal
-  variants. EL8 only has OpenSSL 1.1.1, so there a static OpenSSL 3 is
-  linked into libcurl with its symbols hidden. Symbols are versioned
-  CURL_OPENSSL_4, unlike the distro libcurl, so packages built against it
-  require it.
+  rpm/curl.spec: binary package names match the distro's (curl, libcurl,
+  libcurl-devel) and obsolete the minimal variants. EL8 only has OpenSSL
+  1.1.1, so there a static OpenSSL 3 is linked into libcurl with its
+  symbols hidden. Feature set matches the distro's full libcurl.
 
-  Debian (debian/): curl, libcurl4t64 (taking over libcurl4 on Debian
-  12), libcurl4-openssl-dev; packages built against it depend on
-  libcurl4t64 (>= 8.23.0). The PPG Debian packaging is shared with Ubuntu,
-  so its libcurl4-openssl-dev Build-Depends are unversioned.
-
-  Feature set matches the distro's full libcurl.
-
+# UBI only (container images). ppg:common:deps is path-prefixed into every
+# PPG staging repository, so on any other repository the PPG packages
+# would build against this curl and require it.
 build:
-  # Tumbleweed already ships curl >= 8.23.0 and keeps moving ahead.
-  openSUSE_Tumbleweed: false
-  # Ubuntu keeps the distro libcurl: Ubuntu's own curl security updates
-  # carry the CVE fixes.
+  RockyLinux_8: false
+  RockyLinux_9: false
+  RockyLinux_9.6: false
+  RockyLinux_10: false
+  Debian_12: false
+  Debian_13: false
   Ubuntu_22.04: false
   Ubuntu_24.04: false
   Ubuntu_26.04: false
+  openSUSE_Tumbleweed: false
+  openSUSE_Leap_16: false
