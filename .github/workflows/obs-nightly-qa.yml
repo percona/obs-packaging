@@ -198,6 +198,14 @@ jobs:
             --base-url "$OBS_DOWNLOAD_URL" --jobs 4 --json out/installable.json \
             --summary "$GITHUB_STEP_SUMMARY" $STRICT
 
+      - name: 4. Versioned dependencies include the epoch
+        id: epoch
+        continue-on-error: true
+        run: |
+          python3 .github/scripts/package_epoch_deps.py --project "$PROJECT" \
+            --base-url "$OBS_DOWNLOAD_URL" --json out/epoch.json \
+            --summary "$GITHUB_STEP_SUMMARY" $STRICT
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -211,9 +219,10 @@ jobs:
           PARITY: ${{ steps.parity.outcome }}
           SERVER: ${{ steps.server.outcome }}
           INSTALLABLE: ${{ steps.installable.outcome }}
+          EPOCH: ${{ steps.epoch.outcome }}
         run: |
-          echo "1. parity: $PARITY   2. server dependency: $SERVER   3. installable: $INSTALLABLE"
-          for o in "$PARITY" "$SERVER" "$INSTALLABLE"; do
+          echo "1. parity: $PARITY   2. server dependency: $SERVER   3. installable: $INSTALLABLE   4. epoch: $EPOCH"
+          for o in "$PARITY" "$SERVER" "$INSTALLABLE" "$EPOCH"; do
             [ "$o" = success ] || { echo "::error::Package deps for PG ${{ matrix.major }}: a check checked nothing, crashed, or (with PACKAGE_DEPS_STRICT) found problems. See the job summary and log."; exit 1; }
           done
 
