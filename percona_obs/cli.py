@@ -609,7 +609,7 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="PATH",
         default=None,
         dest="report_json",
-        help="Write per-combo results (label, params, queue/build URLs, result) "
+        help="Write per-combo results (entry name, label, params, queue/build URLs, result) "
         "as JSON. Used by CI to post one commit status per combo.",
     )
     qa_run_parser.set_defaults(func=cmd_qa_run)

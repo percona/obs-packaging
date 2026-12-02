@@ -62,6 +62,11 @@ class RunState:
     # project's own block.  Defaulted so state files written before the
     # field existed still load.
     package: str = ""
+    # ``name:`` of the qa entry this run triggered; "" for an unnamed entry.
+    # With project, package, pipeline and the combo label it identifies one
+    # combo across runs: entries of one block that share a pipeline differ
+    # only by name.  Defaulted for older state files.
+    name: str = ""
 
 
 def _state_path(run_id: str) -> Path:
@@ -98,6 +103,7 @@ def load_state(run_id: str) -> RunState:
         created_at=data["created_at"],
         combos=combos,
         package=data.get("package", ""),
+        name=data.get("name", ""),
     )
 
 
@@ -154,10 +160,12 @@ def write_report_json(state: RunState, path: Path) -> None:
         "project": state.project,
         "package": state.package,
         "pipeline": state.pipeline,
+        "name": state.name,
         "created_at": state.created_at,
         "combos": [
             {
                 "package": state.package,
+                "name": state.name,
                 "label": c.label,
                 "params": c.params,
                 "queue_url": c.attempts[-1].queue_url if c.attempts else None,

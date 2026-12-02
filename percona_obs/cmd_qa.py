@@ -1182,7 +1182,7 @@ def cmd_qa_run(args: argparse.Namespace) -> None:
     overrides = _parse_param_overrides(args.param or [])
 
     # Pre-expand all entries so we can detect the no-match case before triggering.
-    active: list[tuple[str, str, list[tuple[str, dict[str, str]]]]] = []
+    active: list[tuple[str, str, str, list[tuple[str, dict[str, str]]]]] = []
     for lane in lanes:
         for entry in lane.entries:
             pipeline = entry["pipeline"]
@@ -1190,13 +1190,15 @@ def cmd_qa_run(args: argparse.Namespace) -> None:
             combos = _apply_filters(combos, filters)
             combos = _apply_param_overrides(combos, overrides)
             if combos:
-                active.append((lane.package or "", pipeline, combos))
+                active.append(
+                    (lane.package or "", entry.get("name") or "", pipeline, combos)
+                )
 
     if not active:
         raise SystemExit("error: no matrix combinations match the given --filter")
 
     if args.dry_run:
-        for lane_package, pipeline, combos in active:
+        for lane_package, entry_name, pipeline, combos in active:
             print(_col(_BOLD, f"DRY RUN: would trigger pipeline {pipeline!r}"))
             print(f"  project: {args.project}")
             if lane_package:
@@ -1212,7 +1214,7 @@ def cmd_qa_run(args: argparse.Namespace) -> None:
     cfg = load_jenkins_config(args.profile)
 
     any_failed = False
-    for lane_package, pipeline, combos in active:
+    for lane_package, entry_name, pipeline, combos in active:
         state = RunState(
             run_id=new_run_id(),
             project=args.project,
@@ -1220,6 +1222,7 @@ def cmd_qa_run(args: argparse.Namespace) -> None:
             created_at=_utcnow_iso(),
             combos=[],
             package=lane_package,
+            name=entry_name,
         )
         target = _run_target(state)
         print(
