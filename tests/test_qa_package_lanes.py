@@ -295,6 +295,79 @@ def test_run_report_names_the_entry(tree, tmp_path, monkeypatch):
     assert (data["package"], data["pipeline"], data["name"]) == ("pkg", "x", "a")
 
 
+def _two_entry_block(tree):
+    _write(
+        tree,
+        "ppg/_shared/pkg/package.yaml",
+        "qa:\n"
+        "  - name: a\n    pipeline: x\n    parameters:\n      P: va\n"
+        "  - name: b\n    pipeline: x\n    parameters:\n      P: vb\n",
+    )
+
+
+def test_run_reports_every_combo_when_jenkins_is_not_configured(
+    tree, tmp_path, monkeypatch
+):
+    """No report would read as "this entry has no combos" to a consumer."""
+    import percona_obs.qa_state as qa_state
+
+    _two_entry_block(tree)
+    monkeypatch.setattr(qa_state, "_STATE_DIR", tmp_path / "qa")
+
+    def no_config(profile):
+        raise SystemExit("error: jenkins is not configured")
+
+    monkeypatch.setattr(cmd_qa, "load_jenkins_config", no_config)
+    out = tmp_path / "report.json"
+    with pytest.raises(SystemExit):
+        cmd_qa.cmd_qa_run(
+            _run_args(
+                "ppg:17", package="pkg", name="a", dry_run=False, report_json=str(out)
+            )
+        )
+    data = json.loads(out.read_text())
+    assert data["name"] == "a"
+    assert [(c["label"], c["result"], c["error"]) for c in data["combos"]] == [
+        ("", None, "error: jenkins is not configured")
+    ]
+
+
+def test_run_writes_the_report_when_waiting_raises(tree, tmp_path, monkeypatch):
+    import percona_obs.qa_state as qa_state
+
+    _two_entry_block(tree)
+    monkeypatch.setattr(qa_state, "_STATE_DIR", tmp_path / "qa")
+    monkeypatch.setattr(cmd_qa, "load_jenkins_config", lambda profile: None)
+
+    def trigger(cfg, pipeline, todo, state, record_new_combo):
+        for label, params in todo:
+            attempt = qa_state.Attempt(triggered_at="t", queue_url="q")
+            state.combos.append(
+                qa_state.Combo(label=label, params=params, attempts=[attempt])
+            )
+        return {"": "q"}
+
+    def boom(cfg, state, queue_urls):
+        raise RuntimeError("lost Jenkins")
+
+    monkeypatch.setattr(cmd_qa, "_trigger_combos", trigger)
+    monkeypatch.setattr(cmd_qa, "_wait_and_record", boom)
+    out = tmp_path / "report.json"
+    with pytest.raises(RuntimeError):
+        cmd_qa.cmd_qa_run(
+            _run_args(
+                "ppg:17",
+                package="pkg",
+                name="a",
+                dry_run=False,
+                wait=True,
+                report_json=str(out),
+            )
+        )
+    combos = json.loads(out.read_text())["combos"]
+    assert [(c["queue_url"], c["result"]) for c in combos] == [("q", None)]
+
+
 def test_run_unknown_package_errors_listing_packages(tree):
     with pytest.raises(SystemExit) as exc:
         cmd_qa.cmd_qa_run(_run_args("ppg:17", package="nope"))

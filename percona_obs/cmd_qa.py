@@ -1211,11 +1211,8 @@ def cmd_qa_run(args: argparse.Namespace) -> None:
             print()
         return
 
-    cfg = load_jenkins_config(args.profile)
-
-    any_failed = False
-    for lane_package, entry_name, pipeline, combos in active:
-        state = RunState(
+    def new_state(lane_package: str, entry_name: str, pipeline: str) -> RunState:
+        return RunState(
             run_id=new_run_id(),
             project=args.project,
             pipeline=pipeline,
@@ -1224,6 +1221,30 @@ def cmd_qa_run(args: argparse.Namespace) -> None:
             package=lane_package,
             name=entry_name,
         )
+
+    # A consumer of --report-json counts the combos it finds: a run that
+    # leaves no report looks like a run with fewer combos, not a failed one.
+    # So when Jenkins cannot even be configured, report every combo as not
+    # triggered, with the reason.
+    try:
+        cfg = load_jenkins_config(args.profile)
+    except SystemExit as exc:
+        if args.report_json:
+            for lane_package, entry_name, pipeline, combos in active:
+                state = new_state(lane_package, entry_name, pipeline)
+                for label, params in combos:
+                    attempt = Attempt(
+                        triggered_at=_utcnow_iso(), queue_url="", error=str(exc)
+                    )
+                    state.combos.append(
+                        Combo(label=label, params=params, attempts=[attempt])
+                    )
+                write_report_json(state, Path(args.report_json))
+        raise
+
+    any_failed = False
+    for lane_package, entry_name, pipeline, combos in active:
+        state = new_state(lane_package, entry_name, pipeline)
         target = _run_target(state)
         print(
             _col(
@@ -1231,16 +1252,20 @@ def cmd_qa_run(args: argparse.Namespace) -> None:
                 f"qa run {target}  pipeline: {pipeline}  (run-id: {state.run_id})",
             )
         )
-        queue_urls = _trigger_combos(
-            cfg, pipeline, combos, state, record_new_combo=True
-        )
-        save_state(state)
+        # The report is written whatever happens while triggering or waiting:
+        # it then holds what is known so far (a combo with no result did not
+        # finish).
+        try:
+            queue_urls = _trigger_combos(
+                cfg, pipeline, combos, state, record_new_combo=True
+            )
+            save_state(state)
 
-        if args.wait and queue_urls:
-            _wait_and_record(cfg, state, queue_urls)
-
-        if args.report_json:
-            write_report_json(state, Path(args.report_json))
+            if args.wait and queue_urls:
+                _wait_and_record(cfg, state, queue_urls)
+        finally:
+            if args.report_json:
+                write_report_json(state, Path(args.report_json))
 
         if args.wait and _summarize(state):
             any_failed = True
