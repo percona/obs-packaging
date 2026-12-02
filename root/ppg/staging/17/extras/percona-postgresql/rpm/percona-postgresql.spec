@@ -336,7 +336,6 @@ Requires:       percona-pg_tde%{pgmajorversion}
 # for /sbin/ldconfig
 Requires(post):         glibc
 Requires(postun):       glibc
-Requires:		curl
 # pre/post stuff needs systemd too
 
 Requires(post):         systemd

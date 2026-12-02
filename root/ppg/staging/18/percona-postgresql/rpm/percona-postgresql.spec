@@ -374,7 +374,6 @@ Requires:	liburing2
 # for /sbin/ldconfig
 Requires(post):         glibc
 Requires(postun):       glibc
-Requires:		curl
 # pre/post stuff needs systemd too
 
 %if 0%{?suse_version} >= 1500
