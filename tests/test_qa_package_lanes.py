@@ -271,6 +271,30 @@ def test_run_package_selects_one_lane(tree, capsys):
     assert "package: pkg" in out
 
 
+def test_run_report_names_the_entry(tree, tmp_path, monkeypatch):
+    """`qa run --name a --report-json` reports which entry it triggered."""
+    import percona_obs.qa_state as qa_state
+
+    _write(
+        tree,
+        "ppg/_shared/pkg/package.yaml",
+        "qa:\n"
+        "  - name: a\n    pipeline: x\n    parameters:\n      P: va\n"
+        "  - name: b\n    pipeline: x\n    parameters:\n      P: vb\n",
+    )
+    monkeypatch.setattr(qa_state, "_STATE_DIR", tmp_path / "qa")
+    monkeypatch.setattr(cmd_qa, "load_jenkins_config", lambda profile: None)
+    monkeypatch.setattr(cmd_qa, "_trigger_combos", lambda *a, **kw: {})
+    out = tmp_path / "report.json"
+    cmd_qa.cmd_qa_run(
+        _run_args(
+            "ppg:17", package="pkg", name="a", dry_run=False, report_json=str(out)
+        )
+    )
+    data = json.loads(out.read_text())
+    assert (data["package"], data["pipeline"], data["name"]) == ("pkg", "x", "a")
+
+
 def test_run_unknown_package_errors_listing_packages(tree):
     with pytest.raises(SystemExit) as exc:
         cmd_qa.cmd_qa_run(_run_args("ppg:17", package="nope"))
@@ -428,6 +452,48 @@ def test_report_json_carries_package(tmp_path):
     data = json.loads(out.read_text())
     assert data["package"] == "pkg"
     assert data["combos"][0]["package"] == "pkg"
+
+
+def test_report_json_carries_entry_name(tmp_path, monkeypatch):
+    """Entries of one block that share a pipeline differ only by ``name``;
+    the report carries it so a consumer can tell their combos apart."""
+    import percona_obs.qa_state as qa_state
+
+    monkeypatch.setattr(qa_state, "_STATE_DIR", tmp_path / "qa")
+    state = qa_state.RunState(
+        run_id="r1",
+        project="ppg:17",
+        pipeline="x",
+        created_at="t",
+        combos=[qa_state.Combo(label="", params={})],
+        name="ubi9",
+    )
+    qa_state.save_state(state)
+    assert qa_state.load_state("r1").name == "ubi9"
+
+    out = tmp_path / "report.json"
+    qa_state.write_report_json(state, out)
+    data = json.loads(out.read_text())
+    assert data["name"] == "ubi9"
+    assert data["combos"][0]["name"] == "ubi9"
+
+    # an unnamed entry, and a state file written before the field existed
+    state.name = ""
+    qa_state.write_report_json(state, out)
+    assert json.loads(out.read_text())["name"] == ""
+    path = tmp_path / "qa" / "r0.json"
+    path.write_text(
+        json.dumps(
+            {
+                "run_id": "r0",
+                "project": "ppg:17",
+                "pipeline": "x",
+                "created_at": "t",
+                "combos": [],
+            }
+        )
+    )
+    assert qa_state.load_state("r0").name == ""
 
 
 def test_qa_list_shows_project_slash_package(tmp_path, monkeypatch, capsys):
