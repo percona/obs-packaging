@@ -23,7 +23,13 @@ from concurrent.futures import ThreadPoolExecutor
 import osc.connection
 import osc.core
 
-from .common import _decode_obs_response, _print_pending, _print_same, _print_update
+from .common import (
+    _decode_obs_response,
+    _print_action,
+    _print_pending,
+    _print_same,
+    _print_update,
+)
 from .obs_api import _edit_project_meta, _fetch_obs_package_names
 
 # Package codes meaning the scheduler is still working on the package.
@@ -91,6 +97,24 @@ def _pending_items(
     return pending
 
 
+def _log_waiting(
+    headline: str, items: "list[str]", last: "list[str] | None"
+) -> "list[str]":
+    """Print *headline* and the first few *items* when they differ from *last*.
+
+    ``_print_pending`` shows nothing without a TTY, so a wait loop that only
+    uses it is silent in CI.  This prints durable lines, once per change of
+    what is being waited for.  Returns *items*, to pass as the next *last*.
+    """
+    if items != last:
+        _print_action(headline)
+        for item in items[:5]:
+            print(f"      {item}", flush=True)
+        if len(items) > 5:
+            print(f"      ... and {len(items) - 5} more", flush=True)
+    return items
+
+
 def wait_for_quiesce(
     apiurl: str,
     obs_projects: "list[str]",
@@ -104,6 +128,7 @@ def wait_for_quiesce(
     never quiesces must be fixed, not released around.
     """
     deadline = time.monotonic() + timeout_s
+    reported: "list[str] | None" = None
     while True:
         pending = _pending_items(apiurl, obs_projects, packages)
         if not pending:
@@ -115,6 +140,12 @@ def wait_for_quiesce(
                 f"error: source projects did not quiesce within {timeout_s}s; "
                 f"still pending:\n{listing}"
             )
+        reported = _log_waiting(
+            f"waiting for scheduler to drain ({len(pending)} pending, "
+            f"timeout {timeout_s}s)",
+            pending,
+            reported,
+        )
         _print_pending(
             f"waiting for scheduler to drain ({len(pending)} pending, "
             f"retry in {poll_interval_s}s)"
@@ -322,6 +353,7 @@ def verify_release_landed(
         _print_same(f"{source_obs_project}: no packages to verify")
         return
     deadline = time.monotonic() + timeout_s
+    reported: "list[str] | None" = None
     while True:
         got = _fetch_obs_package_names(apiurl, release_obs_project)
         missing = sorted(expected - got)
@@ -335,6 +367,12 @@ def verify_release_landed(
                 f"packages missing in {release_obs_project}:\n{listing}\n"
                 "Re-run 'sync release' to retry (idempotent)."
             )
+        reported = _log_waiting(
+            f"waiting for {len(missing)} package(s) to land in "
+            f"{release_obs_project} (timeout {timeout_s}s)",
+            missing,
+            reported,
+        )
         _print_pending(
             f"waiting for {len(missing)} package(s) to land in "
             f"{release_obs_project} (retry in {poll_interval_s}s)"
