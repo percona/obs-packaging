@@ -569,6 +569,91 @@ qa:
     TESTING_BRANCH: main
     WITH_TDE: false
   pipeline: docker-component-parallel
+- name: ubi9-pgadmin4-pg14
+  parameters:
+    COMPONENT: pgadmin4
+    COMPONENT_VERSION: '9.17'
+    DOCKER_COMPONENT_TAG: '9.17'
+    DOCKER_SERVER_TAG: '14'
+    REPOSITORY:
+      image: percona-pgadmin4
+      repository: ubi9
+    SERVER_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:14:containers
+      repository: ubi9
+    SERVER_VERSION: '14.25'
+    TESTING_BRANCH: main
+    WITH_TDE: false
+  pipeline: docker-component-parallel
+- name: ubi9-pgadmin4-pg15
+  parameters:
+    COMPONENT: pgadmin4
+    COMPONENT_VERSION: '9.17'
+    DOCKER_COMPONENT_TAG: '9.17'
+    DOCKER_SERVER_TAG: '15'
+    REPOSITORY:
+      image: percona-pgadmin4
+      repository: ubi9
+    SERVER_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:15:containers
+      repository: ubi9
+    SERVER_VERSION: '15.20'
+    TESTING_BRANCH: main
+    WITH_TDE: false
+  pipeline: docker-component-parallel
+- name: ubi9-pgadmin4-pg16
+  parameters:
+    COMPONENT: pgadmin4
+    COMPONENT_VERSION: '9.17'
+    DOCKER_COMPONENT_TAG: '9.17'
+    DOCKER_SERVER_TAG: '16'
+    REPOSITORY:
+      image: percona-pgadmin4
+      repository: ubi9
+    SERVER_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:16:containers
+      repository: ubi9
+    SERVER_VERSION: '16.16'
+    TESTING_BRANCH: main
+    WITH_TDE: false
+  pipeline: docker-component-parallel
+- name: ubi9-pgadmin4-pg17
+  parameters:
+    COMPONENT: pgadmin4
+    COMPONENT_VERSION: '9.17'
+    DOCKER_COMPONENT_TAG: '9.17'
+    DOCKER_SERVER_TAG: '17'
+    REPOSITORY:
+      image: percona-pgadmin4
+      repository: ubi9
+    SERVER_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:17:containers
+      repository: ubi9
+    SERVER_VERSION: '17.12'
+    TESTING_BRANCH: main
+    WITH_TDE: false
+  pipeline: docker-component-parallel
+- name: ubi9-pgadmin4-pg18
+  parameters:
+    COMPONENT: pgadmin4
+    COMPONENT_VERSION: '9.17'
+    DOCKER_COMPONENT_TAG: '9.17'
+    DOCKER_SERVER_TAG: '18'
+    REPOSITORY:
+      image: percona-pgadmin4
+      repository: ubi9
+    SERVER_REPOSITORY:
+      image: percona-distribution-postgresql
+      project: ppg:staging:18:containers
+      repository: ubi9
+    SERVER_VERSION: '18.7'
+    TESTING_BRANCH: main
+    WITH_TDE: false
+  pipeline: docker-component-parallel
 - name: ubi10-pgbackrest-pg14
   parameters:
     COMPONENT: pgbackrest

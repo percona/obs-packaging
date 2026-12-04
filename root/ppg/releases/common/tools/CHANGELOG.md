@@ -4,6 +4,41 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [common-tools-3] - 2026-12-04
+
+### Changed
+#### Packaging updates
+- percona-pgadmin4: 9.17-2 → 9.17-3
+  - percona-pgadmin4: pin npm direct deps to upstream yarn.lock (PG-2985) ([#365](https://github.com/percona/obs-packaging/pull/365))
+- percona-pgbackrest: 2.60.1-2 → 2.60.1-3
+  - PG-2991 Curl provided in ppg-* repo replaces the system curl/libcurl on a plain dnf update ([#369](https://github.com/percona/obs-packaging/pull/369))
+
+### Removed
+- curl: removed (was 8.23.0)
+
+### Security
+- percona-pgadmin4 [container image]: fixes 4 HIGH CVEs
+  - [ubi9] json-glib 1.6.6-1.el9 (fix: 1.6.6-1.el9_9.1): CVE-2026-120194
+  - [ubi9] sqlite-libs 3.34.1-11.el9_8 (fix: 3.34.1-12.el9_9): CVE-2026-119373, CVE-2026-119379, CVE-2026-119586
+- percona-pgbackrest [container image]: fixes 20 HIGH CVEs
+  - [ubi8] json-glib 1.4.4-1.el8 (fix: 1.4.4-2.el8_10): CVE-2026-120194
+  - [ubi9] json-glib 1.6.6-1.el9 (fix: 1.6.6-1.el9_9.1): CVE-2026-120194
+  - [ubi10] json-glib 1.8.0-5.el10 (fix: 1.8.0-6.el10_3): CVE-2026-120194
+  - [ubi8] krb5-libs 1.18.2-34.el8_10 (fix: 1.18.2-34.el8_10.1): CVE-2026-107364, CVE-2026-112315, CVE-2026-112316, CVE-2026-112317, CVE-2026-112318, CVE-2026-112319, CVE-2026-112320, CVE-2026-112321, CVE-2026-112322, CVE-2026-112323, CVE-2026-118380, CVE-2026-119079, CVE-2026-71199, CVE-2026-71200
+  - [ubi8] platform-python 3.6.8-80.el8_10 (fix: 3.6.8-82.el8_10): CVE-2026-82049
+  - [ubi8] python3-libs 3.6.8-80.el8_10 (fix: 3.6.8-82.el8_10): CVE-2026-82049
+  - [ubi9] sqlite-libs 3.34.1-11.el9_8 (fix: 3.34.1-12.el9_9): CVE-2026-119373, CVE-2026-119379, CVE-2026-119586
+  - [ubi10] sqlite-libs 3.46.1-6.el10_2 (fix: 3.46.1-7.el10_3): CVE-2026-119373, CVE-2026-119374, CVE-2026-119379, CVE-2026-119586
+- percona-pgbouncer [container image]: fixes 20 HIGH CVEs
+  - [ubi8] json-glib 1.4.4-1.el8 (fix: 1.4.4-2.el8_10): CVE-2026-120194
+  - [ubi9] json-glib 1.6.6-1.el9 (fix: 1.6.6-1.el9_9.1): CVE-2026-120194
+  - [ubi10] json-glib 1.8.0-5.el10 (fix: 1.8.0-6.el10_3): CVE-2026-120194
+  - [ubi8] krb5-libs 1.18.2-34.el8_10 (fix: 1.18.2-34.el8_10.1): CVE-2026-107364, CVE-2026-112315, CVE-2026-112316, CVE-2026-112317, CVE-2026-112318, CVE-2026-112319, CVE-2026-112320, CVE-2026-112321, CVE-2026-112322, CVE-2026-112323, CVE-2026-118380, CVE-2026-119079, CVE-2026-71199, CVE-2026-71200
+  - [ubi8] platform-python 3.6.8-80.el8_10 (fix: 3.6.8-82.el8_10): CVE-2026-82049
+  - [ubi8] python3-libs 3.6.8-80.el8_10 (fix: 3.6.8-82.el8_10): CVE-2026-82049
+  - [ubi9] sqlite-libs 3.34.1-11.el9_8 (fix: 3.34.1-12.el9_9): CVE-2026-119373, CVE-2026-119379, CVE-2026-119586
+  - [ubi10] sqlite-libs 3.46.1-6.el10_2 (fix: 3.46.1-7.el10_3): CVE-2026-119373, CVE-2026-119374, CVE-2026-119379, CVE-2026-119586
+
 ## [common-tools-2] - 2026-11-26
 
 ### Changed
