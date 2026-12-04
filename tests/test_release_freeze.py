@@ -76,6 +76,31 @@ def test_wait_for_quiesce_times_out_on_building(monkeypatch):
         rf.wait_for_quiesce("http://obs", ["prj"], timeout_s=0, poll_interval_s=0)
 
 
+def test_wait_for_quiesce_logs_pending_once_without_tty(monkeypatch, capsys):
+    """CI has no TTY: the wait must still say what it is waiting for, once
+    per change rather than once per poll."""
+    _patch_results(monkeypatch, _result_xml([("a", "R9", "x86_64", "building")]))
+    monkeypatch.setattr(rf.time, "sleep", lambda s: None)
+    ticks = iter([0, 0, 0, 10])
+    monkeypatch.setattr(rf.time, "monotonic", lambda: next(ticks))
+    with pytest.raises(SystemExit, match="did not quiesce"):
+        rf.wait_for_quiesce("http://obs", ["prj"], timeout_s=5, poll_interval_s=0)
+    out = capsys.readouterr().out
+    assert out.count("waiting for scheduler to drain (1 pending") == 1
+    assert out.count("prj/a R9/x86_64: building") == 1
+
+
+def test_log_waiting_truncates_and_reports_changes(capsys):
+    items = [f"p{i}" for i in range(7)]
+    assert rf._log_waiting("waiting", items, None) == items
+    out = capsys.readouterr().out
+    assert "p4" in out and "p5" not in out and "... and 2 more" in out
+    rf._log_waiting("waiting", items, items)
+    assert capsys.readouterr().out == ""
+    rf._log_waiting("waiting", items[:1], items)
+    assert "p0" in capsys.readouterr().out
+
+
 def test_assert_all_green_accepts_disabled_and_excluded(monkeypatch):
     _patch_results(
         monkeypatch,
