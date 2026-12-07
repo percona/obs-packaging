@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [common-upgrade-5] - 2026-12-07
+
+### Changed
+- Rebuild only: no version or packaging changes.
+
+### Security
+- percona-distribution-postgresql-upgrade [container image]: fixes 21 HIGH CVEs
+  - [ubi10] gpgme 1.23.2-6.el10 (fix: 1.23.2-6.el10_3.1): CVE-2026-129975
+  - [ubi10] gpgmepp 1.23.2-6.el10 (fix: 1.23.2-6.el10_3.1): CVE-2026-129975
+  - [ubi8] json-glib 1.4.4-1.el8 (fix: 1.4.4-2.el8_10): CVE-2026-120194
+  - [ubi9] json-glib 1.6.6-1.el9 (fix: 1.6.6-1.el9_9.1): CVE-2026-120194
+  - [ubi10] json-glib 1.8.0-5.el10 (fix: 1.8.0-6.el10_3): CVE-2026-120194
+  - [ubi8] krb5-libs 1.18.2-34.el8_10 (fix: 1.18.2-34.el8_10.1): CVE-2026-107364, CVE-2026-112315, CVE-2026-112316, CVE-2026-112317, CVE-2026-112318, CVE-2026-112319, CVE-2026-112320, CVE-2026-112321, CVE-2026-112322, CVE-2026-112323, CVE-2026-118380, CVE-2026-119079, CVE-2026-71199, CVE-2026-71200
+  - [ubi8] platform-python 3.6.8-80.el8_10 (fix: 3.6.8-82.el8_10): CVE-2026-82049
+  - [ubi8] python3-libs 3.6.8-80.el8_10 (fix: 3.6.8-82.el8_10): CVE-2026-82049
+  - [ubi9] sqlite-libs 3.34.1-11.el9_8 (fix: 3.34.1-12.el9_9): CVE-2026-119373, CVE-2026-119379, CVE-2026-119586
+  - [ubi10] sqlite-libs 3.46.1-6.el10_2 (fix: 3.46.1-7.el10_3): CVE-2026-119373, CVE-2026-119374, CVE-2026-119379, CVE-2026-119586
+- Not scanned: percona-distribution-postgresql-upgrade-18 (ubi8, ubi9, ubi10) [container image] (no dashboard scan of the previous image)
+
 ## [common-upgrade-4] - 2026-11-30
 
 ### Added
