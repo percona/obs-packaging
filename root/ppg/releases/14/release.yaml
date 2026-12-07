@@ -6,4 +6,6 @@ releases:
   tag: ppg/14.25-1
 - source_commit: 3afb1df6bc53dd00bdf1636ad7ca8ac44d0767fd
   tag: ppg/14.25-2
+- source_commit: dd67773c88490c5d2f6373fae946acf8cbe477d9
+  tag: ppg/14.25-3
 repository: ${PERCONA_OBS_PACKAGING_REPO}
