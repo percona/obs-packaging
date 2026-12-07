@@ -16,4 +16,6 @@ releases:
   tag: ppg/17.12-1
 - source_commit: ada4cd4d75a3e3f1626a17e9d658594eb14462e4
   tag: ppg/17.12-2
+- source_commit: dd67773c88490c5d2f6373fae946acf8cbe477d9
+  tag: ppg/17.12-3
 repository: ${PERCONA_OBS_PACKAGING_REPO}
