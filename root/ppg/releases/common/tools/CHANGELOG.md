@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [common-tools-4] - 2026-12-07
+
+### Changed
+- Rebuild only: no version or packaging changes.
+
 ## [common-tools-3] - 2026-12-04
 
 ### Changed

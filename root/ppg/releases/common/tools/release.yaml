@@ -6,4 +6,6 @@ releases:
   tag: ppg/common-tools-2
 - source_commit: a8ae84088a0da330d9d54f6037b3c133f9f3cce9
   tag: ppg/common-tools-3
+- source_commit: dd67773c88490c5d2f6373fae946acf8cbe477d9
+  tag: ppg/common-tools-4
 repository: ${PERCONA_OBS_PACKAGING_REPO}

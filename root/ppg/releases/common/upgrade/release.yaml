@@ -8,4 +8,6 @@ releases:
   tag: ppg/common-upgrade-3
 - source_commit: 93a3c2167d9bb2340b795b5e2bdb80cf5c3a6487
   tag: ppg/common-upgrade-4
+- source_commit: dd67773c88490c5d2f6373fae946acf8cbe477d9
+  tag: ppg/common-upgrade-5
 repository: ${PERCONA_OBS_PACKAGING_REPO}
