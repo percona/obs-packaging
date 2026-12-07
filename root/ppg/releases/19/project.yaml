@@ -23,6 +23,12 @@ project-config: '# --- from root/project.yaml ---
 
   # with a "# --- from <file> ---" header.  See root/README.md.
 
+  # Only acts under rebuild="local" (a frozen unit): _aggregate packages stop
+
+  # re-copying when their source package rebuilds.
+
+  BuildFlags: aggregate-checklocal
+
   %if "%_repository" == "RockyLinux_8" || "%_repository" == "UBI_8"
 
   ExpandFlags: module:llvm-toolset-rhel8
@@ -106,23 +112,6 @@ project-config: '# --- from root/project.yaml ---
   # logrotate Recommends a cron daemon; both cron and bcron may be available.
 
   Prefer: cron
-
-  %endif
-
-
-  %if "%_repository" == "Debian_12"
-
-  # ppg:common:deps/curl builds libcurl4t64 (curl 8.23.0), which takes over
-
-  # the distro libcurl4 here through "Provides: libcurl4". Both then satisfy
-
-  # libcurl4 dependencies (e.g. llvm-21''s) and OBS reports "have choice";
-
-  # prefer the Percona build. Harmless where it is not in the path. (Not on
-
-  # Ubuntu: ppg:common:deps/curl is not built there.)
-
-  Prefer: libcurl4t64
 
   %endif
 

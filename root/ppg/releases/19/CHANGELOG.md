@@ -4,6 +4,71 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [19.0-3] - 2026-12-07
+
+### Changed
+#### Version updates
+- percona-distribution-postgresql-with-postgis [container image]: update image 19.0-2 → 19.0-3
+  - [ubi9] added: boost-serialization 1.75.0
+
+#### Packaging updates
+- gdal313: 3.13.3-3 → 3.13.3-4
+  - PG-2991 Curl provided in ppg-* repo replaces the system curl/libcurl on a plain dnf update ([#369](https://github.com/percona/obs-packaging/pull/369))
+- gdal38: 3.8.5-8 → 3.8.5-9
+  - PG-2991 Curl provided in ppg-* repo replaces the system curl/libcurl on a plain dnf update ([#369](https://github.com/percona/obs-packaging/pull/369))
+- percona-pg_oidc_validator: 1.1.0-6 → 1.1.0-8
+  - PG-2991 Curl provided in ppg-* repo replaces the system curl/libcurl on a plain dnf update ([#369](https://github.com/percona/obs-packaging/pull/369))
+  - PG-2992 Add epoch to PG minor-version in extensions spec wherever applicable. ([#368](https://github.com/percona/obs-packaging/pull/368))
+- percona-pg_repack: 1.5.3-10 → 1.5.3-11
+  - PG-2992 Add epoch to PG minor-version in extensions spec wherever applicable. ([#368](https://github.com/percona/obs-packaging/pull/368))
+- percona-pg_stat_monitor: 2.4.1-22 → 2.4.1-23
+  - PG-2992 Add epoch to PG minor-version in extensions spec wherever applicable. ([#368](https://github.com/percona/obs-packaging/pull/368))
+- percona-pg_tde: 2.3.0-4 → 2.3.0-5
+  - PG-2991 Curl provided in ppg-* repo replaces the system curl/libcurl on a plain dnf update ([#369](https://github.com/percona/obs-packaging/pull/369))
+- percona-pgaudit: 19.0-1 → 19.0-2
+  - PG-2992 Add epoch to PG minor-version in extensions spec wherever applicable. ([#368](https://github.com/percona/obs-packaging/pull/368))
+- percona-pgbackrest: 2.60.1-2 → 2.60.1-3
+  - PG-2991 Curl provided in ppg-* repo replaces the system curl/libcurl on a plain dnf update ([#369](https://github.com/percona/obs-packaging/pull/369))
+- percona-pgpool-II: 4.7.3-4 → 4.7.3-5
+  - PG-2992 Add epoch to PG minor-version in extensions spec wherever applicable. ([#368](https://github.com/percona/obs-packaging/pull/368))
+- percona-postgis: 3.7.0-4 → 3.7.0-5
+  - PG-2992 Add epoch to PG minor-version in extensions spec wherever applicable. ([#368](https://github.com/percona/obs-packaging/pull/368))
+- percona-postgresql: 19.0.1-4 → 19.0.1-7
+  - PG-2969 Remove runtime dependency curl from server packages as it was leftover from call-home.sh script changes ([#372](https://github.com/percona/obs-packaging/pull/372))
+  - PG-2991 Curl provided in ppg-* repo replaces the system curl/libcurl on a plain dnf update ([#369](https://github.com/percona/obs-packaging/pull/369))
+  - PG-2992 Add epoch to PG minor-version in extensions spec wherever applicable. ([#368](https://github.com/percona/obs-packaging/pull/368))
+- percona-postgresql-common: 297-1 → 297-2
+  - PG-2992 Add epoch to PG minor-version in extensions spec wherever applicable. ([#368](https://github.com/percona/obs-packaging/pull/368))
+- proj96: 9.6.2-3 → 9.6.2-4
+  - PG-2991 Curl provided in ppg-* repo replaces the system curl/libcurl on a plain dnf update ([#369](https://github.com/percona/obs-packaging/pull/369))
+- proj98: 9.8.1-3 → 9.8.1-4
+  - PG-2991 Curl provided in ppg-* repo replaces the system curl/libcurl on a plain dnf update ([#369](https://github.com/percona/obs-packaging/pull/369))
+
+### Removed
+- curl: removed (was 8.23.0)
+
+### Security
+- percona-distribution-postgresql [container image]: fixes 20 HIGH CVEs
+  - [ubi8] json-glib 1.4.4-1.el8 (fix: 1.4.4-2.el8_10): CVE-2026-120194
+  - [ubi9] json-glib 1.6.6-1.el9 (fix: 1.6.6-1.el9_9.1): CVE-2026-120194
+  - [ubi10] json-glib 1.8.0-5.el10 (fix: 1.8.0-6.el10_3): CVE-2026-120194
+  - [ubi8] krb5-libs 1.18.2-34.el8_10 (fix: 1.18.2-34.el8_10.1): CVE-2026-107364, CVE-2026-112315, CVE-2026-112316, CVE-2026-112317, CVE-2026-112318, CVE-2026-112319, CVE-2026-112320, CVE-2026-112321, CVE-2026-112322, CVE-2026-112323, CVE-2026-118380, CVE-2026-119079, CVE-2026-71199, CVE-2026-71200
+  - [ubi8] platform-python 3.6.8-80.el8_10 (fix: 3.6.8-82.el8_10): CVE-2026-82049
+  - [ubi8] python3-libs 3.6.8-80.el8_10 (fix: 3.6.8-82.el8_10): CVE-2026-82049
+  - [ubi9] sqlite-libs 3.34.1-11.el9_8 (fix: 3.34.1-12.el9_9): CVE-2026-119373, CVE-2026-119379, CVE-2026-119586
+  - [ubi10] sqlite-libs 3.46.1-6.el10_2 (fix: 3.46.1-7.el10_3): CVE-2026-119373, CVE-2026-119374, CVE-2026-119379, CVE-2026-119586
+- percona-distribution-postgresql-with-postgis [container image]: fixes 21 HIGH CVEs
+  - [ubi10] gpgme 1.23.2-6.el10 (fix: 1.23.2-6.el10_3.1): CVE-2026-129975
+  - [ubi10] gpgmepp 1.23.2-6.el10 (fix: 1.23.2-6.el10_3.1): CVE-2026-129975
+  - [ubi8] json-glib 1.4.4-1.el8 (fix: 1.4.4-2.el8_10): CVE-2026-120194
+  - [ubi9] json-glib 1.6.6-1.el9 (fix: 1.6.6-1.el9_9.1): CVE-2026-120194
+  - [ubi10] json-glib 1.8.0-5.el10 (fix: 1.8.0-6.el10_3): CVE-2026-120194
+  - [ubi8] krb5-libs 1.18.2-34.el8_10 (fix: 1.18.2-34.el8_10.1): CVE-2026-107364, CVE-2026-112315, CVE-2026-112316, CVE-2026-112317, CVE-2026-112318, CVE-2026-112319, CVE-2026-112320, CVE-2026-112321, CVE-2026-112322, CVE-2026-112323, CVE-2026-118380, CVE-2026-119079, CVE-2026-71199, CVE-2026-71200
+  - [ubi8] platform-python 3.6.8-80.el8_10 (fix: 3.6.8-82.el8_10): CVE-2026-82049
+  - [ubi8] python3-libs 3.6.8-80.el8_10 (fix: 3.6.8-82.el8_10): CVE-2026-82049
+  - [ubi9] sqlite-libs 3.34.1-11.el9_8 (fix: 3.34.1-12.el9_9): CVE-2026-119373, CVE-2026-119379, CVE-2026-119586
+  - [ubi10] sqlite-libs 3.46.1-6.el10_2 (fix: 3.46.1-7.el10_3): CVE-2026-119373, CVE-2026-119374, CVE-2026-119379, CVE-2026-119586
+
 ## [19.0-2] - 2026-11-26
 
 ### Changed
