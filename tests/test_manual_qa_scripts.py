@@ -67,6 +67,25 @@ def test_resolve_qa_types_alone_disambiguates():
     assert m.resolve_instance(instances, "ppg:staging:18")["name"] == "a"
 
 
+def test_resolve_picks_tarballs_instance():
+    m = _load("resolve_qa_instance")
+    instances = [
+        {"name": "a", "qa_types": "packages,tarballs"},
+        {"name": "b", "qa_types": "containers"},
+    ]
+    assert m.resolve_instance(instances, "ppg:staging:17:tarballs")["name"] == "a"
+
+
+def test_resolve_tarballs_without_declaring_instance_fails():
+    m = _load("resolve_qa_instance")
+    instances = [
+        {"name": "a", "qa_types": "packages"},
+        {"name": "b", "qa_types": "containers"},
+    ]
+    with pytest.raises(SystemExit):
+        m.resolve_instance(instances, "ppg:staging:17:tarballs")
+
+
 def test_resolve_no_qa_types_means_all_kinds():
     m = _load("resolve_qa_instance")
     instances = [{"name": "only"}]

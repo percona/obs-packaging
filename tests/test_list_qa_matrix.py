@@ -24,7 +24,11 @@ def test_qa_project_type():
     assert m.qa_project_type("x:ppg:staging:18:containers") == "containers"
     assert m.qa_project_type("x:ppg:releases:17:containers:ubi9") == "containers"
     assert m.qa_project_type("x:ppg:staging:17:extras:containers") == "containers"
-    assert m.qa_project_type("x:ppg:staging:17:tarballs") == "packages"
+    assert m.qa_project_type("x:ppg:staging:17:tarballs") == "tarballs"
+    assert m.qa_project_type("x:ppg:releases:17:tarballs:ssl3") == "tarballs"
+    assert m.qa_project_type("x:ppg:releases:17:tarballs:containers") == "containers"
+    assert m.qa_project_type("x:ppg:staging:17:tarballs-extra") == "packages"
+    assert m.qa_project_type("x:tarballs") == "tarballs"
     assert m.qa_project_type("x:ppg:staging:17") == "packages"
 
 
@@ -481,7 +485,7 @@ INSTANCES = [
         "name": "boo",
         "apiurl": "https://api.example",
         "rootprj": "isv:percona",
-        "qa_types": "packages",
+        "qa_types": "packages,tarballs",
     },
     {
         "name": "labs",
@@ -567,3 +571,11 @@ def test_local_qa_projects_finds_the_real_tree():
     ):
         assert p in found, p
     assert not any("_shared" in p for p in found)
+
+
+def test_pr_check_qa_packages_includes_tarballs():
+    text = (
+        Path(__file__).parent.parent / ".github/workflows/obs-pr-check.yml"
+    ).read_text()
+    assert 'QA_TYPES="packages,tarballs"; fi' in text
+    assert 'QA_TYPES="packages"; fi' not in text

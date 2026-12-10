@@ -5,7 +5,8 @@ Reads the ``OBS_INSTANCES`` repository variable (JSON list of instance
 objects, see docs/PERCONA_OBS_TOOL.md) and keeps the entries whose
 ``include_projects``/``exclude_projects`` globs admit ``QA_PROJECT`` and whose
 ``qa_types`` (when set) cover the project's QA kind (``containers`` for a
-``:containers`` subproject, ``packages`` otherwise).  Exactly one instance
+``:containers`` subproject, ``tarballs`` for a ``:tarballs`` subproject,
+``packages`` otherwise).  Exactly one instance
 must remain; zero or several is an error naming the candidates.
 
 Also validates the free-text workflow inputs that are later interpolated

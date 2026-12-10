@@ -98,7 +98,7 @@ jobs:
           LABELS=$(echo "$DATA" | jq -c '[.labels[].name]')
           HAS_TRIGGER=$(echo "$LABELS" | jq '[.[] | select(. == "obs-sync" or . == "qa-packages" or . == "qa-containers")] | length > 0')
           QA_TYPES=""
-          if echo "$LABELS" | jq -e '[.[] | select(. == "qa-packages")] | length > 0' > /dev/null; then QA_TYPES="packages"; fi
+          if echo "$LABELS" | jq -e '[.[] | select(. == "qa-packages")] | length > 0' > /dev/null; then QA_TYPES="packages,tarballs"; fi
           if echo "$LABELS" | jq -e '[.[] | select(. == "qa-containers")] | length > 0' > /dev/null; then QA_TYPES="${QA_TYPES:+$QA_TYPES,}containers"; fi
           {
             echo "pr_number=${PR}"
