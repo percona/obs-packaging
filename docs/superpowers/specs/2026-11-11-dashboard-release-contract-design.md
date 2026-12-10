@@ -2,7 +2,7 @@
 
 Date: 2026-11-11
 
-2026-12-10 (PR #384): `qa-release` was replaced by the three per-kind labels `qa-release-packages`, `qa-release-tarballs` and `qa-release-containers`.
+2026-12-10 (PR #384): `qa-release` was replaced by the three per-kind labels `qa-release-packages`, `qa-release-tarballs` and `qa-release-containers`. A `Release QA kinds: <qa_types>` job names the kinds each run tests (§ 4).
 Status: draft design, not yet implemented
 
 The OBS dashboard (`Percona-Lab/obs-dashboard`) is gaining a Release tab that
@@ -209,6 +209,7 @@ strings (§ Testing).
 | Final sync run name | `Release PR #<pr_number>` (new: `run-name` on `obs-release.yml`) |
 | Populate job | `Populate pre-release (<instance>)` |
 | CDN wait job | `Wait for download CDN (<instance>)` |
+| QA kinds job | `Release QA kinds: <qa_types>` (comma-separated, order `packages,tarballs,containers`; counts only when it succeeded) |
 | QA lane jobs | name starts with `Release / OBS QA / ` |
 | Hop-2 copy job | `Release to OBS (<instance>)` |
 | Hop-2 finalize job | `Publish GitHub releases and delete the pre-release` |

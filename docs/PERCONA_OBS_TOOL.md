@@ -1698,6 +1698,12 @@ READMEs under `releases/` are skipped with a notice), or by `workflow_dispatch` 
   record guards, an empty source) marks that project's populate failed, since hop 2 would
   fail the same way. Uploads the `prerelease-report-<instance>` artifact and posts a
   per-instance PR comment.
+- `qa-kinds` — job named `Release QA kinds: <qa_types>` (comma-separated, in the order
+  `packages,tarballs,containers`), read by the release dashboard to tell which kinds a run
+  tests. Runs when the run has decided to do QA (`run_qa` true, and populate succeeded or, on
+  a `labeled` run, was skipped); it does not wait for `cdn-wait` or the fan-out, so it is
+  there during the CDN wait and when the wait or the fan-out fails. A kind it names that ends
+  with no lanes had nothing to test.
 - `cdn-wait` — runs unless `qa_types` is exactly `containers`; a containers-only run
   (`qa-release-containers`) skips it, since containers do not install from the CDN.
 - `qa` — calls `qa-fanout.yml` with `qa_types` from `resolve` (a comma-separated subset of
@@ -2005,6 +2011,7 @@ The release dashboard reads these names; they are pinned by
 | Final sync run name | `Release PR #<pr_number>` (`run-name` of `obs-release.yml`) |
 | Populate job | `Populate pre-release (<instance>)` |
 | CDN wait job | `Wait for download CDN (<instance>)` |
+| QA kinds job | `Release QA kinds: <qa_types>` (comma-separated, order `packages,tarballs,containers`; counts only when it succeeded) |
 | QA lane jobs | name starts with `Release / OBS QA / ` |
 | Hop-2 jobs | `Release to OBS (<instance>)`, `Publish GitHub releases and delete the pre-release`, `Delete the pre-release (<instance>)` |
 | Populate report artifact | `prerelease-report-<instance>` |
