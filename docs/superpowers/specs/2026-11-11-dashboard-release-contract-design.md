@@ -1,6 +1,8 @@
 # Release flow contract for the dashboard's Release tab
 
 Date: 2026-11-11
+
+2026-12-10 (PR #384): `qa-release` was replaced by the three per-kind labels `qa-release-packages`, `qa-release-tarballs` and `qa-release-containers`.
 Status: draft design, not yet implemented
 
 The OBS dashboard (`Percona-Lab/obs-dashboard`) is gaining a Release tab that
@@ -53,8 +55,8 @@ For orientation; only the workflow behaviour below is in scope here.
 | Edit changelog | amends the single release commit on `branch` (force-push) |
 | Approve changelog | adds label `obs-sync` |
 | Retry sync | removes and re-adds `obs-sync` |
-| Approve QA | adds label `qa-release` |
-| Update to latest main | removes both labels, dispatches `obs-release-cut.yml` again with the same `units` and `branch` |
+| Approve QA | adds label `qa-release-packages`, `qa-release-tarballs` or `qa-release-containers` (one per kind) |
+| Update to latest main | removes all its labels, dispatches `obs-release-cut.yml` again with the same `units` and `branch` |
 | Release | merges the PR (rebase), then deletes `branch` |
 | Retry final sync | dispatches `obs-release.yml` (`pr_number`, `tags`) |
 | Abandon | deletes `branch` (GitHub closes the PR) |
@@ -202,7 +204,7 @@ strings (§ Testing).
 | What | Value |
 |---|---|
 | Workflow files | `obs-release-cut.yml`, `obs-release-pr.yml`, `obs-release.yml` |
-| Labels | `obs-sync`, `qa-release` |
+| Labels | `obs-sync`, `qa-release-packages`, `qa-release-tarballs`, `qa-release-containers` |
 | Cut run name | `Cut <branch>` |
 | Final sync run name | `Release PR #<pr_number>` (new: `run-name` on `obs-release.yml`) |
 | Populate job | `Populate pre-release (<instance>)` |

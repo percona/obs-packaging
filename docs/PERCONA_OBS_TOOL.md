@@ -175,6 +175,9 @@ every profile gets, so an instance can override one without affecting the others
  "pr_rootprj": "isv:percona:PR", "include_repos": "UBI_*,ubi*,images",
  "registry": "obs.pg.labs.percona.com", "qa_types": "containers",
  "env": {"REMOTE_OBS_ORG_INTERCONNECT": "openSUSE.org:"}}
+{"name": "boo", "apiurl": "https://api.opensuse.org", "rootprj": "isv:percona",
+ "pr_rootprj": "isv:percona:pr", "exclude_repos": "UBI_*,ubi*,images",
+ "qa_types": "packages,tarballs"}
 ```
 
 `REMOTE_OBS_ORG_INTERCONNECT` is the usual reason to set it: an instance that reaches
@@ -183,14 +186,17 @@ while an instance hosting them locally needs the empty default. Values may conta
 `KEY:VALUE` form splits on the first one — and the same map is written into the QA `ci` profile,
 so discovery and Jenkins runs render the tree the same way the sync did.
 
-`qa_types` is a comma-separated subset of `packages,containers` naming the QA kinds that live on
-that instance. `obs-pr-check` intersects it with the types the `qa-packages`/`qa-containers`
-labels ask for; an empty intersection means that instance discovers no QA combos. Leaving it
+`qa_types` is a comma-separated subset of `packages,tarballs,containers` naming the QA kinds that
+live on that instance (a project's kind is `containers` for `:containers` subprojects, `tarballs` for
+`:tarballs` subprojects, `packages` otherwise). `obs-pr-check` intersects it with the types the
+labels ask for (`qa-packages` asks for `packages,tarballs`, `qa-containers` for `containers`); an empty intersection means that instance discovers no QA combos. Leaving it
 unset means "everything this instance carries". When two instances discover the same QA
 `status_context` — which is the check-run name, so it can only belong to one of them — the merge
 step keeps the instance listed first in `OBS_INSTANCES` and reports the dropped one as a warning.
 When a project is in slice on more than one instance and both slices classify as the same QA
-kind, `qa_types` cannot split them, so instance order is what settles it.
+kind, `qa_types` cannot split them, so instance order is what settles it. Tarballs are a kind of
+their own: an instance that hosts tarball projects must list `tarballs` in its `qa_types`, or tarball lanes are dropped (silently on PR QA, with a warning on the nightly). The packages
+instance above therefore lists `"qa_types": "packages,tarballs"`.
 
 `OBS_INSTANCES` and the matching `OBS_PASSWORD_<NAME>` secrets must be created before the
 workflow change merges, or the matrix jobs have nothing to iterate over and no credentials to
@@ -1262,12 +1268,13 @@ The process is PR-based:
    `workflow_dispatch`, which always populates). A PR opened with `obs-sync` already on it gets an `opened` and a `labeled` event, so it may populate twice; add the label after opening. Without the label `resolve` still
    classifies the PR and posts a notice, and nothing is populated. The populate runs `sync prerelease <project> --branch-from main` on every OBS instance, then
    `sync release --from <pre-release> --dry-run` to list what hop 2 would delete, and posts a
-   per-instance comment listing the pre-release projects and those removals. With the `qa-release` label on
-   the PR it then runs every QA lane the release mirrors declare against them (the reusable
-   `qa-fanout.yml`; check names are prefixed `Release / OBS QA / …`). The `qa-release-containers`
-   label runs only the lanes of `:containers` projects (the unit's package lanes are skipped, and so is the
-   CDN wait); a containers-only QA run still releases the unit's packages on merge. Adding either label
-   later runs QA alone against the already-populated pre-release.
+   per-instance comment listing the pre-release projects and those removals. With a `qa-release-packages`,
+   `qa-release-tarballs` or `qa-release-containers` label on the PR it then runs the QA lanes of
+   that kind (the reusable `qa-fanout.yml`; check names are prefixed `Release / OBS QA / …`). Adding
+   one of the labels runs only its kind, against the already-populated pre-release; on every other
+   event (push, reopen, adding `obs-sync`, `workflow_dispatch`) every kind whose label is on the PR
+   runs. The CDN wait is skipped only for a containers-only run. Whatever was QA'd, merging releases
+   all the unit's kinds together.
 3. **Fix loop** — if QA fails, fix the package in staging through a normal PR; once merged and
    synced, rebase the release branch, re-run `project release` (refreshes the open id, the
    changelog section and `source_commit`) and push. When only staging changed and the
@@ -1660,18 +1667,19 @@ the container image CVE lines as well as the upstream scan.
 ### Step 2 — CI ships the release
 
 Release-only PRs are handled by `obs-release-pr.yml` (triggered on open/synchronize/reopen
-and on adding the `obs-sync`, `qa-release` or `qa-release-containers` label, of a PR that changes a `root/*/releases/**/release.yaml`, at any depth (PRs touching only mirrors or
+and on adding the `obs-sync`, `qa-release-packages`, `qa-release-tarballs` or `qa-release-containers` label, of a PR that changes a `root/*/releases/**/release.yaml`, at any depth (PRs touching only mirrors or
 READMEs under `releases/` are skipped with a notice), or by `workflow_dispatch` with a
 `pr_number`); `obs-pr-check.yml` gates them out and needs no label for this. Its jobs:
 
 - `resolve` — classifies the PR with `.github/scripts/release_pr.py classify`: release-only
   check and the one-in-flight-per-release-unit guard; a PR with no `release.yaml` change is skipped
   (`kind=none`; `--strict` on `workflow_dispatch` fails instead). Also outputs `qa_types`
-  (`packages,containers` for `qa-release`, `containers` for `qa-release-containers`, empty for none)
-  and `run_qa`. When a QA label (`qa-release` or `qa-release-containers`) is added, that label alone decides, as long as it is still on the PR;
-  on every other event, including adding `obs-sync`, `qa-release` wins over `qa-release-containers`.
+  (`release_pr.release_qa_types`: `qa-release-packages` gives `packages`, `qa-release-tarballs`
+  `tarballs`, `qa-release-containers` `containers`; empty for none) and `run_qa`. When one of these
+  labels is added, only its kind runs, as long as it is still on the PR; on every other event,
+  including adding `obs-sync`, every kind whose label is on the PR runs.
 - `populate` — runs only when `resolve` outputs `populate=true`: the PR carries `obs-sync`
-  (a `labeled` event must be that label; `qa-release` / `qa-release-containers` alone run QA only) or the run is a
+  (a `labeled` event must be that label; the `qa-release-*` labels alone run QA only) or the run is a
   `workflow_dispatch`. One leg per `OBS_INSTANCES` entry, serialized on the instance's
   `sync-main-sync-<name>` concurrency group (never cancelled; no overlap with a staging
   upload). `<sha>` is the head of the newest `sync-main` run whose upload leg for this
@@ -1684,14 +1692,15 @@ READMEs under `releases/` are skipped with a notice), or by `workflow_dispatch` 
   record guards, an empty source) marks that project's populate failed, since hop 2 would
   fail the same way. Uploads the `prerelease-report-<instance>` artifact and posts a
   per-instance PR comment.
-- `cdn-wait` — runs only when `qa_types` contains `packages`; a containers-only run
+- `cdn-wait` — runs unless `qa_types` is exactly `containers`; a containers-only run
   (`qa-release-containers`) skips it, since containers do not install from the CDN.
-- `qa` — calls `qa-fanout.yml` with `qa_types` from `resolve` when the PR carries `qa-release` or
-  `qa-release-containers`: after every populate leg succeeded (and `cdn-wait` succeeded, or was
+- `qa` — calls `qa-fanout.yml` with `qa_types` from `resolve` (a comma-separated subset of
+  `packages,tarballs,containers`) when the PR carries a `qa-release-*` label: after every populate leg succeeded (and `cdn-wait` succeeded, or was
   skipped on a containers-only run), or on its own when the run was triggered by adding the label
-  (populate is skipped then; any other label skips the whole run). `qa-release-containers` runs
-  only the lanes of projects named `*:containers` or `*:containers:*`; tarballs count as package
-  lanes. Merging still releases the unit's packages.
+  (populate is skipped then; any other label skips the whole run). A lane's kind comes from its
+  project: `containers` for projects named `*:containers` or `*:containers:*`, `tarballs` for
+  `*:tarballs` or `*:tarballs:*`, `packages` otherwise. Merging releases all the unit's kinds
+  together, whatever was QA'd.
 
 On merge:
 
@@ -1986,7 +1995,7 @@ The release dashboard reads these names; they are pinned by
 | What | Value |
 |---|---|
 | Workflow files | `obs-release-cut.yml`, `obs-release-pr.yml`, `obs-release.yml` |
-| Labels | `obs-sync`, `qa-release`, `qa-release-containers` |
+| Labels | `obs-sync`, `qa-release-packages`, `qa-release-tarballs`, `qa-release-containers` |
 | Final sync run name | `Release PR #<pr_number>` (`run-name` of `obs-release.yml`) |
 | Populate job | `Populate pre-release (<instance>)` |
 | CDN wait job | `Wait for download CDN (<instance>)` |
