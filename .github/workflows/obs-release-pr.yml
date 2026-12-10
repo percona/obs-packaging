@@ -1,7 +1,7 @@
 name: OBS Release PR
 
 # Dashboard contract (docs/superpowers/specs/2026-11-11-dashboard-release-contract-design.md § 4): do not rename.
-# (workflow file name, the `qa-release` / `qa-release-containers` labels, the job names marked below and
+# (workflow file name, the `qa-release-packages` / `qa-release-tarballs` / `qa-release-containers` labels, the job names marked below and
 # the prerelease-report-<instance> artifact).  Runs are found by PR head SHA.
 
 # Hop 1 of the two-hop release flow (docs/superpowers/specs/
@@ -26,11 +26,12 @@ name: OBS Release PR
 # A push that changes only release CHANGELOG.md files does not repopulate:
 # the changelog never reaches OBS, so the previous populate stands.
 #
-# Release QA is gated on labels: `qa-release` runs every lane (packages and
-# containers); `qa-release-containers` runs the container lanes only and
-# skips the CDN wait (containers do not install from the CDN).  Adding a QA
-# label later runs QA alone against the already-populated pre-release (no
-# repopulate).
+# Release QA is gated on three labels, one per QA kind: `qa-release-packages`,
+# `qa-release-tarballs` and `qa-release-containers`.  Adding one runs only
+# its kind; on other events every labelled kind runs.  A containers-only run
+# skips the CDN wait (containers do not install from the CDN); packages and
+# tarballs wait for it.  Adding a QA label later runs QA alone against the
+# already-populated pre-release (no repopulate).
 
 on:
   pull_request:
@@ -53,7 +54,7 @@ jobs:
   resolve:
     name: Resolve release PR
     # Any other label is not ours: skip the whole run.
-    if: github.event.action != 'labeled' || github.event.label.name == 'qa-release' || github.event.label.name == 'qa-release-containers' || github.event.label.name == 'obs-sync'
+    if: github.event.action != 'labeled' || github.event.label.name == 'qa-release-packages' || github.event.label.name == 'qa-release-tarballs' || github.event.label.name == 'qa-release-containers' || github.event.label.name == 'obs-sync'
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     permissions:
       contents: read
@@ -294,8 +295,8 @@ jobs:
   # whose bytes changed under the same name (arch-independent binaries) for
   # days, so wait until it serves what OBS published before QA starts: a
   # timeout fails here with the stale URLs instead of in dozens of QA lanes.
-  # Skipped for a containers-only run (`qa-release-containers`): no package
-  # lane installs from the CDN.
+  # Skipped for a containers-only run (`qa-release-containers` alone): no
+  # container lane installs from the CDN.  Packages and tarballs wait.
   # Re-running failed jobs re-runs this gate and then QA.
   cdn-wait:
     # Dashboard contract (docs/superpowers/specs/2026-11-11-dashboard-release-contract-design.md § 4): do not rename.
@@ -304,7 +305,7 @@ jobs:
     if: >-
       ${{ !cancelled() && needs.resolve.outputs.kind == 'release'
           && needs.resolve.outputs.run_qa == 'true'
-          && contains(needs.resolve.outputs.qa_types, 'packages')
+          && needs.resolve.outputs.qa_types != 'containers'
           && (needs.populate.result == 'success'
               || (github.event.action == 'labeled' && needs.populate.result == 'skipped')) }}
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
@@ -345,9 +346,11 @@ jobs:
             qa wait-cdn "${projects[@]}" --timeout 180 --interval 10
 
   # Every QA lane the release mirrors declare, against the pre-release.
-  # Only with a QA label (qa_types from classify): after this run's populate,
-  # or alone when the label was just added (populate skipped).  Waits for the
-  # CDN gate, except containers-only where that gate is skipped.
+  # Only with a QA label (qa_types from classify, a subset of packages,
+  # tarballs, containers): adding a label runs just its kind, other events run
+  # every labelled kind.  After this run's populate, or alone when the label
+  # was just added (populate skipped).  Waits for the CDN gate, except
+  # containers-only where that gate is skipped.
   qa:
     # Dashboard contract (§ 4): do not rename. Lane check runs read
     # `Release / OBS QA / <project> / ...`, i.e. this job name plus qa-fanout's.
