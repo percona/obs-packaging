@@ -89,8 +89,8 @@ def should_populate(
 
     Only a release PR populates.  workflow_dispatch is the operator's explicit
     request.  Otherwise the PR must carry the `obs-sync` label, and a `labeled`
-    event must be that label being added (any other label, e.g. `qa-release`,
-    runs QA only).
+    event must be that label being added (any other label, e.g. `qa-release`
+    or `qa-release-containers`, runs QA only).
     """
     if kind != "release":
         return False
