@@ -110,15 +110,16 @@ _QA_LABELS = {
 
 
 def release_qa_types(action: str, label: str, labels: list[str]) -> str:
-    """QA kinds to run for this event, comma-joined: "", "containers", ...
+    """QA kinds to run for this event.
 
-    Each kind has its own label (`_QA_LABELS`).  A `labeled` event whose added
-    label is one of them (and still on the PR) decides alone, so adding one
-    label re-runs only that kind.  Otherwise the kinds of every QA label
-    present decide, in canonical order.
+    Returns a comma-joined subset of ``packages,tarballs,containers``, in that
+    order, or the empty string.  Each kind has its own label (`_QA_LABELS`).
+    A `labeled` event whose added label is one of them decides alone: its
+    kind if the label is still on the PR, nothing if it was removed again.
+    On any other event the kinds of every QA label present run.
     """
-    if action == "labeled" and label in _QA_LABELS and label in labels:
-        decisive = [label]
+    if action == "labeled" and label in _QA_LABELS:
+        decisive = [label] if label in labels else []
     else:
         decisive = labels
     return ",".join(kind for lbl, kind in _QA_LABELS.items() if lbl in decisive)

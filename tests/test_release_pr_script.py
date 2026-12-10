@@ -257,8 +257,8 @@ P, T, C = "qa-release-packages", "qa-release-tarballs", "qa-release-containers"
         # the added label decides, whatever else is on the PR
         ("labeled", P, [C, P], "packages"),
         ("labeled", T, [P, T, C], "tarballs"),
-        # event label already removed again: the labels present decide
-        ("labeled", P, [C], "containers"),
+        # event label removed again: nothing runs
+        ("labeled", P, [C], ""),
         ("labeled", P, [], ""),
         # every other event: all kinds labelled, canonical order
         ("labeled", "obs-sync", ["obs-sync", C, P], "packages,containers"),

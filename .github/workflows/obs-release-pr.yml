@@ -1,8 +1,10 @@
 name: OBS Release PR
 
-# Dashboard contract (docs/superpowers/specs/2026-11-11-dashboard-release-contract-design.md § 4): do not rename.
-# (workflow file name, the `qa-release-packages` / `qa-release-tarballs` / `qa-release-containers` labels, the job names marked below and
-# the prerelease-report-<instance> artifact).  Runs are found by PR head SHA.
+# Dashboard contract (docs/superpowers/specs/2026-11-11-dashboard-release-contract-design.md
+# § 4): do not rename.  (workflow file name, the `qa-release-packages` /
+# `qa-release-tarballs` / `qa-release-containers` labels, the job names marked
+# below and the prerelease-report-<instance> artifact).  Runs are found by PR
+# head SHA.
 
 # Hop 1 of the two-hop release flow (docs/superpowers/specs/
 # 2026-10-13-prerelease-project-release-flow-design.md §1, §3): a release
@@ -15,7 +17,11 @@ name: OBS Release PR
 # every push, and a cancelled populate would leave production staging
 # frozen.  Here the run-level group does not cancel (see the populate job), and each populate leg
 # serializes on the instance's "sync-main-sync-<name>" group so it never
-# overlaps a staging upload.  A second push queues behind the first.
+# overlaps a staging upload.  A second push queues behind the first.  A run
+# started by adding a `qa-release-*` label is in its own group per label, so
+# adding several QA labels runs each kind and none displaces another; such a
+# run does not queue behind a populate or push run of the same PR, so add QA
+# labels only once the pre-release is populated.
 #
 # Populate is label-gated: it runs only while the PR carries `obs-sync` (or on
 # workflow_dispatch, the operator's explicit request).  Adding the label starts
@@ -47,7 +53,7 @@ on:
         required: true
 
 concurrency:
-  group: obs-release-pr-${{ inputs.pr_number || github.event.number }}
+  group: obs-release-pr-${{ inputs.pr_number || github.event.number }}${{ (github.event.action == 'labeled' && startsWith(github.event.label.name, 'qa-release-')) && format('-{0}', github.event.label.name) || '' }}
   cancel-in-progress: false
 
 jobs:

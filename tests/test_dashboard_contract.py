@@ -192,3 +192,17 @@ def test_release_pr_containers_only_qa():
         "(needs.cdn-wait.result == 'success' || (needs.cdn-wait.result == 'skipped' && needs.resolve.outputs.qa_types == 'containers'))"
         in qa_if
     )
+
+
+def test_release_pr_qa_label_runs_have_own_group():
+    conc = PR["concurrency"]
+    assert conc["cancel-in-progress"] is False
+    group = conc["group"]
+    assert group.startswith(
+        "obs-release-pr-${{ inputs.pr_number || github.event.number }}"
+    )
+    assert (
+        "github.event.action == 'labeled' && startsWith(github.event.label.name, 'qa-release-')"
+        in group
+    )
+    assert "format('-{0}', github.event.label.name)" in group

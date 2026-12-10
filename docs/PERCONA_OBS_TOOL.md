@@ -168,16 +168,19 @@ CI: the repository variable `OBS_INSTANCES` is a JSON list, one object per insta
 cleanup workflows run their OBS jobs once per entry.
 
 `env` is a JSON object of environment variables for that instance, applied on top of the defaults
-every profile gets, so an instance can override one without affecting the others:
+every profile gets, so an instance can override one without affecting the others (two
+entries of the list, the second with no `env`):
 
 ```json
+[
 {"name": "labs", "apiurl": "https://obs.pg.labs.percona.com", "rootprj": "isv:percona",
  "pr_rootprj": "isv:percona:PR", "include_repos": "UBI_*,ubi*,images",
  "registry": "obs.pg.labs.percona.com", "qa_types": "containers",
- "env": {"REMOTE_OBS_ORG_INTERCONNECT": "openSUSE.org:"}}
+ "env": {"REMOTE_OBS_ORG_INTERCONNECT": "openSUSE.org:"}},
 {"name": "boo", "apiurl": "https://api.opensuse.org", "rootprj": "isv:percona",
  "pr_rootprj": "isv:percona:pr", "exclude_repos": "UBI_*,ubi*,images",
  "qa_types": "packages,tarballs"}
+]
 ```
 
 `REMOTE_OBS_ORG_INTERCONNECT` is the usual reason to set it: an instance that reaches
@@ -1676,8 +1679,11 @@ READMEs under `releases/` are skipped with a notice), or by `workflow_dispatch` 
   (`kind=none`; `--strict` on `workflow_dispatch` fails instead). Also outputs `qa_types`
   (`release_pr.release_qa_types`: `qa-release-packages` gives `packages`, `qa-release-tarballs`
   `tarballs`, `qa-release-containers` `containers`; empty for none) and `run_qa`. When one of these
-  labels is added, only its kind runs, as long as it is still on the PR; on every other event,
-  including adding `obs-sync`, every kind whose label is on the PR runs.
+  labels is added, only its kind runs; if the label has been removed again by the time the run
+  starts, that run does no QA. On every other event, including adding `obs-sync`, every kind whose
+  label is on the PR runs. Each QA-label run has its own concurrency group, so adding several QA
+  labels runs each kind; add them only once the pre-release is populated, since such a run does
+  not wait for a populate in progress.
 - `populate` — runs only when `resolve` outputs `populate=true`: the PR carries `obs-sync`
   (a `labeled` event must be that label; the `qa-release-*` labels alone run QA only) or the run is a
   `workflow_dispatch`. One leg per `OBS_INSTANCES` entry, serialized on the instance's
