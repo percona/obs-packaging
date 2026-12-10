@@ -156,3 +156,26 @@ def test_populate_annotates_a_failed_prerelease_sync():
         "::error::${proj}: sync prerelease failed (${OBS_INSTANCE}); see the log"
         in _text("obs-release-pr.yml")
     )
+
+
+def test_release_pr_containers_only_qa():
+    jobs = PR["jobs"]
+    assert "'qa-release-containers'" in jobs["resolve"]["if"]
+    assert (
+        jobs["resolve"]["outputs"]["qa_types"]
+        == "${{ steps.classify.outputs.qa_types }}"
+    )
+    assert (
+        jobs["resolve"]["outputs"]["run_qa"] == "${{ steps.classify.outputs.run_qa }}"
+    )
+    assert jobs["qa"]["with"]["qa_types"] == "${{ needs.resolve.outputs.qa_types }}"
+    # no package lane, no CDN gate; QA still runs when the gate was skipped
+    assert (
+        "contains(needs.resolve.outputs.qa_types, 'packages')" in jobs["cdn-wait"]["if"]
+    )
+    qa_if = " ".join(jobs["qa"]["if"].split())
+    assert (
+        "needs.cdn-wait.result == 'skipped' && needs.resolve.outputs.qa_types == 'containers'"
+        in qa_if
+    )
+    assert "needs.cdn-wait.result == 'success'" in qa_if

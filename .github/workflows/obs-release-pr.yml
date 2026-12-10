@@ -1,7 +1,7 @@
 name: OBS Release PR
 
 # Dashboard contract (docs/superpowers/specs/2026-11-11-dashboard-release-contract-design.md § 4): do not rename.
-# (workflow file name, the `qa-release` label, the job names marked below and
+# (workflow file name, the `qa-release` / `qa-release-containers` labels, the job names marked below and
 # the prerelease-report-<instance> artifact).  Runs are found by PR head SHA.
 
 # Hop 1 of the two-hop release flow (docs/superpowers/specs/
@@ -26,9 +26,11 @@ name: OBS Release PR
 # A push that changes only release CHANGELOG.md files does not repopulate:
 # the changelog never reaches OBS, so the previous populate stands.
 #
-# Release QA is gated on the `qa-release` label: QA only when the label is on
-# the PR.  Adding the label later runs QA alone
-# against the already-populated pre-release (no repopulate).
+# Release QA is gated on labels: `qa-release` runs every lane (packages and
+# containers); `qa-release-containers` runs the container lanes only and
+# skips the CDN wait (containers do not install from the CDN).  Adding a QA
+# label later runs QA alone against the already-populated pre-release (no
+# repopulate).
 
 on:
   pull_request:
@@ -51,7 +53,7 @@ jobs:
   resolve:
     name: Resolve release PR
     # Any other label is not ours: skip the whole run.
-    if: github.event.action != 'labeled' || github.event.label.name == 'qa-release' || github.event.label.name == 'obs-sync'
+    if: github.event.action != 'labeled' || github.event.label.name == 'qa-release' || github.event.label.name == 'qa-release-containers' || github.event.label.name == 'obs-sync'
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     permissions:
       contents: read
@@ -60,7 +62,8 @@ jobs:
       pr_number:        ${{ steps.ctx.outputs.pr_number }}
       head_sha:         ${{ steps.ctx.outputs.head_sha }}
       clone_url:        ${{ steps.ctx.outputs.clone_url }}
-      run_qa:           ${{ steps.ctx.outputs.run_qa }}
+      run_qa:           ${{ steps.classify.outputs.run_qa }}
+      qa_types:         ${{ steps.classify.outputs.qa_types }}
       run_sync:         ${{ steps.ctx.outputs.run_sync }}
       populate:         ${{ steps.classify.outputs.populate }}
       kind:             ${{ steps.classify.outputs.kind }}
@@ -88,7 +91,7 @@ jobs:
             echo "pr_number=${PR}"
             echo "head_sha=$(echo "$DATA" | jq -r '.head.sha')"
             echo "clone_url=$(echo "$DATA" | jq -r '.head.repo.clone_url')"
-            echo "run_qa=$(echo "$DATA" | jq -r '[.labels[].name] | index("qa-release") != null')"
+            echo "labels_json=$(echo "$DATA" | jq -c '[.labels[].name]')"
             echo "run_sync=$(echo "$DATA" | jq -r '[.labels[].name] | index("obs-sync") != null')"
           } >> "$GITHUB_OUTPUT"
           if [ "$STATE" != "open" ] && [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
@@ -104,6 +107,7 @@ jobs:
           EVENT_ACTION: ${{ github.event.action }}
           EVENT_LABEL: ${{ github.event.label.name }}
           RUN_SYNC: ${{ steps.ctx.outputs.run_sync }}
+          PR_LABELS: ${{ steps.ctx.outputs.labels_json }}
           STRICT: ${{ github.event_name == 'workflow_dispatch' && '--strict' || '' }}
           # A push that only edits release CHANGELOG.md files keeps the
           # populated pre-release (kind=changelog, populate and QA skipped).
@@ -290,6 +294,8 @@ jobs:
   # whose bytes changed under the same name (arch-independent binaries) for
   # days, so wait until it serves what OBS published before QA starts: a
   # timeout fails here with the stale URLs instead of in dozens of QA lanes.
+  # Skipped for a containers-only run (`qa-release-containers`): no package
+  # lane installs from the CDN.
   # Re-running failed jobs re-runs this gate and then QA.
   cdn-wait:
     # Dashboard contract (docs/superpowers/specs/2026-11-11-dashboard-release-contract-design.md § 4): do not rename.
@@ -298,6 +304,7 @@ jobs:
     if: >-
       ${{ !cancelled() && needs.resolve.outputs.kind == 'release'
           && needs.resolve.outputs.run_qa == 'true'
+          && contains(needs.resolve.outputs.qa_types, 'packages')
           && (needs.populate.result == 'success'
               || (github.event.action == 'labeled' && needs.populate.result == 'skipped')) }}
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
@@ -338,8 +345,9 @@ jobs:
             qa wait-cdn "${projects[@]}" --timeout 180 --interval 10
 
   # Every QA lane the release mirrors declare, against the pre-release.
-  # Only with the qa-release label: after this run's populate, or alone when
-  # the label was just added (populate skipped).
+  # Only with a QA label (qa_types from classify): after this run's populate,
+  # or alone when the label was just added (populate skipped).  Waits for the
+  # CDN gate, except containers-only where that gate is skipped.
   qa:
     # Dashboard contract (§ 4): do not rename. Lane check runs read
     # `Release / OBS QA / <project> / ...`, i.e. this job name plus qa-fanout's.
@@ -348,12 +356,13 @@ jobs:
     if: >-
       ${{ !cancelled() && needs.resolve.outputs.kind == 'release'
           && needs.resolve.outputs.run_qa == 'true'
-          && needs.cdn-wait.result == 'success'
+          && (needs.cdn-wait.result == 'success'
+              || (needs.cdn-wait.result == 'skipped' && needs.resolve.outputs.qa_types == 'containers'))
           && (needs.populate.result == 'success'
               || (github.event.action == 'labeled' && needs.populate.result == 'skipped')) }}
     uses: ./.github/workflows/qa-fanout.yml
     with:
       pr_number: ${{ needs.resolve.outputs.pr_number }}
       ref: ${{ needs.resolve.outputs.head_sha }}
-      qa_types: packages,containers
+      qa_types: ${{ needs.resolve.outputs.qa_types }}
     secrets: inherit
