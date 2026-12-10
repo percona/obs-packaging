@@ -74,7 +74,14 @@ def test_populate_report_outcomes():
 
 
 def test_release_pr_label():
-    assert "'qa-release'" in _text("obs-release-pr.yml")
+    text = _text("obs-release-pr.yml")
+    for label in (
+        "'qa-release-packages'",
+        "'qa-release-tarballs'",
+        "'qa-release-containers'",
+    ):
+        assert label in text
+    assert "'qa-release'" not in text
 
 
 def test_release_pr_sync_gate():
@@ -86,7 +93,13 @@ def test_release_pr_sync_gate():
         "labeled",
     ]
     resolve_if = PR["jobs"]["resolve"]["if"]
-    assert "'obs-sync'" in resolve_if and "'qa-release'" in resolve_if
+    assert "'obs-sync'" in resolve_if
+    for label in (
+        "'qa-release-packages'",
+        "'qa-release-tarballs'",
+        "'qa-release-containers'",
+    ):
+        assert label in resolve_if
     assert PR["jobs"]["populate"]["if"] == "needs.resolve.outputs.populate == 'true'"
 
 
@@ -170,9 +183,10 @@ def test_release_pr_containers_only_qa():
     )
     assert jobs["qa"]["with"]["qa_types"] == "${{ needs.resolve.outputs.qa_types }}"
     # no package lane, no CDN gate; QA still runs when the gate was skipped
-    assert (
-        "contains(needs.resolve.outputs.qa_types, 'packages')" in jobs["cdn-wait"]["if"]
-    )
+    cdn_if = " ".join(jobs["cdn-wait"]["if"].split())
+    assert "needs.resolve.outputs.qa_types != 'containers'" in cdn_if
+    assert "needs.resolve.outputs.run_qa == 'true'" in cdn_if
+    assert "contains(needs.resolve.outputs.qa_types" not in cdn_if
     qa_if = " ".join(jobs["qa"]["if"].split())
     assert (
         "(needs.cdn-wait.result == 'success' || (needs.cdn-wait.result == 'skipped' && needs.resolve.outputs.qa_types == 'containers'))"
