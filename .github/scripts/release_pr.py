@@ -101,6 +101,28 @@ def should_populate(
     return run_sync
 
 
+_QA_LABELS = ("qa-release", "qa-release-containers")
+
+
+def release_qa_types(action: str, label: str, labels: list[str]) -> str:
+    """QA kinds to run for this event: "", "containers" or "packages,containers".
+
+    `qa-release` runs every lane, `qa-release-containers` only the container
+    lane.  A `labeled` event whose added label is one of the two (and still on
+    the PR) decides alone, so adding the narrow label next to the wide one
+    re-runs only containers.  Otherwise the labels present decide, wider first.
+    """
+    if action == "labeled" and label in _QA_LABELS and label in labels:
+        decisive = [label]
+    else:
+        decisive = labels
+    if "qa-release" in decisive:
+        return "packages,containers"
+    if "qa-release-containers" in decisive:
+        return "containers"
+    return ""
+
+
 def prerelease_project(pr_rootprj: str, pr_number: int | str, project: str) -> str:
     return f"{pr_rootprj}:pr-{pr_number}:{project}"
 
@@ -151,6 +173,7 @@ def _cli_classify(pr_number: int, strict: bool, since: str | None = None) -> Non
     action = os.environ.get("EVENT_ACTION", "")
     label = os.environ.get("EVENT_LABEL", "")
     run_sync = os.environ.get("RUN_SYNC", "") == "true"
+    labels = json.loads(os.environ.get("PR_LABELS") or "[]")
     files = [f["path"] for f in _gh_json(["pr", "view", str(pr_number), "-R", repo, "--json", "files", "--jq", ".files"])]
     kind, release_files = classify_files(files)
     kind, err = decide(kind, release_files, strict)
@@ -160,7 +183,7 @@ def _cli_classify(pr_number: int, strict: bool, since: str | None = None) -> Non
     if kind == "none":
         print("::notice::not a release PR (no release.yaml changed); nothing to populate")
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
-            fh.write("kind=none\nrelease_files=[]\nrelease_projects=[]\npopulate=false\n")
+            fh.write("kind=none\nrelease_files=[]\nrelease_projects=[]\npopulate=false\nqa_types=\nrun_qa=false\n")
         return
     open_prs = _gh_json(["pr", "list", "-R", repo, "--state", "open", "--limit", "200", "--json", "number,files"])
     open_prs = [{"number": p["number"], "files": [f["path"] for f in p.get("files") or []]} for p in open_prs]
@@ -177,11 +200,14 @@ def _cli_classify(pr_number: int, strict: bool, since: str | None = None) -> Non
             print("::notice::this push changed only release CHANGELOG.md files; the pre-release populated for the previous head stands (populate skipped)")
             kind = "changelog"
     populate = should_populate(kind, event_name, action, label, run_sync)
+    qa_types = release_qa_types(action, label, labels)
     if kind == "release" and event_name != "workflow_dispatch" and not run_sync:
         print("::notice::pre-release sync not started: add the obs-sync label to this PR")
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
         fh.write(f"kind={kind}\n")
         fh.write(f"populate={'true' if populate else 'false'}\n")
+        fh.write(f"qa_types={qa_types}\n")
+        fh.write(f"run_qa={'true' if qa_types else 'false'}\n")
         fh.write(f"release_files={json.dumps(release_files)}\n")
         fh.write(f"release_projects={json.dumps(release_projects(release_files))}\n")
 

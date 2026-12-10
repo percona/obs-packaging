@@ -199,7 +199,7 @@ def _run_classify(tmp_path, monkeypatch, files, env, since=None, strict=False):
     out_file = tmp_path / "out"
     monkeypatch.setenv("GITHUB_REPOSITORY", "o/r")
     monkeypatch.setenv("GITHUB_OUTPUT", str(out_file))
-    for k in ("EVENT_NAME", "EVENT_ACTION", "EVENT_LABEL", "RUN_SYNC"):
+    for k in ("EVENT_NAME", "EVENT_ACTION", "EVENT_LABEL", "RUN_SYNC", "PR_LABELS"):
         monkeypatch.delenv(k, raising=False)
     for k, v in env.items():
         monkeypatch.setenv(k, v)
@@ -243,3 +243,71 @@ def test_cli_classify_none_writes_populate_false(tmp_path, monkeypatch):
         tmp_path, monkeypatch, [{"path": "README.md"}], {"RUN_SYNC": "true"}
     )
     assert "kind=none" in out and "populate=false" in out
+
+
+@pytest.mark.parametrize(
+    "action,label,labels,want",
+    [
+        ("labeled", "qa-release", ["qa-release"], "packages,containers"),
+        ("labeled", "qa-release-containers", ["qa-release-containers"], "containers"),
+        # the added label decides, even next to the wider one
+        (
+            "labeled",
+            "qa-release-containers",
+            ["qa-release", "qa-release-containers"],
+            "containers",
+        ),
+        (
+            "labeled",
+            "qa-release",
+            ["qa-release", "qa-release-containers"],
+            "packages,containers",
+        ),
+        # event label already removed again: the labels present decide
+        ("labeled", "qa-release-containers", ["qa-release"], "packages,containers"),
+        ("labeled", "qa-release-containers", [], ""),
+        ("labeled", "obs-sync", ["obs-sync", "qa-release-containers"], "containers"),
+        (
+            "labeled",
+            "obs-sync",
+            ["obs-sync", "qa-release", "qa-release-containers"],
+            "packages,containers",
+        ),
+        ("labeled", "obs-sync", ["obs-sync"], ""),
+        (
+            "synchronize",
+            "",
+            ["qa-release", "qa-release-containers"],
+            "packages,containers",
+        ),
+        ("synchronize", "", ["qa-release-containers"], "containers"),
+        ("opened", "", ["qa-release"], "packages,containers"),
+        ("", "", ["qa-release-containers"], "containers"),  # workflow_dispatch
+        ("synchronize", "", ["Ubuntu_26.04"], ""),
+        ("synchronize", "", [], ""),
+    ],
+)
+def test_release_qa_types(action, label, labels, want):
+    assert _load().release_qa_types(action, label, labels) == want
+
+
+def test_cli_classify_writes_qa_types_containers(tmp_path, monkeypatch):
+    env = {
+        "EVENT_NAME": "pull_request",
+        "EVENT_ACTION": "synchronize",
+        "PR_LABELS": '["obs-sync","qa-release-containers"]',
+    }
+    out = _run_classify(tmp_path, monkeypatch, _REL, env)
+    assert "qa_types=containers\n" in out and "run_qa=true" in out
+
+
+def test_cli_classify_no_labels_no_qa(tmp_path, monkeypatch):
+    env = {"EVENT_NAME": "pull_request", "EVENT_ACTION": "opened"}
+    out = _run_classify(tmp_path, monkeypatch, _REL, env)
+    assert "qa_types=\n" in out and "run_qa=false" in out
+
+
+def test_cli_classify_none_writes_no_qa(tmp_path, monkeypatch):
+    env = {"PR_LABELS": '["qa-release-containers"]'}
+    out = _run_classify(tmp_path, monkeypatch, [{"path": "README.md"}], env)
+    assert "kind=none" in out and "qa_types=\n" in out and "run_qa=false" in out
