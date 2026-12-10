@@ -15,7 +15,7 @@ on:
         required: true
         type: string
       qa_types:
-        description: "Comma-separated QA kinds to run: packages,containers (or one of them)"
+        description: "Comma-separated QA kinds to run: packages,tarballs,containers (or any subset)"
         required: true
         type: string
       ref:
@@ -34,7 +34,7 @@ jobs:
   # signalling the upcoming QA work.
   #
   # An instance may carry `qa_types` (a comma-separated subset of
-  # packages,containers) to declare which QA kinds live on it; the requested
+  # packages,tarballs,containers) to declare which QA kinds live on it; the requested
   # type list (`qa_types` input) is intersected with it, and an empty intersection means
   # this leg discovers nothing.
   # ──────────────────────────────────────────────────────────────────────────

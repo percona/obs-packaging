@@ -14,7 +14,7 @@ Required env vars:
 
 Optional:
   PERCONA_OBS_PROFILE Profile name to pass via -P (default: ci)
-  QA_TYPES                  comma-separated subset of packages,containers; only
+  QA_TYPES                  comma-separated subset of packages,tarballs,containers; only
                             subprojects of those kinds are scanned
   QA_PACKAGES_PRESENT_ONLY  "true": drop package lanes (combos with a non-empty
                             ``package``) whose package is not in the OBS
@@ -44,13 +44,18 @@ import sys
 
 
 def qa_project_type(full_name: str) -> str:
-    """QA type of an OBS project: containers vs packages.
+    """QA type of an OBS project: containers, tarballs or packages.
 
     Matches both layouts: the old per-flavor ":containers:<flavor>"
     subprojects and the restructured single ":containers" subproject.
+    ``containers`` is checked first, so ``...:tarballs:containers`` is a
+    containers project.  ``tarballs`` matches a ":tarballs" subproject or
+    anything beneath it; everything else is ``packages``.
     """
     if ":containers:" in full_name or full_name.endswith(":containers"):
         return "containers"
+    if ":tarballs:" in full_name or full_name.endswith(":tarballs"):
+        return "tarballs"
     return "packages"
 
 
