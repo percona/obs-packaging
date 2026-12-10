@@ -165,8 +165,8 @@ def test_project_for_tag(tmp_path):
         ("release", "pull_request", "synchronize", "", True, True),
         ("release", "pull_request", "labeled", "obs-sync", True, True),
         ("release", "pull_request", "labeled", "obs-sync", False, False),
-        ("release", "pull_request", "labeled", "qa-release", True, False),
-        ("release", "pull_request", "labeled", "qa-release", False, False),
+        ("release", "pull_request", "labeled", "qa-release-packages", True, False),
+        ("release", "pull_request", "labeled", "qa-release-packages", False, False),
         ("release", "workflow_dispatch", "", "", False, True),
         ("changelog", "pull_request", "synchronize", "", True, False),
         ("none", "workflow_dispatch", "", "", True, False),
@@ -245,46 +245,34 @@ def test_cli_classify_none_writes_populate_false(tmp_path, monkeypatch):
     assert "kind=none" in out and "populate=false" in out
 
 
+P, T, C = "qa-release-packages", "qa-release-tarballs", "qa-release-containers"
+
+
 @pytest.mark.parametrize(
     "action,label,labels,want",
     [
-        ("labeled", "qa-release", ["qa-release"], "packages,containers"),
-        ("labeled", "qa-release-containers", ["qa-release-containers"], "containers"),
-        # the added label decides, even next to the wider one
-        (
-            "labeled",
-            "qa-release-containers",
-            ["qa-release", "qa-release-containers"],
-            "containers",
-        ),
-        (
-            "labeled",
-            "qa-release",
-            ["qa-release", "qa-release-containers"],
-            "packages,containers",
-        ),
+        ("labeled", P, [P], "packages"),
+        ("labeled", T, [T], "tarballs"),
+        ("labeled", C, [C], "containers"),
+        # the added label decides, whatever else is on the PR
+        ("labeled", P, [C, P], "packages"),
+        ("labeled", T, [P, T, C], "tarballs"),
         # event label already removed again: the labels present decide
-        ("labeled", "qa-release-containers", ["qa-release"], "packages,containers"),
-        ("labeled", "qa-release-containers", [], ""),
-        ("labeled", "obs-sync", ["obs-sync", "qa-release-containers"], "containers"),
-        (
-            "labeled",
-            "obs-sync",
-            ["obs-sync", "qa-release", "qa-release-containers"],
-            "packages,containers",
-        ),
+        ("labeled", P, [C], "containers"),
+        ("labeled", P, [], ""),
+        # every other event: all kinds labelled, canonical order
+        ("labeled", "obs-sync", ["obs-sync", C, P], "packages,containers"),
         ("labeled", "obs-sync", ["obs-sync"], ""),
-        (
-            "synchronize",
-            "",
-            ["qa-release", "qa-release-containers"],
-            "packages,containers",
-        ),
-        ("synchronize", "", ["qa-release-containers"], "containers"),
-        ("opened", "", ["qa-release"], "packages,containers"),
-        ("", "", ["qa-release-containers"], "containers"),  # workflow_dispatch
+        ("synchronize", "", [C, T, P], "packages,tarballs,containers"),
+        ("synchronize", "", [T], "tarballs"),
+        ("opened", "", [T, P], "packages,tarballs"),
+        ("", "", [C], "containers"),  # workflow_dispatch
+        # the removed catch-all is not a QA label any more
+        ("synchronize", "", ["qa-release"], ""),
+        ("synchronize", "", ["qa-release", C], "containers"),
+        ("labeled", "qa-release", ["qa-release"], ""),
+        ("labeled", "qa-release", ["qa-release", P], "packages"),
         ("synchronize", "", ["Ubuntu_26.04"], ""),
-        ("synchronize", "", [], ""),
     ],
 )
 def test_release_qa_types(action, label, labels, want):
