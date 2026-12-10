@@ -1,0 +1,30 @@
+{
+  "planPath": "docs/superpowers/plans/2026-12-10-release-qa-containers-only.md",
+  "tasks": [
+    {
+      "id": 1,
+      "subject": "Task 1: QA-kind decision in release_pr.py",
+      "status": "completed",
+      "description": "**Goal:** `classify` writes `qa_types` and `run_qa` outputs computed by a pure function.\n\n**Files:**\n- Modify: `.github/scripts/release_pr.py` (new function next to `should_populate`; `_cli_classify`)\n- Test: `tests/test_release_pr_script.py`\n\n**Acceptance Criteria:**\n- [ ] `release_qa_types(action, label, labels)` returns the values in the plan's table (Task 1, Step 1).\n- [ ] `classify` writes `qa_types=<value>` and `run_qa=true|false` to `GITHUB_OUTPUT` on every path, including the `kind=none` early return (`qa_types=` and `run_qa=false` there).\n- [ ] `should_populate` and its tests are unchanged.\n\n**Verify:** `venv/bin/python -m pytest tests/test_release_pr_script.py -q` \u2192 all pass\n\nSteps: see Task 1 in the plan document.\n\n```json:metadata\n{\"files\": [\".github/scripts/release_pr.py\", \"tests/test_release_pr_script.py\"], \"verifyCommand\": \"venv/bin/python -m pytest tests/test_release_pr_script.py -q\", \"acceptanceCriteria\": [\"release_qa_types returns the plan table's values\", \"classify writes qa_types and run_qa on every path incl. kind=none\", \"should_populate and its tests unchanged\"], \"modelTier\": \"standard\"}\n```"
+    },
+    {
+      "id": 2,
+      "subject": "Task 2: Workflow wiring in obs-release-pr.yml",
+      "status": "completed",
+      "blockedBy": [
+        1
+      ],
+      "description": "**Goal:** The workflow reacts to `qa-release-containers`, passes the decided kinds to the fan-out, and skips the CDN wait for a containers-only run.\n\n**Files:**\n- Modify: `.github/workflows/obs-release-pr.yml`\n- Test: `tests/test_dashboard_contract.py`\n\n**Acceptance Criteria:**\n- [ ] `resolve`'s job `if` accepts `github.event.label.name == 'qa-release-containers'`.\n- [ ] The `ctx` step outputs `labels_json` and no longer writes `run_qa`; the `classify` step gets `PR_LABELS: ${{ steps.ctx.outputs.labels_json }}`.\n- [ ] Job outputs: `run_qa: ${{ steps.classify.outputs.run_qa }}` and new `qa_types: ${{ steps.classify.outputs.qa_types }}`; `run_sync` stays on `ctx`.\n- [ ] `cdn-wait`'s `if` additionally requires `contains(needs.resolve.outputs.qa_types, 'packages')`.\n- [ ] `qa`'s `if` accepts `needs.cdn-wait.result == 'success' || (needs.cdn-wait.result == 'skipped' && needs.resolve.outputs.qa_types == 'containers')`; populate clause unchanged.\n- [ ] `qa` passes `qa_types: ${{ needs.resolve.outputs.qa_types }}`.\n- [ ] Header comment and the comments above `cdn-wait` / `qa` describe the new label and the skipped wait.\n- [ ] Every pre-existing assertion in `tests/test_dashboard_contract.py` passes unchanged.\n\n**Verify:** `venv/bin/python -m pytest tests/test_dashboard_contract.py tests/test_release_pr_script.py -q` \u2192 all pass\n\nSteps: see Task 2 in the plan document.\n\n```json:metadata\n{\"files\": [\".github/workflows/obs-release-pr.yml\", \"tests/test_dashboard_contract.py\"], \"verifyCommand\": \"venv/bin/python -m pytest tests/test_dashboard_contract.py tests/test_release_pr_script.py -q\", \"acceptanceCriteria\": [\"resolve if accepts qa-release-containers\", \"ctx outputs labels_json, classify gets PR_LABELS\", \"run_qa and qa_types job outputs come from classify\", \"cdn-wait requires packages in qa_types\", \"qa runs with cdn-wait skipped when qa_types == containers\", \"qa passes qa_types from resolve\", \"comments updated\", \"existing contract assertions unchanged and passing\"], \"modelTier\": \"standard\"}\n```"
+    },
+    {
+      "id": 3,
+      "subject": "Task 3: Docs and PR comment text",
+      "status": "completed",
+      "blockedBy": [
+        2
+      ],
+      "description": "**Goal:** Every place that documents `qa-release` on release PRs also documents `qa-release-containers`.\n\n**Files:**\n- Modify: `docs/PERCONA_OBS_TOOL.md` (near lines 1265, 1659-1684, 1979)\n- Modify: `.github/copilot-instructions.md` (line 573; near lines 1176-1182, 1196)\n- Modify: `.github/scripts/post_pr_comment.py:70`\n- Modify: `.github/scripts/release_pr.py` (`should_populate` docstring)\n\n**Acceptance Criteria:**\n- [ ] Both docs state: `qa-release-containers` runs only the lanes of `:containers` projects; `qa-release` runs all; on a `labeled` event the added label decides, otherwise `qa-release` wins; a containers-only run skips `cdn-wait`; `resolve` outputs `qa_types`.\n- [ ] Both docs note that a containers-only QA run still releases the unit's packages on merge.\n- [ ] The PR comment sentence reads: \"Release QA runs against the pre-release projects below once the `qa-release` label (every lane) or the `qa-release-containers` label (container lanes only) is on the PR; nothing is built in OBS.\"\n- [ ] No doc still describes `obs-release-pr.yml` as passing a hardcoded `qa_types: packages,containers`.\n- [ ] Full test suite passes.\n\n**Verify:** `venv/bin/python -m pytest tests -q` \u2192 all pass\n\nSteps: see Task 3 in the plan document.\n\n```json:metadata\n{\"files\": [\"docs/PERCONA_OBS_TOOL.md\", \".github/copilot-instructions.md\", \".github/scripts/post_pr_comment.py\", \".github/scripts/release_pr.py\"], \"verifyCommand\": \"venv/bin/python -m pytest tests -q\", \"acceptanceCriteria\": [\"both docs describe the new label, precedence, skipped cdn-wait and qa_types output\", \"both docs note packages still release on merge\", \"PR comment sentence matches the plan\", \"no stale hardcoded qa_types description\", \"full test suite passes\"], \"modelTier\": \"mechanical\"}\n```"
+    }
+  ],
+  "lastUpdated": "2026-12-10T10:07:29.661945+00:00"
+}
