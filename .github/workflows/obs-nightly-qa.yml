@@ -138,10 +138,10 @@ jobs:
   # OBS repositories (no Jenkins, no OBS login): RPM vs Debian parity, every
   # extension depends on its server, every package installs on every OS in
   # the config's repos: list.
-  # One job per major. Report-only until the current findings are triaged:
-  # findings are listed in the job summary but do not fail the job. Set the
-  # repository variable PACKAGE_DEPS_STRICT=true to make findings that are not
-  # allowlisted in .github/package-deps-qa.yaml fail it. A check that checked
+  # One job per major. With the repository variable PACKAGE_DEPS_STRICT=true
+  # (set since December 2026), findings that are not allowlisted in
+  # .github/package-deps-qa.yaml fail the job; without it they are only listed
+  # in the job summary. A check that checked
   # nothing (no repository readable, no server package) fails the job in both
   # modes: that is a broken run, not a pass.
   # docs/package-dependency-qa.md explains the checks and the job summary.

@@ -137,19 +137,29 @@ Open the job and look at its **Summary**. There is one section per check:
 The raw results (JSON) are attached to the run as the `package-deps-<major>`
 artifact.
 
-## Report-only for now, strict later
+## Strict mode
 
-For now the job is **report-only**: findings are listed in the summary, but
-the job stays green. This is on purpose. Nightly QA skips a major when nothing
-changed since its last *successful* run, so a job that is red every night
-would make the full Jenkins QA run every night. Once the current findings are
-fixed or allowlisted, set the repository variable `PACKAGE_DEPS_STRICT` to
-`true`. From then on, a finding that is not allowlisted makes the job red.
+The job is **strict**: the repository variable `PACKAGE_DEPS_STRICT` is
+`true`, so a finding that is not allowlisted makes the job red. It was
+report-only until every finding was fixed or allowlisted (December 2026).
 
-One thing is red in both modes: a check that **checked nothing**. For
-example, no repository could be read, or the server package is missing from
-every repository. That is a broken run, not a pass, and the summary says
-"Nothing was checked".
+What makes the job red:
+
+- a finding that is not in the check's `allowed:` list;
+- check 3: a repository it **could not check** (repository unreachable, image
+  pull or container failed). Re-run the job; if it stays red, look at the
+  reason in the summary;
+- in both modes, a check that **checked nothing**, for example no repository
+  could be read, or the server package is missing from every repository. That
+  is a broken run, not a pass, and the summary says "Nothing was checked".
+
+A red job also means Nightly QA runs the full Jenkins QA for that major again
+the next time its day comes round, because it skips a major only when nothing
+changed since its last *successful* run. So fix or allowlist a finding
+promptly.
+
+To go back to report-only (findings in the summary, job green), set
+`PACKAGE_DEPS_STRICT` to `false` or delete it.
 
 ## What to do with a finding
 
