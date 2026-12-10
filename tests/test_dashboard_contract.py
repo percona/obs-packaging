@@ -175,7 +175,6 @@ def test_release_pr_containers_only_qa():
     )
     qa_if = " ".join(jobs["qa"]["if"].split())
     assert (
-        "needs.cdn-wait.result == 'skipped' && needs.resolve.outputs.qa_types == 'containers'"
+        "(needs.cdn-wait.result == 'success' || (needs.cdn-wait.result == 'skipped' && needs.resolve.outputs.qa_types == 'containers'))"
         in qa_if
     )
-    assert "needs.cdn-wait.result == 'success'" in qa_if

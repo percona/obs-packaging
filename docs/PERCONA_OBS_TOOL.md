@@ -1668,8 +1668,8 @@ READMEs under `releases/` are skipped with a notice), or by `workflow_dispatch` 
   check and the one-in-flight-per-release-unit guard; a PR with no `release.yaml` change is skipped
   (`kind=none`; `--strict` on `workflow_dispatch` fails instead). Also outputs `qa_types`
   (`packages,containers` for `qa-release`, `containers` for `qa-release-containers`, empty for none)
-  and `run_qa`. On a `labeled` event the added label alone decides (while it is still on the PR);
-  on every other event `qa-release` wins over `qa-release-containers`.
+  and `run_qa`. When a QA label (`qa-release` or `qa-release-containers`) is added, that label alone decides, as long as it is still on the PR;
+  on every other event, including adding `obs-sync`, `qa-release` wins over `qa-release-containers`.
 - `populate` — runs only when `resolve` outputs `populate=true`: the PR carries `obs-sync`
   (a `labeled` event must be that label; `qa-release` / `qa-release-containers` alone run QA only) or the run is a
   `workflow_dispatch`. One leg per `OBS_INSTANCES` entry, serialized on the instance's
