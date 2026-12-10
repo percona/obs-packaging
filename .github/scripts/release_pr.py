@@ -89,8 +89,8 @@ def should_populate(
 
     Only a release PR populates.  workflow_dispatch is the operator's explicit
     request.  Otherwise the PR must carry the `obs-sync` label, and a `labeled`
-    event must be that label being added (any other label, e.g. `qa-release`
-    or `qa-release-containers`, runs QA only).
+    event must be that label being added (any other label, e.g.
+    `qa-release-packages`, runs QA only).
     """
     if kind != "release":
         return False
@@ -101,26 +101,27 @@ def should_populate(
     return run_sync
 
 
-_QA_LABELS = ("qa-release", "qa-release-containers")
+# QA label -> QA kind, in canonical kind order.
+_QA_LABELS = {
+    "qa-release-packages": "packages",
+    "qa-release-tarballs": "tarballs",
+    "qa-release-containers": "containers",
+}
 
 
 def release_qa_types(action: str, label: str, labels: list[str]) -> str:
-    """QA kinds to run for this event: "", "containers" or "packages,containers".
+    """QA kinds to run for this event, comma-joined: "", "containers", ...
 
-    `qa-release` runs every lane, `qa-release-containers` only the container
-    lane.  A `labeled` event whose added label is one of the two (and still on
-    the PR) decides alone, so adding the narrow label next to the wide one
-    re-runs only containers.  Otherwise the labels present decide, wider first.
+    Each kind has its own label (`_QA_LABELS`).  A `labeled` event whose added
+    label is one of them (and still on the PR) decides alone, so adding one
+    label re-runs only that kind.  Otherwise the kinds of every QA label
+    present decide, in canonical order.
     """
     if action == "labeled" and label in _QA_LABELS and label in labels:
         decisive = [label]
     else:
         decisive = labels
-    if "qa-release" in decisive:
-        return "packages,containers"
-    if "qa-release-containers" in decisive:
-        return "containers"
-    return ""
+    return ",".join(kind for lbl, kind in _QA_LABELS.items() if lbl in decisive)
 
 
 def prerelease_project(pr_rootprj: str, pr_number: int | str, project: str) -> str:
