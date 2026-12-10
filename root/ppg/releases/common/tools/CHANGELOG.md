@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [common-tools-5] - 2026-12-10
+
+### Changed
+- Rebuild only: no version or packaging changes.
+
+### Security
+- percona-pgadmin4 [container image]: fixes 2 HIGH CVEs
+  - [ubi9] libzstd 1.5.5-1.el9 (fix: 1.5.5-1.el9_9.1): CVE-2026-124851
+  - [ubi9] python3 3.9.25-17.el9_9 (fix: 3.9.25-17.el9_9.1): CVE-2026-82049
+  - [ubi9] python3-libs 3.9.25-17.el9_9 (fix: 3.9.25-17.el9_9.1): CVE-2026-82049
+- percona-pgbackrest [container image]: fixes 2 HIGH CVEs
+  - [ubi9] libzstd 1.5.5-1.el9 (fix: 1.5.5-1.el9_9.1): CVE-2026-124851
+  - [ubi9] python3 3.9.25-17.el9_9 (fix: 3.9.25-17.el9_9.1): CVE-2026-82049
+  - [ubi9] python3-libs 3.9.25-17.el9_9 (fix: 3.9.25-17.el9_9.1): CVE-2026-82049
+- percona-pgbouncer [container image]: fixes 2 HIGH CVEs
+  - [ubi9] libzstd 1.5.5-1.el9 (fix: 1.5.5-1.el9_9.1): CVE-2026-124851
+  - [ubi9] python3 3.9.25-17.el9_9 (fix: 3.9.25-17.el9_9.1): CVE-2026-82049
+  - [ubi9] python3-libs 3.9.25-17.el9_9 (fix: 3.9.25-17.el9_9.1): CVE-2026-82049
+
 ## [common-tools-4] - 2026-12-07
 
 ### Changed
