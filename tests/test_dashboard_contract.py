@@ -206,3 +206,21 @@ def test_release_pr_qa_label_runs_have_own_group():
         in group
     )
     assert "format('-{0}', github.event.label.name)" in group
+
+
+def test_release_pr_qa_kinds_job():
+    # The dashboard reads the kinds a run tests from this job's name and counts
+    # the job only when it succeeded.  It must exist as soon as the run has
+    # decided to do QA: before the CDN wait, and whatever the wait or the
+    # fan-out do afterwards.
+    job = PR["jobs"]["qa-kinds"]
+    assert job["name"] == "Release QA kinds: ${{ needs.resolve.outputs.qa_types }}"
+    assert job["needs"] == ["resolve", "populate"]
+    cond = " ".join(job["if"].split())
+    assert cond == (
+        "${{ !cancelled() && needs.resolve.outputs.kind == 'release'"
+        " && needs.resolve.outputs.run_qa == 'true'"
+        " && (needs.populate.result == 'success'"
+        " || (github.event.action == 'labeled' && needs.populate.result == 'skipped')) }}"
+    )
+    assert "cdn-wait" not in cond and "qa_types" not in cond

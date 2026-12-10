@@ -296,6 +296,30 @@ jobs:
           WORKFLOW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python .github/scripts/post_pr_comment.py
 
+  # Names the QA kinds this run tests (`qa_types`: comma-separated, in the
+  # order packages,tarballs,containers), for the release dashboard.  Succeeds
+  # as soon as the run has decided to do QA: it does not wait for the CDN and
+  # does not depend on the fan-out, so it is there while the CDN wait runs and
+  # when the wait or the fan-out fails.  A kind named here with no lanes had
+  # nothing to test; a kind not named by any run was not started.
+  qa-kinds:
+    # Dashboard contract (docs/superpowers/specs/2026-11-11-dashboard-release-contract-design.md § 4): do not rename.
+    name: "Release QA kinds: ${{ needs.resolve.outputs.qa_types }}"
+    needs: [resolve, populate]
+    if: >-
+      ${{ !cancelled() && needs.resolve.outputs.kind == 'release'
+          && needs.resolve.outputs.run_qa == 'true'
+          && (needs.populate.result == 'success'
+              || (github.event.action == 'labeled' && needs.populate.result == 'skipped')) }}
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    permissions: {}
+    steps:
+      - name: QA kinds of this run
+        env:
+          QA_TYPES: ${{ needs.resolve.outputs.qa_types }}
+        run: |
+          echo "QA kinds: ${QA_TYPES}"
+
   # Release QA installs from download.opensuse.org, which serves the
   # downloadcontentcdn.opensuse.org CDN.  The CDN keeps an old copy of a file
   # whose bytes changed under the same name (arch-independent binaries) for
