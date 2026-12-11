@@ -18,6 +18,10 @@ Epoch:		1
 %if 0%{?suse_version} > 1600
 BuildRequires:  update-alternatives
 %endif
+%if 0%{?suse_version}
+# %%post creates the postgres account with groupadd/useradd.
+Requires(post): shadow
+%endif
 
 %description
 The postgresql-common package provides a structure under which
@@ -151,8 +155,16 @@ sed -i '2d' files-percona-postgresql-common-dev
 set +e
 # create postgres user
 groupadd -g 26 -o -r postgres >/dev/null 2>&1 || :
+%if 0%{?suse_version}
+# -n (no user private group) is a Red Hat useradd option: SUSE's useradd
+# rejects it, and the user would silently not be created. With -g given,
+# useradd creates no private group anyway.
+useradd -M -g postgres -o -r -d /var/lib/pgsql -s /bin/bash \
+    -c "PostgreSQL Server" -u 26 postgres >/dev/null 2>&1 || :
+%else
 useradd -M -n -g postgres -o -r -d /var/lib/pgsql -s /bin/bash \
     -c "PostgreSQL Server" -u 26 postgres >/dev/null 2>&1 || :
+%endif
 # create directories so postgres can create clusters without root
 install -d -o postgres -g postgres /etc/postgresql /var/lib/postgresql /var/lib/pgsql /var/log/postgresql /var/run/postgresql 2>/dev/null || :
 # install logrotate config
