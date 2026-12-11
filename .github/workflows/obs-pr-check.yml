@@ -353,6 +353,10 @@ jobs:
         id: sync
         if: steps.profiles.outputs.skip != 'true'
         run: |
+          # The default shell is `bash -e` without pipefail: without it the
+          # step takes tee's exit status and a failed sync looks successful
+          # (the builds then wait on a half-synced project).
+          set -o pipefail
           rm -f /tmp/sync-report.json
           venv/bin/python -u -m percona_obs --verbose \
             -P "pr-${PR_NUMBER}" sync push \
