@@ -1,0 +1,8 @@
+<services>
+  <service name="download_url">
+    <param name="host">github.com</param>
+    <param name="protocol">https</param>
+    <param name="path">/CGAL/cgal/releases/download/v6.2.1/CGAL-6.2.1.tar.xz</param>
+    <param name="filename">CGAL-6.2.1.tar.xz</param>
+  </service>
+</services>
