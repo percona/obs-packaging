@@ -168,6 +168,9 @@ def test_every_configured_repository_has_an_image():
     cfg = yaml.safe_load((ROOT / ".github/package-deps-qa.yaml").read_text())
     images = dict(pi.DEFAULT_IMAGES, **cfg["installable"]["images"])
     assert all(r in images for r in cfg["repos"]["rpm"] + cfg["repos"]["deb"])
+    # both entry forms (image string, list of {name, image, register?}) are valid
+    for repo, entry in images.items():
+        assert pi.targets_for(repo, entry)
 
 
 def test_a_run_that_checks_nothing_fails_even_in_report_only_mode(

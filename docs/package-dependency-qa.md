@@ -89,7 +89,9 @@ every package in the repository.
   package. A SLES image is registered with the base product only (the
   registration code comes from `SCC_REGCODE`, passed to the container by name,
   and the container deregisters on exit); Package Hub is never enabled. Leap
-  16.0 is checked against the same `SLE_16` repository.
+  16.0 is checked against the same `SLE_16` repository. The SLES target needs
+  the repository secret `SCC_REGCODE` (SUSE subscription code); without it
+  that target reports "could not check".
 
 `installable.images.<repository>` in the config is either an image, or a list
 of `{name, image, register?}` with one entry per OS image. A list gives one
@@ -214,7 +216,7 @@ OSes.
 - Check 1 only compares dependencies on packages from the *same* OBS
   repository. Dependencies on OS packages, such as `python3-cdiff`, are not
   compared. Check 3 still catches them when they cannot be installed.
-- UBI repositories (container images) and openSUSE are not checked.
+- UBI repositories (container images) and openSUSE Tumbleweed are not checked.
 
 ## Files
 
