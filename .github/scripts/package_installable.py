@@ -14,6 +14,16 @@ OBS repository. Nothing is really installed:
                          the install docs right).
   Debian / Ubuntu    apt-get install --simulate <package>, for every package.
                      A package that fails is a FAILURE.
+  SUSE (SLE, Leap)   zypper install --dry-run <package>, for every package.
+                     A package that fails is a FAILURE. A SLES image is
+                     registered (SCC_REGCODE, passed by name only) with the
+                     base product only: Package Hub is never enabled. Leap is
+                     checked against the same SLE_N repository.
+
+installable.images.<repository> in the config is an image (one container
+image) or a list of {name, image, register?}: one result per OS image, shown as
+"<repository> (<name>)". A target with register: true and no SCC_REGCODE is
+"no-subscription": could not be checked (a failure with --strict).
 
 A repository the project does not publish is shown as "not published".
 
@@ -26,6 +36,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
 import re
 import subprocess
 import sys
@@ -109,6 +120,33 @@ done < /tmp/pkgs
 echo "RESULT ok checked=$n"
 """
 
+# Runs inside the SUSE (SLES / Leap) container. Prints "package: <name>" and the
+# indented reason for every package that cannot be installed. With REGISTER=1
+# the SLES base product is registered first (never Package Hub) and
+# deregistered on exit, whatever happens.
+ZYPPER_SCRIPT = r"""
+if [ "$REGISTER" = 1 ]; then
+  zypper -n -q install suseconnect-ng >/tmp/setup.log 2>&1 ||
+    { tail -3 /tmp/setup.log | sed "s/^/REASON /"; echo "RESULT base-setup-failed checked=0"; exit 0; }
+  trap 'suseconnect -d >/dev/null 2>&1' EXIT
+  suseconnect -r "$SCC_REGCODE" >/tmp/reg.log 2>&1 ||
+    { tail -2 /tmp/reg.log | sed -e "s/$SCC_REGCODE/***/g" -e "s/^/REASON /"; echo "RESULT registration-failed checked=0"; exit 0; }
+fi
+zypper -n -q addrepo --no-gpgcheck "$URL" obs >/tmp/add.log 2>&1 && zypper -n -q refresh >>/tmp/add.log 2>&1 ||
+  { tail -3 /tmp/add.log | sed "s/^/REASON /"; echo "RESULT repo-unreachable checked=0"; exit 0; }
+zypper -n --no-refresh packages -r obs 2>/dev/null |
+  awk -F'|' 'NR>2 && $5 ~ /x86_64|noarch/ {gsub(/ /,"",$3); print $3}' | sort -u > /tmp/pkgs
+n=$(wc -l < /tmp/pkgs)
+[ "$n" -eq 0 ] && { echo "RESULT no-packages checked=0"; exit 0; }
+while read -r p; do
+  if ! out=$(zypper -n --no-refresh install --dry-run "$p" 2>&1); then
+    echo "package: $p"
+    echo "$out" | grep -E "nothing provides|conflicts with|not installable|Problem:" | sed "s/^/    /"
+  fi
+done < /tmp/pkgs
+echo "RESULT ok checked=$n"
+"""
+
 
 def repo_url(base_url: str, project: str, repo: str) -> str:
     return "%s/repositories/%s/%s" % (
@@ -155,28 +193,71 @@ def package_name(nevra: str) -> str:
 
 
 def run_container(
-    docker: str, image: str, script: str, env: dict, timeout: int = 3600
+    docker: str,
+    image: str,
+    script: str,
+    env: dict,
+    timeout: int = 3600,
+    pass_env: tuple = (),
 ) -> str:
     # the image was pulled once at the start of the run (pull_images)
     cmd = [docker, "run", "--rm", "--pull=never"]
     for k, v in env.items():
         cmd += ["-e", "%s=%s" % (k, v)]
+    for k in pass_env:  # by name only: docker reads the value from our environment
+        cmd += ["-e", k]
     cmd += [image, "bash", "-c", script]
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
-        return p.stdout + p.stderr
+        out = p.stdout + p.stderr
     except subprocess.TimeoutExpired:
         return "RESULT timeout checked=0"
+    for k in pass_env:  # a secret must never reach the report or the JSON
+        if os.environ.get(k):
+            out = out.replace(os.environ[k], "***")
+    return out
 
 
 def is_el(repo: str) -> bool:
     return repo.startswith(("RockyLinux_", "RHEL_", "AlmaLinux_", "OracleLinux_"))
 
 
+def is_zypper(repo: str) -> bool:
+    return repo.startswith(("SLE_", "openSUSE_"))
+
+
+def targets_for(repo: str, entry) -> list:
+    """The (repository, OS image) pairs to check: an image string is one
+    target keyed by the repository; a list of {name, image, register?} is one
+    target per OS, keyed "<repository> (<name>)"."""
+    if isinstance(entry, str):
+        return [
+            {
+                "key": repo,
+                "repo": repo,
+                "name": "",
+                "image": entry,
+                "register": False,
+            }
+        ]
+    return [
+        {
+            "key": "%s (%s)" % (repo, e["name"]),
+            "repo": repo,
+            "name": e["name"],
+            "image": e["image"],
+            "register": bool(e.get("register")),
+        }
+        for e in entry
+    ]
+
+
 def obs_repo_state(repo: str, url: str, attempts: int = 3) -> str:
     """ "published", "not-published" (the index file is a 404: the project does
     not build for this OS) or "obs-unreachable" (anything else: a failure)."""
-    index = url + ("/repodata/repomd.xml" if is_el(repo) else "/Release")
+    index = url + (
+        "/repodata/repomd.xml" if is_el(repo) or is_zypper(repo) else "/Release"
+    )
     for i in range(attempts):
         try:
             with urllib.request.urlopen(index, timeout=60):
@@ -224,11 +305,38 @@ def empty_result(status: str, why: str = "") -> dict:
     }
 
 
-def check_repo(repo: str, url: str, image: str, docker: str) -> dict:
-    """One repository: {"status", "checked", "failures", "needs_epel"}."""
+def check_repo(
+    repo: str, url: str, image: str, docker: str, register: bool = False
+) -> dict:
+    """One repository on one OS image: {"repo", "status", "checked",
+    "failures", "needs_epel", "why"}."""
+    return dict(_check_repo(repo, url, image, docker, register), repo=repo)
+
+
+def _check_repo(repo: str, url: str, image: str, docker: str, register: bool) -> dict:
     state = obs_repo_state(repo, url)
     if state != "published":
         return empty_result(state)
+    if register and not os.environ.get("SCC_REGCODE"):
+        return empty_result(
+            "no-subscription", "SCC_REGCODE is not set (SLES must be registered)"
+        )
+    if is_zypper(repo):
+        env = {"URL": url, "REGISTER": "1" if register else "0"}
+        if register:
+            out = run_container(
+                docker, image, ZYPPER_SCRIPT, env, pass_env=("SCC_REGCODE",)
+            )
+        else:
+            out = run_container(docker, image, ZYPPER_SCRIPT, env)
+        status, checked, failures = parse_output(out)
+        return {
+            "status": status,
+            "checked": checked,
+            "failures": failures,
+            "needs_epel": {},
+            "why": reason_of(out) if status != "ok" else "",
+        }
     if is_el(repo):
         el = repo.rsplit("_", 1)[1].split(".")[0]
         env = {"URL": url + "/", "EL": el}
@@ -293,7 +401,9 @@ def report_markdown(project: str, major: str, results: dict, allowlist: list) ->
     new = {
         p: v
         for p, v in fails.items()
-        if not all(allowed(p, x, major, allowlist) for x in v["repos"])
+        if not all(
+            allowed(p, results[x].get("repo", x), major, allowlist) for x in v["repos"]
+        )
     }
     checked = [r for r in results.values() if r["status"] == "ok"]
     broken = {
@@ -402,23 +512,32 @@ def main(argv=None) -> int:
             % ", ".join(unknown)
         )
 
-    pulled = pull_images(args.docker, [images[r] for r in repos])
+    targets = [t for r in repos for t in targets_for(r, images[r])]
+    # a SLES target without a registration code is never started
+    no_code = not os.environ.get("SCC_REGCODE")
+    pulled = pull_images(
+        args.docker,
+        [t["image"] for t in targets if not (t["register"] and no_code)],
+    )
     with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
         futures = {
-            r: pool.submit(
+            t["key"]: pool.submit(
                 check_repo,
-                r,
-                repo_url(args.base_url, args.project, r),
-                images[r],
+                t["repo"],
+                repo_url(args.base_url, args.project, t["repo"]),
+                t["image"],
                 args.docker,
+                *([True] if t["register"] else []),
             )
-            for r in repos
-            if not pulled.get(images[r])
+            for t in targets
+            if not pulled.get(t["image"])
         }
-        results = {r: f.result() for r, f in futures.items()}
-    for r in repos:
-        if pulled.get(images[r]):
-            results[r] = empty_result("image-pull-failed", pulled[images[r]])
+        results = {k: f.result() for k, f in futures.items()}
+    for t in targets:
+        if pulled.get(t["image"]):
+            results[t["key"]] = dict(
+                empty_result("image-pull-failed", pulled[t["image"]]), repo=t["repo"]
+            )
     md, new, broken = report_markdown(
         args.project,
         major,
