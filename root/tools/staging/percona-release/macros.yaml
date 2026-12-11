@@ -1,0 +1,14 @@
+# Upstream: https://github.com/percona/percona-repositories
+# percona-release uses semantic versioning from 1.1.0 on: minor for new
+# repositories or commands, patch for fixes, major for incompatible CLI
+# changes.  1.1.0 sorts above every 1.0-NN that Jenkins published (RPM
+# 1.0-NN, DEB 1.0-NN.generic), so it upgrades them.
+#
+# The source is fetched from the PERCONA_RELEASE_REF branch (or tag).  The
+# upstream VERSION file is not read (Jenkins took VERSION/RELEASE as job
+# parameters too).
+#
+# The package revision is PKG_REVISION (computed), as for other packages:
+# 1.1.0-<CI_CNT>.<B_CNT>.elN and 1.1.0-<rev>+<CI_CNT>.<B_CNT>.<codename>.
+- PERCONA_RELEASE_VERSION: 1.1.0
+- PERCONA_RELEASE_REF: release-1.1.0

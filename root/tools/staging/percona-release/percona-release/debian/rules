@@ -1,0 +1,18 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+# Upstream keeps the script and the keyring outside debian/ (scripts/,
+# deb/); Jenkins copied them next to debian/ and renamed the script.
+# Install them from where the upstream tarball has them instead.
+override_dh_auto_install:
+	install -D -m 0755 scripts/percona-release.sh \
+		debian/percona-release/usr/bin/percona-release
+	install -D -m 0644 deb/percona-keyring.gpg \
+		debian/percona-release/usr/share/keyrings/percona-keyring.gpg
+
+override_dh_builddeb:
+	dh_builddeb -- -Zgzip
+
+override_dh_auto_test:
