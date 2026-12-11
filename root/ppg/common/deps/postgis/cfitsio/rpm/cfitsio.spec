@@ -1,0 +1,125 @@
+#
+# spec file for package cfitsio
+#
+# Copyright (c) 2025 SUSE LLC
+#
+# All modifications and additions to the file contributed by third parties
+# remain the property of their copyright owners, unless otherwise agreed
+# upon. The license for this file, and modifications and additions to the
+# file, is the same license as for the pristine package itself (unless the
+# license for the pristine package is not an Open Source License, in which
+# case the license is the MIT License). An "Open Source License" is a
+# license that conforms to the Open Source Definition (Version 1.9)
+# published by the Open Source Initiative.
+
+# Please submit bugfixes or comments via https://bugs.opensuse.org/
+#
+
+# Ported from openSUSE:Backports:SLE-16.0/cfitsio rev 1 (srcmd5
+# 23c3d9a0c103aa630f52d4252cc084b5, src.opensuse.org pool/cfitsio leap-16.0
+# commit c40f79c0e812, CFITSIO 4.5.0), the package Leap 16 built gdal313
+# against. Built for SLE_16 only (package.yaml): SLE 16 builds against
+# SUSE:SLFO:1.2 without Package Hub. Changes from Backports: Release, the
+# source from the obs/_service download, no devel-doc subpackage.
+# %%doc names ChangeLog: 4.5.0 has no docs/changes.txt (Backports listed it
+# inside a docs/{...} brace glob, which tolerates the missing name; Factory
+# now ships ChangeLog too).
+%define so_ver 10
+%define __builder ninja
+Name:           cfitsio
+Version:        4.5.0
+Release:        %!{PKG_REVISION}%{?dist}
+Summary:        Library for manipulating FITS data files
+License:        NASA-1.3
+URL:            https://heasarc.gsfc.nasa.gov/fitsio/
+Source0:        %{name}-%{version}.tar.gz
+# PATCH-FIX-UPSTREAM cfitsio-cmake-devel-scripts-destination.patch badshah400@gmail.com -- Fix installation dir for pkgconfig and cmake scripts
+Patch1:         cfitsio-cmake-devel-scripts-destination.patch
+BuildRequires:  cmake >= 3.5
+BuildRequires:  gcc-c++
+BuildRequires:  gcc-fortran
+BuildRequires:  ninja
+BuildRequires:  pkgconfig
+BuildRequires:  pkgconfig(bzip2)
+BuildRequires:  pkgconfig(libcurl)
+BuildRequires:  pkgconfig(zlib)
+
+%description
+CFITSIO is a library of C and Fortran subroutines for reading and writing data
+files in FITS (Flexible Image Transport System) data format. CFITSIO provides
+simple high-level routines for reading and writing FITS files that insulate the
+programmer from the internal complexities of the FITS format. CFITSIO also
+provides many advanced features for manipulating and filtering the information
+in FITS files.
+
+This package contains some FITS image compression and decompression utilities.
+
+%package devel
+Summary:        Headers required when building programs against cfitsio library
+Requires:       libcfitsio%{so_ver} = %{version}
+# libcfitsio-devel was last used in openSUSE 13.1 (version 3.350)
+Obsoletes:      libcfitsio-devel <= 3.350
+
+%description devel
+This package contains headers required when building programs against cfitsio
+library.
+
+%package -n libcfitsio%{so_ver}
+Summary:        Library for manipulating FITS data files
+
+%description -n libcfitsio%{so_ver}
+CFITSIO is a library of C and Fortran subroutines for reading and writing data
+files in FITS (Flexible Image Transport System) data format. CFITSIO provides
+simple high-level routines for reading and writing FITS files that insulate the
+programmer from the internal complexities of the FITS format. CFITSIO also
+provides many advanced features for manipulating and filtering the information
+in FITS files.
+
+%prep
+%autosetup -p1
+
+%build
+%cmake \
+  -DINCLUDE_INSTALL_DIR=%{_includedir}/cfitsio \
+  -DUSE_BZIP2=ON \
+  -DTESTS=ON \
+  -DUTILS=ON \
+  -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+%ifarch x86_64
+  -DUSE_SSE2=ON \
+%endif
+  %{nil}
+
+%cmake_build
+
+%install
+%cmake_install
+
+%check
+# testsuite
+%ctest
+
+%ldconfig_scriptlets -n libcfitsio%{so_ver}
+
+%files
+%doc README.md ChangeLog
+%license licenses/License.txt
+%{_bindir}/fitscopy
+%{_bindir}/fitsverify
+%{_bindir}/fpack
+%{_bindir}/funpack
+
+%files devel
+%license licenses/License.txt
+%{_includedir}/%{name}/
+%{_libdir}/libcfitsio.so
+%{_libdir}/pkgconfig/cfitsio.pc
+%{_libdir}/cmake/%{name}/
+%{_libdir}/%{name}-%{version}/
+
+%files -n libcfitsio%{so_ver}
+%license licenses/License.txt
+%{_libdir}/libcfitsio.so.%{so_ver}*
+%{_libdir}/libcfitsio.so.%{version}
+
+%changelog

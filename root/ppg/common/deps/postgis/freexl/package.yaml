@@ -1,0 +1,21 @@
+title: FreeXL (SLE 16 only)
+description: |
+  FreeXL (Excel .xls reader) for gdal313 on SLE_16. SLE 16 builds against
+  SUSE:SLFO:1.2 without Package Hub, which is where Leap 16 took
+  freexl-devel from. Every other repository resolves it from its existing
+  paths. Ported from openSUSE:Backports:SLE-16.0/freexl.
+build:
+  RockyLinux_8: false
+  RockyLinux_9: false
+  RockyLinux_9.6: false
+  RockyLinux_10: false
+  UBI_8: false
+  UBI_9: false
+  UBI_10: false
+  Debian_12: false
+  Debian_13: false
+  Ubuntu_22.04: false
+  Ubuntu_24.04: false
+  Ubuntu_26.04: false
+  openSUSE_Tumbleweed: false
+  SLE_16: true

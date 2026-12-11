@@ -85,6 +85,22 @@ every package in the repository.
   right. They are not failures.
 - **Debian 12/13, Ubuntu 22.04/24.04/26.04:** `apt-get install --simulate`
   for every package.
+- **SUSE (`SLE_*`, `openSUSE_*`):** `zypper install --dry-run` for every
+  package. A SLES image is registered with the base product only (the
+  registration code comes from `SCC_REGCODE`, passed to the container by name,
+  and the container deregisters on exit); Package Hub is never enabled. Leap
+  16.0 is checked against the same `SLE_16` repository. The SLES target needs
+  the repository secret `SCC_REGCODE` (SUSE subscription code); without it
+  that target reports "could not check".
+
+`installable.images.<repository>` in the config is either an image, or a list
+of `{name, image, register?}` with one entry per OS image. A list gives one
+result per image, shown as `SLE_16 (SLES 16.0)`; an allowlist entry's `repo:`
+is the OBS repository name (`SLE_16`) and covers all of them.
+
+Besides `ok`, a target can end as `no-subscription` (`register: true` but
+`SCC_REGCODE` is not set; no container is started) or `registration-failed`.
+Both are "could not check", a failure with `--strict`.
 
 ### 4. Versioned dependencies include the epoch
 
@@ -200,7 +216,7 @@ OSes.
 - Check 1 only compares dependencies on packages from the *same* OBS
   repository. Dependencies on OS packages, such as `python3-cdiff`, are not
   compared. Check 3 still catches them when they cannot be installed.
-- UBI repositories (container images) and openSUSE are not checked.
+- UBI repositories (container images) and openSUSE Tumbleweed are not checked.
 
 ## Files
 

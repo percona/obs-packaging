@@ -18,7 +18,15 @@ Source5:	%{sname}-sysusers.conf
 Source6:        %{sname}-tmpfiles.d
 Patch0:		%{sname}-ini.patch
 
-BuildRequires:	gcc make libevent-devel >= 2.0 libtool pandoc systemd-devel
+BuildRequires:	gcc make libevent-devel >= 2.0 libtool systemd-devel
+%if 0%{?suse_version} == 1600
+# SLE 16 has no pandoc (only Package Hub ships it, with ~150 ghc packages):
+# %%build renders the man pages with go-md2man from SUSE:SLFO:1.2 instead.
+# python3 runs upstream's doc/filter.py, which prepares the Markdown.
+BuildRequires:	go-md2man python3
+%else
+BuildRequires:	pandoc
+%endif
 Requires:	libevent >= 2.0
 %if 0%{?rhel} >= 8
 Requires:	python3.12 python3.12-psycopg2
@@ -87,7 +95,12 @@ Requires(preun):	systemd
 Requires(postun):	systemd
 
 %if 0%{?suse_version}
-Requires(pre):	shadow
+# rpm on SUSE turns the pgbouncer ownership of /var/run/pgbouncer into
+# Requires(pre): user(pgbouncer) group(pgbouncer). As openSUSE's pgbouncer
+# does, sysuser-tools makes the package provide them from its sysusers.d file,
+# and %%pre creates the account with sysuser-shadow.
+BuildRequires:	sysuser-tools
+%sysusers_requires
 %else
 Requires:	/usr/sbin/useradd
 %endif
@@ -126,7 +139,26 @@ sed -i.fedora \
         --with-ldap \
         --with-pam
 
+%if 0%{?suse_version} == 1600
+# Upstream renders doc/pgbouncer.{1,5} with "pandoc -s -t man" from
+# doc/pgbouncer_{1,5}.md, which doc/filter.py assembles from the man fragment
+# and usage.md/config.md. Build those with upstream's rules, then render them
+# with go-md2man, so make finds the pages and never calls pandoc. go-md2man
+# copies the pandoc title block "%% PGBOUNCER(1) <version> | Databases" into
+# .TH verbatim; rewrite it to the .TH arguments pandoc would produce
+# (title, section, empty date, footer <version>, header Databases).
+%{__make} -C doc pgbouncer_1.md pgbouncer_5.md
+for s in 1 5; do
+  sed -E '1s/^%% ([^(]+)\(([0-9])\) ([^|]*[^| ]) *\| *(.*)$/%% \1 \2 "" "\3" "\4"/' \
+    doc/pgbouncer_$s.md > doc/pgbouncer_$s.go-md2man.md
+  go-md2man -in doc/pgbouncer_$s.go-md2man.md -out doc/pgbouncer.$s
+done
+%endif
+
 %{__make} %{?_smp_mflags} V=1
+%if 0%{?suse_version}
+%sysusers_generate_pre %{SOURCE5} %{sname} %{name}.conf
+%endif
 
 %check
 %if %runselftest
@@ -181,8 +213,12 @@ fi
 %{__chown} -R pgbouncer:pgbouncer %{_localstatedir}/log/pgbouncer
 %{__chown} -R pgbouncer:pgbouncer %{_rundir}/%{sname} >/dev/null 2>&1 || :
 
+%if 0%{?suse_version}
+%pre -f %{sname}.pre
+%else
 %pre
 %sysusers_create_package %{sname} %SOURCE5
+%endif
 
 %preun
 %systemd_preun %{sname}.service

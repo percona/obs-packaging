@@ -15,7 +15,12 @@ Requires:       etcd
 %if 0%{?rhel}
 Requires:       python3.12-etcd
 %else
+%if 0%{?suse_version} >= 1600
+# python3-etcd builds python313-etcd on SUSE 16 and later.
+Requires:       python313-etcd
+%else
 Requires:       python3-etcd
+%endif
 %endif
 Requires:       percona-patroni
 Requires:       percona-haproxy

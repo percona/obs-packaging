@@ -1,0 +1,14 @@
+<services>
+  <service name="download_url">
+    <param name="host">github.com</param>
+    <param name="protocol">https</param>
+    <param name="path">/GPSBabel/gpsbabel/archive/refs/tags/gpsbabel_1_9_0.tar.gz</param>
+    <param name="filename">gpsbabel_1_9_0.tar.gz</param>
+  </service>
+  <service name="download_url">
+    <param name="host">www.gpsbabel.org</param>
+    <param name="protocol">https</param>
+    <param name="path">/htmldoc-1.9.0/gpsbabel-1.9.0.pdf</param>
+    <param name="filename">gpsbabel-1.9.0.pdf</param>
+  </service>
+</services>

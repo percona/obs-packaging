@@ -28,6 +28,12 @@ Url:            https://kazoo.readthedocs.io/
 
 BuildRequires:  python%{python3_buildversion}-devel
 BuildRequires:  python%{python3_buildversion}-setuptools
+%if 0%{?suse_version} == 1600
+# SUSE names Python modules after the interpreter flavour, and
+# percona-patroni-zookeeper requires python313-kazoo. SLE 16 has no kazoo of
+# its own; this package is built with /usr/bin/python3, Python 3.13 there.
+Provides:       python313-kazoo = %{version}-%{release}
+%endif
 
 %description
 Kazoo is a Python library designed to make working with Zookeeper a more hassle-free

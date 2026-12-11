@@ -166,7 +166,7 @@ Example — `root/ppg/devel/17/project.yaml` says only what makes devel/17 diffe
 
 ```yaml
 title: Percona Distribution for PostgreSQL %!{PG_MAJOR_VERSION} — Devel
-debuginfo: {RockyLinux_9: true, RockyLinux_9.6: true, openSUSE_Tumbleweed: true, openSUSE_Leap_16: true}
+debuginfo: {RockyLinux_9: true, RockyLinux_9.6: true, openSUSE_Tumbleweed: true, SLE_16: true}
 path-prefix:
   - subproject: ppg:staging:%!{PG_MAJOR_VERSION}   # resolve everything else from staging:17
     repository: "%_repository"
@@ -174,7 +174,7 @@ repositories:
   - name: Debian_12
     remove: true                                    # devel does not build Debian 12
 project-config: |
-  %if "%_repository" == "openSUSE_Tumbleweed" || "%_repository" == "openSUSE_Leap_16"
+  %if "%_repository" == "openSUSE_Tumbleweed" || "%_repository" == "SLE_16"
   Ignore: postgresql18-server
   %endif
 ```

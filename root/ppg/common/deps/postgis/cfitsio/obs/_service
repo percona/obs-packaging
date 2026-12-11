@@ -1,0 +1,8 @@
+<services>
+  <service name="download_url">
+    <param name="host">heasarc.gsfc.nasa.gov</param>
+    <param name="protocol">https</param>
+    <param name="path">/FTP/software/fitsio/c/cfitsio-4.5.0.tar.gz</param>
+    <param name="filename">cfitsio-4.5.0.tar.gz</param>
+  </service>
+</services>

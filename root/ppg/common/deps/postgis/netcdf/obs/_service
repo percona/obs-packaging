@@ -1,0 +1,8 @@
+<services>
+  <service name="download_url">
+    <param name="host">downloads.unidata.ucar.edu</param>
+    <param name="protocol">https</param>
+    <param name="path">/netcdf-c/4.9.2/netcdf-c-4.9.2.tar.gz</param>
+    <param name="filename">netcdf-c-4.9.2.tar.gz</param>
+  </service>
+</services>
