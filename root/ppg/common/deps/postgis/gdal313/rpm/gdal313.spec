@@ -289,7 +289,11 @@ BuildRequires:	openjpeg2-devel >= 2.3.1
 %endif
 
 # Run time dependencies
+# PERCONA: on SLE 16 gpsbabel is only in Package Hub, which nothing built
+# here may require; GDAL's GPSBabel driver needs it installed separately.
+%if 0%{?suse_version} != 1600
 Requires:	gpsbabel
+%endif
 %if 0%{?fedora} >= 42 || 0%{?rhel} >= 9
 Requires:	libarchive >= 3.5.0
 %endif
@@ -324,7 +328,11 @@ Summary:	GDAL file format library
 Provides:	bundled(g2lib) = 1.6.0
 Provides:	bundled(degrib) = 2.14
 Requires:	geos%{geosmajorversion} >= %{geosfullversion}
-Requires:	netcdf >= 4.7 gpsbabel
+Requires:	netcdf >= 4.7
+# PERCONA: gpsbabel is only in Package Hub on SLE 16 (see the main package).
+%if 0%{?suse_version} != 1600
+Requires:	gpsbabel
+%endif
 Requires:	libgeotiff%{libgeotiffmajorversion}
 Requires:	libspatialite%{libspatialitemajorversion} >= %!{GIS_LIBSPATIALITE_VERSION}
 
