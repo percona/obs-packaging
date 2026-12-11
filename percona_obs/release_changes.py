@@ -2,7 +2,8 @@
 
 A ``versrel`` string is ``<upstream version>-<release>``.  The release holds
 a source-commit counter followed by OBS build counters: RPM ``4.2.el9``,
-deb ``7.5`` or ``6+7.3.bookworm`` (the text after ``+`` is the counter).
+deb ``7.5`` or ``6+7.3.bookworm`` (the text after ``+`` is the counter),
+SLE ``3.1.sles16``.
 openSUSE Leap puts a distribution tag first: ``lp160.3.1`` has counter ``3``.
 """
 
