@@ -41,6 +41,7 @@ import re
 import subprocess
 import sys
 import time
+import uuid
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -201,7 +202,9 @@ def run_container(
     pass_env: tuple = (),
 ) -> str:
     # the image was pulled once at the start of the run (pull_images)
-    cmd = [docker, "run", "--rm", "--pull=never"]
+    # a registering run is named, so that a timeout can deregister and remove it
+    name = "pkginst-" + uuid.uuid4().hex[:12] if "SCC_REGCODE" in pass_env else ""
+    cmd = [docker, "run", "--rm", "--pull=never"] + (["--name", name] if name else [])
     for k, v in env.items():
         cmd += ["-e", "%s=%s" % (k, v)]
     for k in pass_env:  # by name only: docker reads the value from our environment
@@ -211,6 +214,19 @@ def run_container(
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
         out = p.stdout + p.stderr
     except subprocess.TimeoutExpired:
+        if name:
+            # the timeout only killed the docker client: the container still
+            # holds the SCC registration (its EXIT trap may never run)
+            for extra, limit in (
+                (["exec", name, "suseconnect", "-d"], 120),
+                (["rm", "-f", name], 60),
+            ):
+                try:
+                    subprocess.run(
+                        [docker] + extra, capture_output=True, text=True, timeout=limit
+                    )
+                except (subprocess.SubprocessError, OSError):
+                    pass
         return "RESULT timeout checked=0"
     for k in pass_env:  # a secret must never reach the report or the JSON
         if os.environ.get(k):
@@ -240,16 +256,32 @@ def targets_for(repo: str, entry) -> list:
                 "register": False,
             }
         ]
-    return [
-        {
-            "key": "%s (%s)" % (repo, e["name"]),
-            "repo": repo,
-            "name": e["name"],
-            "image": e["image"],
-            "register": bool(e.get("register")),
-        }
-        for e in entry
-    ]
+    targets: list = []
+    for e in entry:
+        if not isinstance(e, dict) or not e.get("name") or not e.get("image"):
+            raise SystemExit(
+                "installable.images.%s: every entry needs a name and an image: %r"
+                % (repo, e)
+            )
+        if not isinstance(e.get("register", False), bool):
+            raise SystemExit(
+                "installable.images.%s (%s): register must be true or false, not %r"
+                % (repo, e["name"], e["register"])
+            )
+        if any(t["name"] == e["name"] for t in targets):
+            raise SystemExit(
+                "installable.images.%s: two entries are named %r" % (repo, e["name"])
+            )
+        targets.append(
+            {
+                "key": "%s (%s)" % (repo, e["name"]),
+                "repo": repo,
+                "name": e["name"],
+                "image": e["image"],
+                "register": e.get("register", False),
+            }
+        )
+    return targets
 
 
 def obs_repo_state(repo: str, url: str, attempts: int = 3) -> str:
@@ -323,12 +355,13 @@ def _check_repo(repo: str, url: str, image: str, docker: str, register: bool) ->
         )
     if is_zypper(repo):
         env = {"URL": url, "REGISTER": "1" if register else "0"}
-        if register:
-            out = run_container(
-                docker, image, ZYPPER_SCRIPT, env, pass_env=("SCC_REGCODE",)
-            )
-        else:
-            out = run_container(docker, image, ZYPPER_SCRIPT, env)
+        out = run_container(
+            docker,
+            image,
+            ZYPPER_SCRIPT,
+            env,
+            pass_env=("SCC_REGCODE",) if register else (),
+        )
         status, checked, failures = parse_output(out)
         return {
             "status": status,
@@ -527,7 +560,7 @@ def main(argv=None) -> int:
                 repo_url(args.base_url, args.project, t["repo"]),
                 t["image"],
                 args.docker,
-                *([True] if t["register"] else []),
+                t["register"],
             )
             for t in targets
             if not pulled.get(t["image"])
