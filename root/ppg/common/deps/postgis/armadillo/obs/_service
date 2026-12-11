@@ -1,0 +1,8 @@
+<services>
+  <service name="download_url">
+    <param name="host">downloads.sourceforge.net</param>
+    <param name="protocol">https</param>
+    <param name="path">/project/arma/armadillo-14.0.1.tar.xz</param>
+    <param name="filename">armadillo-14.0.1.tar.xz</param>
+  </service>
+</services>
