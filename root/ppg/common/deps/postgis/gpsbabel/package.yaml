@@ -1,0 +1,23 @@
+title: GPSBabel (SLE 16 only)
+description: |
+  GPSBabel command-line tool for gdal313 on SLE_16: gdal313 and
+  gdal313-libs require gpsbabel, which SLE 16 only has in Package Hub.
+  Every other repository resolves it from its existing paths. Ported from
+  openSUSE:Backports:SLE-16.0/gpsbabel without the Qt GUI front end
+  (gpsbabelfe needs Qt WebEngine), against Qt 5 Core, libusb-1.0, zlib and
+  shapelib (this project).
+build:
+  RockyLinux_8: false
+  RockyLinux_9: false
+  RockyLinux_9.6: false
+  RockyLinux_10: false
+  UBI_8: false
+  UBI_9: false
+  UBI_10: false
+  Debian_12: false
+  Debian_13: false
+  Ubuntu_22.04: false
+  Ubuntu_24.04: false
+  Ubuntu_26.04: false
+  openSUSE_Tumbleweed: false
+  SLE_16: true
