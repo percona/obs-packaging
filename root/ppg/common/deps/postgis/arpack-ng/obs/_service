@@ -1,0 +1,8 @@
+<services>
+  <service name="download_url">
+    <param name="host">github.com</param>
+    <param name="protocol">https</param>
+    <param name="path">/opencollab/arpack-ng/archive/3.9.1.tar.gz</param>
+    <param name="filename">arpack-ng-3.9.1.tar.gz</param>
+  </service>
+</services>
