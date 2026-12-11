@@ -21,6 +21,9 @@
 # against. Built for SLE_16 only (package.yaml): SLE 16 builds against
 # SUSE:SLFO:1.2 without Package Hub. Changes from Backports: Release, the
 # source from the obs/_service download, no devel-doc subpackage.
+# %%doc names ChangeLog: 4.5.0 has no docs/changes.txt (Backports listed it
+# inside a docs/{...} brace glob, which tolerates the missing name; Factory
+# now ships ChangeLog too).
 %define so_ver 10
 %define __builder ninja
 Name:           cfitsio
@@ -99,7 +102,7 @@ in FITS files.
 %ldconfig_scriptlets -n libcfitsio%{so_ver}
 
 %files
-%doc README.md docs/changes.txt
+%doc README.md ChangeLog
 %license licenses/License.txt
 %{_bindir}/fitscopy
 %{_bindir}/fitsverify
