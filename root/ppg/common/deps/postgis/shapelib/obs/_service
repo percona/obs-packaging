@@ -1,0 +1,8 @@
+<services>
+  <service name="download_url">
+    <param name="host">download.osgeo.org</param>
+    <param name="protocol">https</param>
+    <param name="path">/shapelib/shapelib-1.5.0.tar.gz</param>
+    <param name="filename">shapelib-1.5.0.tar.gz</param>
+  </service>
+</services>
