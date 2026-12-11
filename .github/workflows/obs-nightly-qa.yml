@@ -193,6 +193,8 @@ jobs:
       - name: 3. Every package installs on every configured OS
         id: installable
         continue-on-error: true
+        env:
+          SCC_REGCODE: ${{ secrets.SCC_REGCODE }}
         run: |
           python3 .github/scripts/package_installable.py --project "$PROJECT" \
             --base-url "$OBS_DOWNLOAD_URL" --jobs 4 --json out/installable.json \
