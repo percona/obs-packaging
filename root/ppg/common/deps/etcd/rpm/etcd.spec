@@ -24,6 +24,9 @@ Source2:	%{name}.conf.yaml
 Source3:        vendor-server.tar.gz
 Source4:        vendor-etcdctl.tar.gz
 Source5:        vendor-etcdutl.tar.gz
+%if 0%{?suse_version}
+Source6:        %{name}-sysusers.conf
+%endif
 
 %if 0%{?rhel} && 0%{?rhel} >= 8
 BuildRequires:  golang >= %!{GOLANG_VERSION}
@@ -45,8 +48,13 @@ BuildRequires:	systemd-rpm-macros
 %if 0%{?fedora} >= 37 || 0%{?rhel} >= 7
 Requires(pre):	shadow-utils
 %endif
-%if 0%{?suse_version} >= 1315
-Requires(pre):	shadow
+%if 0%{?suse_version}
+# rpm on SUSE turns the etcd ownership of /var/lib/etcd into
+# Requires(pre): user(etcd) group(etcd). As openSUSE's etcd does, ship a
+# sysusers.d file: sysuser-tools makes the package provide user(etcd) and
+# group(etcd) from it, and %%pre creates the account with sysuser-shadow.
+BuildRequires:	sysuser-tools
+%sysusers_requires
 %endif
 
 %description
@@ -70,6 +78,9 @@ mkdir -p bin
 pushd server  && go build -mod=vendor -trimpath -ldflags="-s -w" -o ../bin/etcd    . && popd
 pushd etcdctl && go build -mod=vendor -trimpath -ldflags="-s -w" -o ../bin/etcdctl . && popd
 pushd etcdutl && go build -mod=vendor -trimpath -ldflags="-s -w" -o ../bin/etcdutl . && popd
+%if 0%{?suse_version}
+%sysusers_generate_pre %{SOURCE6} %{name} %{name}.conf
+%endif
 
 %install
 %{__mkdir} -p %{buildroot}/%{_bindir}
@@ -84,11 +95,18 @@ install -Dm755 bin/etcdutl %{buildroot}%{_bindir}/etcdutl
 %{__cp} %{SOURCE1} %{buildroot}/%{_unitdir}/
 
 %{__mkdir} -p %{buildroot}/%{_var}/lib/%{name}
+%if 0%{?suse_version}
+%{__install} -D -m 0644 %{SOURCE6} %{buildroot}%{_sysusersdir}/%{name}.conf
+%endif
 
+%if 0%{?suse_version}
+%pre -f %{name}.pre
+%else
 %pre
 getent group %{name} >/dev/null || groupadd -r %{name}
 getent passwd %{name} >/dev/null || useradd -r -g %{name} -d %{_sharedstatedir}/%{name} \
     -s /sbin/nologin -c "etcd user" %{name}
+%endif
 
 %post
 %systemd_post %{name}.service
@@ -109,6 +127,9 @@ getent passwd %{name} >/dev/null || useradd -r -g %{name} -d %{_sharedstatedir}/
 %attr(755, root, root) %{_bindir}/etcd
 %attr(755, root, root) %{_bindir}/etcdctl
 %attr(755, root, root) %{_bindir}/etcdutl
+%if 0%{?suse_version}
+%{_sysusersdir}/%{name}.conf
+%endif
 
 %changelog
 * Fri Aug 28 2026 Percona Development Team <info@percona.com> - 3.5.33-1
