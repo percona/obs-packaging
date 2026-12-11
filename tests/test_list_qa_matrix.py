@@ -579,3 +579,15 @@ def test_pr_check_qa_packages_includes_tarballs():
     ).read_text()
     assert 'QA_TYPES="packages,tarballs"; fi' in text
     assert 'QA_TYPES="packages"; fi' not in text
+
+
+def test_pr_check_sync_step_fails_when_the_sync_fails():
+    """The sync output is piped through tee; without pipefail the step would
+    report tee's exit status and hide a failed sync."""
+    text = (
+        Path(__file__).parent.parent / ".github/workflows/obs-pr-check.yml"
+    ).read_text()
+    step = text.split("- name: Sync PR to OBS", 1)[1].split("\n      - name:", 1)[0]
+    assert "| tee /tmp/sync-output.txt" in step
+    assert step.index("set -o pipefail") < step.index("sync push")
+
