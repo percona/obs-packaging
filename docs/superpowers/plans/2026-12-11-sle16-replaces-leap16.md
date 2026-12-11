@@ -288,7 +288,7 @@ Expected: status `ok`, `checked` near 150. Keep the JSON: its failures are the i
 **Acceptance Criteria:**
 - [ ] Ricardo has approved the push and the pull request; he adds `obs-sync`
 - [ ] In the pull request's branch projects, every package that is `succeeded` on `openSUSE_Leap_16` in the production project is `succeeded` on `SLE_16`, x86_64 and aarch64, for `common:deps:build`, `ppg:common:deps`, `ppg:common:deps:postgis`, `ppg:devel:14`–`19`, `ppg:staging:14`–`19`, `ppg:staging:16:tde`, `ppg:staging:common:tools`, `tools:staging`
-- [ ] `_buildinfo` of `percona-postgresql`, `percona-pgbouncer`, `sfcgal`, `gdal313`, the eight Task 8 packages and `percona-postgis` on `SLE_16` lists no `bdep` with `project="openSUSE:Backports…"`
+- [ ] `_buildinfo` of `percona-postgresql`, `percona-pgbouncer`, `sfcgal`, `gdal313`, `gpsbabel`, the eight Task 8 packages and `percona-postgis` on `SLE_16` lists no `bdep` with `project="openSUSE:Backports…"`
 - [ ] Built RPMs are named `…-<n>.<m>.sles16.<arch>.rpm`
 - [ ] `package_installable.py --repos SLE_16` on the branch staging projects: Leap 16.0 target `ok` with no new failure; SLES 16.0 target the same once `SCC_REGCODE` exists (D2), otherwise reported open in the hand-over
 - [ ] EL, Debian and Tumbleweed result counts in the branch projects equal production's
@@ -328,3 +328,27 @@ Expected: status `ok`, `checked` near 150. Keep the JSON: its failures are the i
 - [ ] **Step 2:** Port each spec, trimming flavours and anything needing a package SLE 16 lacks; write `package.yaml` and `obs/_service` after the model package.
 - [ ] **Step 3:** Check every `BuildRequires` name against `slfo.names` and the tree; fix or report.
 - [ ] **Step 4:** One commit per package: `ppg:common:deps:postgis/<name>: <Name> <version> for SLE 16`.
+
+### Task 9: gpsbabel for SLE 16 (decided by Ricardo on 2026-12-11; runs before Task 7)
+
+**Goal:** `gdal313` keeps its `gpsbabel` requirement on SLE 16 because `ppg:common:deps:postgis` builds gpsbabel there and staging publishes it.
+
+**Files:**
+- Create: `root/ppg/common/deps/postgis/gpsbabel/{package.yaml,rpm/gpsbabel.spec,obs/_service}`
+- Create: `root/ppg/staging/_shared/gpsbabel/{package.yaml,obs/_aggregate}` and links `root/ppg/staging/{14,15,16,17,18,19}/gpsbabel`
+- Modify: `root/ppg/common/deps/postgis/gdal313/rpm/gdal313.spec` (remove the `suse_version != 1600` guards around `Requires: gpsbabel` added by commit 6dfbd1d9)
+
+**Acceptance Criteria:**
+- [ ] `gpsbabel` builds only on `SLE_16`; command-line tool only (no GUI front end, no Qt WebEngine); ported from `openSUSE:Backports:SLE-16.0` (the package Leap 16 users got), origin in the spec header
+- [ ] Every `BuildRequires` and `Requires` is in `SUSE:SLFO:1.2` or built in this tree; the binary package is named `gpsbabel`
+- [ ] `gdal313.spec` requires `gpsbabel` on every distribution again; its diff against the state before 6dfbd1d9 is empty for those lines
+- [ ] `gpsbabel` is aggregated into staging 14–19 on `SLE_16`, like the seven libraries of Task 8
+- [ ] Runtime libraries gpsbabel needs on SLE 16 are in `SUSE:SLFO:1.2` (listed in the report)
+
+**Verify:** `venv/bin/pytest -q` → pass; `project verify --offline` → no error. Build and install proof is Task 7.
+
+**Steps:**
+
+- [ ] **Step 1:** Read the Backports SLE-16.0 `gpsbabel` spec; drop the GUI sub-package and whatever needs Qt WebEngine or a package missing from SLFO.
+- [ ] **Step 2:** Create the package and the aggregate; restore the gdal313 requirement.
+- [ ] **Step 3:** Commits: `ppg:common:deps:postgis/gpsbabel: GPSBabel <version> for SLE 16`, `gdal313: require gpsbabel on SLE 16 again (built in ppg:common:deps:postgis)`, `staging: aggregate gpsbabel on SLE_16`.
