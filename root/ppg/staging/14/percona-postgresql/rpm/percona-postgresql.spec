@@ -297,7 +297,11 @@ BuildRequires:	openssl-devel-engine
 %if %uuid
 %if 0%{?suse_version}
 %if 0%{?suse_version} >= 1315
+%if 0%{?suse_version} == 1600
+BuildRequires:  libuuid-devel
+%else
 BuildRequires:        uuid-devel
+%endif
 %endif
 %else
 BuildRequires:        libuuid-devel
