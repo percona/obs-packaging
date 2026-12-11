@@ -6,7 +6,7 @@ build:
   Ubuntu_22.04: false
   Ubuntu_24.04: false
   Ubuntu_26.04: false
-  openSUSE_Leap_16: false
+  SLE_16: false
   openSUSE_Tumbleweed: false
   # UBI_10 builds the RHEL 10 version from perl-JSON-4.10/ instead.
   UBI_10: false
