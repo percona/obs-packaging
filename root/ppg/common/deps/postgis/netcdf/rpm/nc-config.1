@@ -1,0 +1,67 @@
+.TH nc-config 1 ""
+.SH NAME
+nc-config \- Library build utility for Unidata network Common Data Form
+(netCDF) library.
+.SH SYNOPSIS
+.B nc-config
+[\fIoptions\fR]
+.SH DESCRIPTION
+The \fBnc\-config\fR program is a little helper utility for easy configuring
+and building applications based on the netCDF library.  It can be used to
+query the C and Fortran compiler and linker flags which are required to
+correctly compile and link the application against the netCDF library.
+.SH OPTIONS
+.TP
+\fB\-\-prefix\fR
+Display the install\-prefix of netCDF
+.TP
+\fB\-\-all\fR
+Displays all options
+.TP
+\fB\-\-cc\fR
+Display the C compiler used to compile netCDF
+.TP
+\fB\-\-cxx\fR
+Display the C++ compiler used to compile netCDF
+.TP
+\fB\-\-cflags\fR
+Display the C compiler flags needed to compile with netCDF
+.TP
+\fB\-\-fflags\fR
+Display the compiler flags needed to compile a Fortran program
+.TP
+\fB\-\-has\-dap\fR
+Display whether OPeNDAP is enabled in this build
+.TP
+\fB\-\-has\-nc2\fR
+Display whether NetCDF-2 API is enabled
+.TP
+\fB\-\-has\-nc4\fR
+Display whether NetCDF-4/HDF-5 is enabled in this build
+.TP
+\fB\-\-has\-hdf5\fR
+Same as \fB\-\-has\-nc4
+.TP
+\fB\-\-has\-f77\fR
+Display whether Fortran 77 API is enabled in this build
+.TP
+\fB\-\-has\-f90\fR
+Display whether Fortran 90 API is enabled in this build
+.TP
+\fB\-\-has\-c++\fR
+Display whether C++ API is enabled in this build
+.TP
+\fB\-\-libs\fR
+Display the libraries needed to link with netCDF
+.TP
+\fB\-\-flibs\fR
+Display the libraries needed to link a Fortran program
+.TP
+\fB\-\-version\fR
+Display the version of netCDF
+.TP
+\fB\-\-help\fR
+prints this message
+.PP
+This describes \fBnetCDF\fR
+version 4.0.1
