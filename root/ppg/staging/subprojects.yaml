@@ -14,7 +14,7 @@ debuginfo:
   RockyLinux_9.6: true
   RockyLinux_10: true
   openSUSE_Tumbleweed: true
-  openSUSE_Leap_16: true
+  SLE_16: true
 
 # Every PPG repository resolves ppg:common:deps first, then common:deps:build,
 # then the distro (the latter two come from the root project.yaml in that order).
@@ -51,7 +51,7 @@ project-config: |
   :Macros
   %endif
 
-  %if "%_repository" == "openSUSE_Tumbleweed" || "%_repository" == "openSUSE_Leap_16"
+  %if "%_repository" == "openSUSE_Tumbleweed" || "%_repository" == "SLE_16"
   # percona-postgresqlNN-server conflicts with the SUSE postgresql-server and
   # postgresqlNN-server packages (all own /var/lib/pgsql). The DNF stack
   # (pulled in by percona-telemetry-agent -> yum-utils) recommends the SUSE

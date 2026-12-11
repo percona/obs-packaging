@@ -11,7 +11,7 @@ description: |
 # root/project.yaml and root/ppg/staging/subprojects.yaml.  Only what is
 # specific to this major is declared here.
 project-config: |
-  %if "%_repository" == "openSUSE_Tumbleweed" || "%_repository" == "openSUSE_Leap_16"
+  %if "%_repository" == "openSUSE_Tumbleweed" || "%_repository" == "SLE_16"
   # Suppress the previous major's system package so that this project does not
   # pick it up when both majors are present in the interconnect.
   Ignore: postgresql%!{PG_PREV_MAJOR_VERSION}-server

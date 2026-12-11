@@ -15,4 +15,4 @@ build:
   Ubuntu_24.04: false
   Ubuntu_26.04: false
   openSUSE_Tumbleweed: false
-  openSUSE_Leap_16: false
+  SLE_16: false
