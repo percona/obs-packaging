@@ -16,11 +16,11 @@
 # OBS repository (folder) names checked for every major. A repository the
 # project does not publish is skipped and shown as "not published".
 # This is a fixed list on purpose, not read from root/ppg/staging/: the
-# projects also build repositories that are out of scope here (UBI, openSUSE,
-# point releases such as RockyLinux_9.6). When the staging projects add or drop
+# projects also build repositories that are out of scope here (UBI, Tumbleweed,
+# point releases such as RockyLinux_9.6). SLE_16 is in scope. When the staging projects add or drop
 # an OS that customers install from, update this list in the same change.
 repos:
-  rpm: [RockyLinux_8, RockyLinux_9, RockyLinux_10]
+  rpm: [RockyLinux_8, RockyLinux_9, RockyLinux_10, SLE_16]
   deb: [Debian_12, Debian_13, Ubuntu_22.04, Ubuntu_24.04, Ubuntu_26.04]
 
 # ---------------------------------------------------------------------------
@@ -126,6 +126,14 @@ installable:
     RockyLinux_8: docker.io/rockylinux/rockylinux:8
     RockyLinux_9: docker.io/rockylinux/rockylinux:9
     RockyLinux_10: docker.io/rockylinux/rockylinux:10
+    # SLES is registered with the base product only (never Package Hub), and
+    # Leap 16.0 is checked because Leap 16 users consume the SLE_16 repository.
+    SLE_16:
+      - name: SLES 16.0
+        image: registry.suse.com/bci/bci-base:16.0
+        register: true
+      - name: Leap 16.0
+        image: registry.opensuse.org/opensuse/leap:16.0
     Debian_12: docker.io/library/debian:12
     Debian_13: docker.io/library/debian:13
     Ubuntu_22.04: docker.io/library/ubuntu:22.04
