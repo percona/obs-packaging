@@ -34,13 +34,13 @@
 | `uuid-devel` (ossp-uuid 1.6.2) | `percona-postgresql` | `libuuid-devel` | spec already configures `--with-uuid=e2fs`: require `libuuid-devel` |
 | `pandoc-cli` 3.5 (+ ~150 `ghc-*`) | `percona-pgbouncer` (man pages) | no | take the man pages from the upstream release tarball |
 | `cgal-devel` 5.6.1 | `sfcgal` | no (`eigen3-devel`, boost, gmp, mpfr are there) | new header-only `cgal` package in `ppg:common:deps:postgis` |
-| armadillo, arpack-ng, cfitsio, freexl, hdf5, netcdf, muparser, shapelib | `gdal313` | no | **open decision D1** |
+| armadillo, arpack-ng, cfitsio, freexl, hdf5, netcdf, muparser, shapelib | `gdal313` | no | build the eight libraries in `ppg:common:deps:postgis` (D1, decided) |
 
 `registry.suse.com/bci/bci-base:16.0` ships `container-suseconnect` and can install `suseconnect-ng` from its unregistered `SLE_BCI` repository.
 
 ## Deferred decisions
 
-- **D1, GDAL drivers on SLE 16.** Still open: the spec says "switch to what SLE 16 ships or build it", and this case is a feature trade-off, not a rename. Asked at plan handoff. Option A (recommended): on `suse_version == 1600` build `gdal313` without the armadillo, FITS, FreeXL, HDF5, netCDF and muparser features and with GDAL's bundled shapelib; PostGIS itself is unaffected, the SUSE GDAL loses those raster/vector formats. Option B: build the eight libraries in `ppg:common:deps:postgis` for `SLE_16`; same GDAL features as Leap 16 had, eight new packages to maintain and patch. Task 4 is written for A; under B its gdal313 step becomes "port the eight specs from openSUSE:Factory, `build:` only on `SLE_16`".
+- **D1, GDAL libraries on SLE 16: decided by Ricardo on 2026-12-11.** Build armadillo, arpack-ng, cfitsio, freexl, hdf5, netcdf, muparser and shapelib in `ppg:common:deps:postgis` for `SLE_16`, so GDAL keeps the features the Leap 16 build had. Task 8.
 - **D2, subscription secret.** Ricardo adds the repository secret `SCC_REGCODE` (a SLES 16 registration code). Until it exists the SLES 16.0 target reports `no-subscription`; the Leap 16.0 target needs nothing.
 
 ## Review Focus
@@ -211,13 +211,12 @@ Expected: status `ok`, `checked` near 150. Keep the JSON: its failures are the i
 - Modify: `root/ppg/staging/{14,15,16,17,18,19}/percona-postgresql/rpm/percona-postgresql.spec` and `root/ppg/staging/16/extras/percona-postgresql/rpm/percona-postgresql.spec` (devel links to staging)
 - Modify: `root/ppg/staging/common/tools/percona-pgbouncer/rpm/percona-pgbouncer.spec`, `.../obs/_service`
 - Create: `root/ppg/common/deps/postgis/cgal/{package.yaml,rpm/cgal.spec,obs/_service}`
-- Modify: `root/ppg/common/deps/postgis/gdal313/rpm/*.spec`, and `root/ppg/common/deps/postgis/sfcgal/rpm/sfcgal.spec` only if the CGAL package name differs
+- Modify: `root/ppg/common/deps/postgis/sfcgal/rpm/sfcgal.spec` only if the CGAL package name differs
 
 **Acceptance Criteria:**
 - [ ] `percona-postgresql`: `BuildRequires: libuuid-devel` when `suse_version == 1600`; Tumbleweed and 1500 still get `uuid-devel`; `--with-uuid=e2fs` untouched
 - [ ] `percona-pgbouncer`: no `pandoc` build requirement when `suse_version == 1600`; `%{_mandir}/man1` and `man5` pages still packaged, taken from the upstream release tarball `https://www.pgbouncer.org/downloads/files/<version>/pgbouncer-<version>.tar.gz` fetched by a `download_url` service (pattern: `root/common/containers/ubi8/llvm/obs/_service`) keyed on `PGBOUNCER_VERSION`; other distributions still run pandoc
 - [ ] `cgal`: header-only, version 5.6.x or newer 5.x/6.x accepted by `sfcgal` (`>= 5.6`), binary package `libcgal-devel` (what `sfcgal.spec` requires on SUSE), `build:` true only on `SLE_16`, spec ported from openSUSE:Factory `cgal` with the source reference in the header
-- [ ] `gdal313` (D1 option A): inside `suse_version == 1600` no `BuildRequires`/`Requires` on armadillo, arpack, cfitsio, freexl, hdf5, netcdf, muparser, libshp; the matching CMake switches are off and `-DGDAL_USE_SHAPELIB_INTERNAL=ON`; a `# PERCONA:` comment states why
 - [ ] `git grep -nE 'llvm19|clang19|llvm21|clang21' -- 'root/**/*.spec' ':!root/*/releases'` shows no line inside a `suse_version == 1600` / `>= 1600` condition
 - [ ] No edit outside a `suse_version == 1600` condition, apart from the new `cgal` directory
 
@@ -228,8 +227,7 @@ Expected: status `ok`, `checked` near 150. Keep the JSON: its failures are the i
 - [ ] **Step 1:** `percona-postgresql` specs: change the `%if 0%{?suse_version} >= 1500` around `uuid-devel` so 1600 takes the `libuuid-devel` branch. Same edit in all seven files.
 - [ ] **Step 2:** `percona-pgbouncer`: add the release tarball as a second source through `download_url`; on 1600 copy `doc/pgbouncer.1` and `doc/pgbouncer.5` from it into the build tree before `make` so the doc rule finds them up to date, and make the `pandoc` requirement conditional.
 - [ ] **Step 3:** `cgal`: create the package as described; add it to nothing else (it is found through the `ppg:common:deps:postgis` path that `sfcgal` already builds in).
-- [ ] **Step 4:** `gdal313`: apply D1's chosen option.
-- [ ] **Step 5:** One commit per package: `percona-postgresql: libuuid-devel on SLE 16`, `percona-pgbouncer: man pages from the release tarball on SLE 16`, `ppg:common:deps:postgis/cgal: CGAL headers for SLE 16`, `gdal313: build without Package Hub libraries on SLE 16`.
+- [ ] **Step 4:** One commit per package: `percona-postgresql: libuuid-devel on SLE 16`, `percona-pgbouncer: man pages from the release tarball on SLE 16`, `ppg:common:deps:postgis/cgal: CGAL headers for SLE 16`.
 
 ### Task 5: Fix what does not install
 
@@ -290,7 +288,7 @@ Expected: status `ok`, `checked` near 150. Keep the JSON: its failures are the i
 **Acceptance Criteria:**
 - [ ] Ricardo has approved the push and the pull request; he adds `obs-sync`
 - [ ] In the pull request's branch projects, every package that is `succeeded` on `openSUSE_Leap_16` in the production project is `succeeded` on `SLE_16`, x86_64 and aarch64, for `common:deps:build`, `ppg:common:deps`, `ppg:common:deps:postgis`, `ppg:devel:14`–`19`, `ppg:staging:14`–`19`, `ppg:staging:16:tde`, `ppg:staging:common:tools`, `tools:staging`
-- [ ] `_buildinfo` of `percona-postgresql`, `percona-pgbouncer`, `sfcgal`, `gdal313`, `percona-postgis` on `SLE_16` lists no `bdep` with `project="openSUSE:Backports…"`
+- [ ] `_buildinfo` of `percona-postgresql`, `percona-pgbouncer`, `sfcgal`, `gdal313`, the eight Task 8 packages and `percona-postgis` on `SLE_16` lists no `bdep` with `project="openSUSE:Backports…"`
 - [ ] Built RPMs are named `…-<n>.<m>.sles16.<arch>.rpm`
 - [ ] `package_installable.py --repos SLE_16` on the branch staging projects: Leap 16.0 target `ok` with no new failure; SLES 16.0 target the same once `SCC_REGCODE` exists (D2), otherwise reported open in the hand-over
 - [ ] EL, Debian and Tumbleweed result counts in the branch projects equal production's
@@ -305,3 +303,28 @@ Expected: status `ok`, `checked` near 150. Keep the JSON: its failures are the i
 - [ ] **Step 3:** Fix, commit per package, push; repeat Step 2 until `0 missing`. An unresolvable that names a Package Hub-only package is resolved as in Task 4 (use what SLE ships, or build it in a dependency project with `build:` true only on `SLE_16`), never by adding a Backports path.
 - [ ] **Step 4:** Run the installability check on the branch repositories; fix findings as in Task 5.
 - [ ] **Step 5:** Hand over: results table, anything still open (D2), and the consequence the spec asks to accept (Leap 16 repositories disappear from each release unit at its next release).
+
+### Task 8: GDAL's Package Hub libraries for SLE 16 (runs after Task 4, before Task 5)
+
+**Goal:** `ppg:common:deps:postgis` builds, on `SLE_16` only, the eight libraries `gdal313` took from Package Hub, so GDAL needs no spec change to keep its features.
+
+**Files:**
+- Create: `root/ppg/common/deps/postgis/{armadillo,arpack-ng,cfitsio,freexl,hdf5,netcdf,muparser,shapelib}/{package.yaml,rpm/<name>.spec,obs/_service}`
+- Modify: `root/ppg/common/deps/postgis/gdal313/rpm/*.spec` only where a `suse_version == 1600` requirement names a package the new specs do not produce
+
+**Acceptance Criteria:**
+- [ ] Each of the eight packages follows the layout of an existing package in `root/ppg/common/deps/postgis/` (take `qhull` or `libgeotiff17` as the model for `package.yaml` and `obs/_service`)
+- [ ] `build:` is `false` for every repository of `root/project.yaml` except `SLE_16`
+- [ ] Specs are ported from openSUSE:Factory (or the `openSUSE:Backports:SLE-16.0` package Leap 16 used), source named in the spec header; versions at least those measured on 2026-12-11: armadillo 14.0.1, hdf5 1.14.6, netcdf 4.9.2; the others at the Backports SLE-16.0 version or newer
+- [ ] The binary package names satisfy every `suse_version == 1600` / `>= 1600` `BuildRequires` and `Requires` of `gdal313` as written today (`armadillo-devel`, `arpack-ng-devel`, `cfitsio-devel`, `freexl-devel`, `hdf5`, `hdf5-devel`, `netcdf-devel >= 4.7`, `muparser-devel`, `libmuparser2_3_4`, `libshp-devel`), listed one by one in the report against the spec that provides each
+- [ ] hdf5 and netcdf are the serial flavour only: no MPI/HPC flavours, no `lua-lmod`/`hpc` macros dependency; every `BuildRequires` of the eight specs exists in `SUSE:SLFO:1.2` or in this tree (check against `/tmp/claude-1000/s/528309269537/scratchpad/slfo.names`, the binary list of `SUSE:SLFO:1.2`), and a missing one is reported, not papered over
+- [ ] Build order needs no cycle: arpack-ng before armadillo; hdf5 before netcdf
+
+**Verify:** `venv/bin/pytest -q` → pass; `./percona-obs project verify --offline` → no error. Build proof is Task 7.
+
+**Steps:**
+
+- [ ] **Step 1:** Fetch each source package read-only with `osc -A https://api.opensuse.org api /source/openSUSE:Factory/<name>` (file list, then the spec); record project and revision.
+- [ ] **Step 2:** Port each spec, trimming flavours and anything needing a package SLE 16 lacks; write `package.yaml` and `obs/_service` after the model package.
+- [ ] **Step 3:** Check every `BuildRequires` name against `slfo.names` and the tree; fix or report.
+- [ ] **Step 4:** One commit per package: `ppg:common:deps:postgis/<name>: <Name> <version> for SLE 16`.
