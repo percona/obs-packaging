@@ -1184,6 +1184,7 @@ of its own and is released separately, by the same rule at any depth.
 | `project release ppg:staging:common:upgrade` | `common:upgrade`, `common:upgrade:containers` | `ppg:releases:common:upgrade` | `ppg/common-upgrade-N` |
 | `project release ppg:staging:common:upgrade:extras` | `common:upgrade:extras`, `common:upgrade:extras:containers` | `ppg:releases:common:upgrade:extras` | `ppg/common-upgrade-extras-N` |
 | `project release ppg:staging:common:tools` | `common:tools`, `common:tools:containers` | `ppg:releases:common:tools` | `ppg/common-tools-N` |
+| `project release tools:staging:percona-release` | `percona-release` | `tools:releases:percona-release` | `tools/percona-release-N` |
 
 The units under `ppg:staging` today are `14`, `15`, `16`, `16:extras`,
 `16:tde`, `17`, `17:extras`, `18`, `18:extras`, `19`, `common:tools`,

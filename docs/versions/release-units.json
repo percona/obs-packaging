@@ -120,5 +120,13 @@
     ],
     "release_project": "ppg:releases:common:upgrade:extras",
     "release_dir": "root/ppg/releases/common/upgrade/extras"
+  },
+  {
+    "unit": "tools:staging:percona-release",
+    "members": [
+      "tools:staging:percona-release"
+    ],
+    "release_project": "tools:releases:percona-release",
+    "release_dir": "root/tools/releases/percona-release"
   }
 ]

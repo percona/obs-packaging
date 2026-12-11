@@ -1,0 +1,5 @@
+title: Percona Tools — Releases
+description: |
+  Release snapshots for standalone Percona tools (tools:releases:<tool>).
+  Each subdirectory is created by `percona-obs project release
+  tools:staging:<tool>`.  This project contains no buildable packages.

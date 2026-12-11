@@ -1,0 +1,16 @@
+Source: percona-release
+Section: misc
+Priority: optional
+Maintainer: Percona Development Team <info@percona.com>
+Build-Depends: debhelper (>= 10)
+Standards-Version: 3.9.2
+Homepage: https://www.percona.com/downloads/percona-release
+Vcs-Git: https://github.com/percona/percona-repositories.git
+
+Package: percona-release
+Architecture: all
+Pre-Depends: gpgv
+Depends: gnupg2 | gnupg, findutils, curl, grep, lsb-release, ${misc:Depends}
+Description: Package to install Percona gpg key and APT repos
+ Contains the Percona package signing keyring and the percona-release
+ script that enables Percona APT repositories.

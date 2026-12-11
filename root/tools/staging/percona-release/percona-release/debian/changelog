@@ -1,0 +1,5 @@
+percona-release (%!{PERCONA_RELEASE_VERSION}-%!{PKG_REVISION}) unstable; urgency=low
+
+  * Build on OBS from percona-repositories %!{PERCONA_RELEASE_REF}
+
+ -- Percona Development Team <info@percona.com>  %!{FILE_MODIFY_DATE_RFC5322}

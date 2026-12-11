@@ -39,8 +39,17 @@ Current products:
 | Directory | Product |
 |---|---|
 | `ppg/` | Percona Software for PostgreSQL |
+| `tools/` | Standalone Percona tools (`percona-release`, …) |
 
 Additional products (e.g. `psmdb/` for Percona Server for MongoDB) follow the same layout.
+
+`tools/` holds product-independent Percona tools. Each tool is a project of its own below
+`tools/staging/` (`tools/staging/percona-release/` → `tools:staging:percona-release`) and
+therefore a release unit of its own, released into `tools:releases:<tool>` with tags
+`tools/<tool>-N`. The package directory sits inside that project
+(`tools/staging/percona-release/percona-release/`). `tools/staging/project.yaml` limits every
+tool to the RockyLinux 8/9/10 and Debian/Ubuntu repositories (no UBI, RockyLinux 9.6 or
+openSUSE); a tool that needs one of them re-adds it in its own `project.yaml`.
 
 ## Common projects
 

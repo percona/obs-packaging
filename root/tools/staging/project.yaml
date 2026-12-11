@@ -1,0 +1,25 @@
+title: Percona Tools — Staging
+description: |
+  Container project for the per-tool staging projects (tools:staging:<tool>).
+  Each child is a release unit of its own: it builds one standalone Percona
+  tool (percona-release, …) from upstream tags and is released into
+  tools:releases:<tool>.  It holds no buildable packages.
+
+# Repositories come from root/project.yaml.  Percona tools ship for the
+# RockyLinux and Debian/Ubuntu repositories only: no UBI, no RockyLinux 9.6
+# vault, no openSUSE.  Declared here, not in a subprojects.yaml, so that the
+# removal reaches every descendant (a tool's containers/ child included).
+# A tool that needs one of these back re-adds it in its own project.yaml.
+repositories:
+  - name: RockyLinux_9.6
+    remove: true
+  - name: UBI_8
+    remove: true
+  - name: UBI_9
+    remove: true
+  - name: UBI_10
+    remove: true
+  - name: openSUSE_Tumbleweed
+    remove: true
+  - name: openSUSE_Leap_16
+    remove: true

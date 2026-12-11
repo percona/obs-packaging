@@ -1,0 +1,6 @@
+title: percona-release
+description: |
+  percona-release: Percona GPG keys and the percona-release script that
+  enables Percona repositories (yum/dnf and APT).  Built from
+  https://github.com/percona/percona-repositories and released into
+  tools:releases:percona-release.
