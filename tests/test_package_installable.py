@@ -324,3 +324,167 @@ def test_container_scripts_guard_epel_and_the_second_apt_update():
         'grep -qF "$URL"' in pi.DEB_SCRIPT
         and "RESULT repo-unreachable" in pi.DEB_SCRIPT
     )
+
+
+ZYPPER16 = """package: percona-example
+    nothing provides libfoo.so.1()(64bit) needed by percona-example-1.0-1.x86_64
+    Problem: conflicts with something
+package: percona-other
+    nothing provides bar needed by percona-other-2-1.noarch
+RESULT ok checked=2
+"""
+
+
+def test_string_image_is_one_target_keyed_by_repo():
+    assert pi.targets_for("Debian_12", "img") == [
+        {
+            "key": "Debian_12",
+            "repo": "Debian_12",
+            "name": "",
+            "image": "img",
+            "register": False,
+        }
+    ]
+
+
+def test_list_of_images_gives_one_target_per_os():
+    t = pi.targets_for(
+        "SLE_16",
+        [
+            {"name": "SLES 16.0", "image": "a", "register": True},
+            {"name": "Leap 16.0", "image": "b"},
+        ],
+    )
+    assert [x["key"] for x in t] == ["SLE_16 (SLES 16.0)", "SLE_16 (Leap 16.0)"]
+    assert [x["register"] for x in t] == [True, False]
+    assert {x["repo"] for x in t} == {"SLE_16"}
+
+
+def test_zypper_output_is_parsed():
+    status, checked, fails = pi.parse_output(ZYPPER16)
+    assert (status, checked) == ("ok", 2)
+    assert list(fails) == ["percona-example", "percona-other"]
+    assert fails["percona-example"][0].startswith("nothing provides libfoo.so.1()")
+    assert pi.is_zypper("SLE_16") and pi.is_zypper("openSUSE_Leap_16")
+    assert not pi.is_zypper("Debian_12") and not pi.is_zypper("RockyLinux_9")
+
+
+def test_suse_repository_index_is_repomd(monkeypatch):
+    seen = []
+
+    class Resp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    monkeypatch.undo()  # the autouse fixture stubs obs_repo_state
+    monkeypatch.setattr(
+        pi.urllib.request, "urlopen", lambda u, timeout=0: seen.append(u) or Resp()
+    )
+    assert pi.obs_repo_state("SLE_16", "http://x/SLE_16") == "published"
+    assert seen == ["http://x/SLE_16/repodata/repomd.xml"]
+
+
+def _main_args(tmp_path, *extra):
+    return [
+        "--project",
+        "isv:percona:ppg:staging:18",
+        "--repos",
+        "SLE_16",
+        "--config",
+        str(tmp_path / "cfg.yaml"),
+        *extra,
+    ]
+
+
+def _sle_config(tmp_path, allowed=""):
+    (tmp_path / "cfg.yaml").write_text(
+        "installable:\n  images:\n    SLE_16:\n"
+        "      - {name: SLES 16.0, image: registry.suse.com/bci/bci-base:16.0, register: true}\n"
+        "      - {name: Leap 16.0, image: registry.opensuse.org/opensuse/leap:16.0}\n"
+        + allowed
+    )
+
+
+def test_register_without_regcode_is_could_not_check(tmp_path, monkeypatch):
+    monkeypatch.delenv("SCC_REGCODE", raising=False)
+    _sle_config(tmp_path)
+    calls = []
+
+    def run(docker, image, script, env, timeout=3600, pass_env=()):
+        calls.append(image)
+        return "RESULT ok checked=3"
+
+    monkeypatch.setattr(pi, "run_container", run)
+    summary, out = tmp_path / "s.md", tmp_path / "r.json"
+    rc = pi.main(
+        _main_args(tmp_path, "--strict", "--summary", str(summary), "--json", str(out))
+    )
+    data = json.loads(out.read_text())
+    assert data["SLE_16 (SLES 16.0)"]["status"] == "no-subscription"
+    assert data["SLE_16 (Leap 16.0)"]["status"] == "ok"
+    assert calls == ["registry.opensuse.org/opensuse/leap:16.0"]  # SLES never started
+    assert "Could not check" in summary.read_text()
+    assert "SLE_16 (SLES 16.0) (no-subscription" in summary.read_text()
+    assert rc == 1
+
+
+def test_regcode_is_passed_by_name_only(tmp_path, monkeypatch):
+    monkeypatch.setenv("SCC_REGCODE", "s3cret")
+    _sle_config(tmp_path)
+    argvs = []
+
+    def fake_run(cmd, **kw):
+        argvs.append(cmd)
+
+        class P:
+            returncode = 0
+            stderr = ""
+            # only the registered container can see (and so echo) the code
+            stdout = (
+                "REASON registration said s3cret\nRESULT registration-failed checked=0"
+                if "SCC_REGCODE" in cmd
+                else "RESULT ok checked=1"
+            )
+
+        return P()
+
+    monkeypatch.setattr(pi.subprocess, "run", fake_run)
+    summary, out = tmp_path / "s.md", tmp_path / "r.json"
+    pi.main(_main_args(tmp_path, "--summary", str(summary), "--json", str(out)))
+    runs = [c for c in argvs if "run" in c]
+    assert runs
+    sles = [c for c in runs if "registry.suse.com/bci/bci-base:16.0" in c]
+    assert sles and all(
+        "-e" in c and "SCC_REGCODE" in c and "SCC_REGCODE=s3cret" not in c for c in sles
+    )
+    assert not any("s3cret" in part for c in argvs for part in c)
+    assert "s3cret" not in summary.read_text()
+    assert "s3cret" not in out.read_text()
+
+
+def test_zypper_script_deregisters_on_exit():
+    assert pi.ZYPPER_SCRIPT.index("trap") < pi.ZYPPER_SCRIPT.index("suseconnect -r")
+    assert "suseconnect -d" in pi.ZYPPER_SCRIPT
+
+
+def test_allowlist_repo_matches_every_target_of_the_repository():
+    fail = {
+        "status": "ok",
+        "checked": 1,
+        "failures": {"percona-x": ["nothing provides y"]},
+        "needs_epel": {},
+        "why": "",
+    }
+    results = {
+        "SLE_16 (SLES 16.0)": dict(fail, repo="SLE_16"),
+        "SLE_16 (Leap 16.0)": dict(fail, repo="SLE_16"),
+    }
+    md, new, broken = pi.report_markdown(
+        "p", "18", results, [{"package": "percona-x", "repo": "SLE_16"}]
+    )
+    assert new == {}
+    md, new, _ = pi.report_markdown("p", "18", results, [])
+    assert set(new["percona-x"]["repos"]) == set(results)
