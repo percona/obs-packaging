@@ -95,7 +95,12 @@ Requires(preun):	systemd
 Requires(postun):	systemd
 
 %if 0%{?suse_version}
-Requires(pre):	shadow
+# rpm on SUSE turns the pgbouncer ownership of /var/run/pgbouncer into
+# Requires(pre): user(pgbouncer) group(pgbouncer). As openSUSE's pgbouncer
+# does, sysuser-tools makes the package provide them from its sysusers.d file,
+# and %%pre creates the account with sysuser-shadow.
+BuildRequires:	sysuser-tools
+%sysusers_requires
 %else
 Requires:	/usr/sbin/useradd
 %endif
@@ -151,6 +156,9 @@ done
 %endif
 
 %{__make} %{?_smp_mflags} V=1
+%if 0%{?suse_version}
+%sysusers_generate_pre %{SOURCE5} %{sname} %{name}.conf
+%endif
 
 %check
 %if %runselftest
@@ -205,8 +213,12 @@ fi
 %{__chown} -R pgbouncer:pgbouncer %{_localstatedir}/log/pgbouncer
 %{__chown} -R pgbouncer:pgbouncer %{_rundir}/%{sname} >/dev/null 2>&1 || :
 
+%if 0%{?suse_version}
+%pre -f %{sname}.pre
+%else
 %pre
 %sysusers_create_package %{sname} %SOURCE5
+%endif
 
 %preun
 %systemd_preun %{sname}.service
