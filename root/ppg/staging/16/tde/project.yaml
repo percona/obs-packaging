@@ -11,7 +11,7 @@ debuginfo:
   RockyLinux_9: true
   RockyLinux_9.6: true
   openSUSE_Tumbleweed: true
-  openSUSE_Leap_16: true
+  SLE_16: true
 
 # No QA: the PG 16 tde packages are not used, so Nightly QA does not test
 # this project (decided on: 23-Nov-2026). Uncomment below lines to include
@@ -173,15 +173,15 @@ repositories:
       - project: ${REMOTE_OBS_ORG_INTERCONNECT}openSUSE:Tumbleweed
         repository: standard
     archs: [x86_64, aarch64]
-  - name: openSUSE_Leap_16
+  - name: SLE_16
     paths:
       - subproject: ppg:common:deps
-        repository: openSUSE_Leap_16
+        repository: SLE_16
       - subproject: common:deps:build
-        repository: openSUSE_Leap_16
+        repository: SLE_16
       - subproject: ppg:staging:%!{PG_MAJOR_VERSION}
-        repository: openSUSE_Leap_16
-      - project: ${REMOTE_OBS_ORG_INTERCONNECT}openSUSE:Leap:16.0
+        repository: SLE_16
+      - project: ${REMOTE_OBS_ORG_INTERCONNECT}SUSE:SLFO:1.2
         repository: standard
     archs: [x86_64, aarch64]
 
@@ -250,7 +250,7 @@ project-config: |
   Ignore: postgresql
   %endif
 
-  %if "%_repository" == "openSUSE_Leap_16"
+  %if "%_repository" == "SLE_16"
   # Same conflict as Tumbleweed: the system PostgreSQL packages conflict with
   # percona-postgresql17-server. Suppress them so dependencies resolve correctly.
   Prefer: percona-postgresql%!{PG_MAJOR_VERSION}-server
@@ -295,6 +295,11 @@ project-config: |
   %endif
   %if "%_repository" == "Ubuntu_26.04"
   Release: <CI_CNT>.<B_CNT>.resolute
+  %endif
+  # SLE 15 and SLE 16 builds of a package must differ in file name and version
+  # (PGDG does the same), so the SLE 16 repository gets its own release suffix.
+  %if "%_repository" == "SLE_16"
+  Release: <CI_CNT>.<B_CNT>.sles16
   %endif
 
   # RPM dist tag in the release — keep in sync with the root project.yaml

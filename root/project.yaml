@@ -120,11 +120,11 @@ repositories:
       - project: ${REMOTE_OBS_ORG_INTERCONNECT}openSUSE:Tumbleweed
         repository: standard
     archs: [x86_64, aarch64]
-  - name: openSUSE_Leap_16
+  - name: SLE_16
     paths:
       - subproject: common:deps:build
-        repository: openSUSE_Leap_16
-      - project: ${REMOTE_OBS_ORG_INTERCONNECT}openSUSE:Leap:16.0
+        repository: SLE_16
+      - project: ${REMOTE_OBS_ORG_INTERCONNECT}SUSE:SLFO:1.2
         repository: standard
     archs: [x86_64, aarch64]
 
@@ -182,15 +182,6 @@ project-config: |
   Prefer: cron
   %endif
 
-  %if "%_repository" == "openSUSE_Leap_16"
-  # openSUSE:Backports:SLE-16.0 ships LLVM 21 and shadows the SLFO llvm/clang
-  # meta packages and clang-tools, but the Leap prjconf still lists only the
-  # SLFO compilers (clang15 clang17 clang19) as /usr/bin/clang providers, so
-  # clang-tools 21 is unresolvable ("have choice for /usr/bin/clang"). A
-  # FileProvides line replaces the inherited one for the same path.
-  FileProvides: /usr/bin/clang clang21
-  %endif
-
   %if "%_repository" == "Debian_12" || "%_repository" == "Debian_13" || "%_repository" == "Ubuntu_22.04" || "%_repository" == "Ubuntu_24.04"
   Prefer: golang-1.26
   %endif
@@ -224,6 +215,11 @@ project-config: |
   %endif
   %if "%_repository" == "Ubuntu_26.04"
   Release: <CI_CNT>.<B_CNT>.resolute
+  %endif
+  # SLE 15 and SLE 16 builds of a package must differ in file name and version
+  # (PGDG does the same), so the SLE 16 repository gets its own release suffix.
+  %if "%_repository" == "SLE_16"
+  Release: <CI_CNT>.<B_CNT>.sles16
   %endif
 
   # Keep the RPM dist tag (e.g. .el9) in the release.  OBS replaces the spec's
