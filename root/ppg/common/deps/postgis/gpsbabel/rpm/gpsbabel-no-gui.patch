@@ -1,0 +1,16 @@
+Build the gpsbabel command-line tool only: do not configure the GUI
+front end (gui/), which requires Qt Widgets, SerialPort and WebEngine.
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -11,7 +11,9 @@
+ 
+ # Do this after we set up common variables but before creating other
+ # variables that will be inherited.
+-add_subdirectory(gui)
++# PERCONA: command-line tool only: the GUI front end (gpsbabelfe) needs Qt
++# Gui/Widgets/Network/SerialPort/Xml and, for its map preview, Qt WebEngine.
++# add_subdirectory(gui)
+ 
+ # FIXME: When we rearrange the project directory structure everything
+ # below here should be in it's own CMakeList.txt
