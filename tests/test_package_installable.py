@@ -365,7 +365,7 @@ def test_zypper_output_is_parsed():
     assert (status, checked) == ("ok", 2)
     assert list(fails) == ["percona-example", "percona-other"]
     assert fails["percona-example"][0].startswith("nothing provides libfoo.so.1()")
-    assert pi.is_zypper("SLE_16") and pi.is_zypper("openSUSE_Leap_16")
+    assert pi.is_zypper("SLE_16") and pi.is_zypper("openSUSE_Tumbleweed")
     assert not pi.is_zypper("Debian_12") and not pi.is_zypper("RockyLinux_9")
 
 
@@ -488,3 +488,59 @@ def test_allowlist_repo_matches_every_target_of_the_repository():
     assert new == {}
     md, new, _ = pi.report_markdown("p", "18", results, [])
     assert set(new["percona-x"]["repos"]) == set(results)
+
+
+def _timeout_runner(calls):
+    def fake_run(cmd, **kw):
+        calls.append(cmd)
+        if "run" in cmd[:2]:
+            raise pi.subprocess.TimeoutExpired(cmd, 1)
+
+        class P:
+            returncode = 0
+            stdout = stderr = ""
+
+        return P()
+
+    return fake_run
+
+
+def test_timed_out_registering_container_is_deregistered_and_removed(monkeypatch):
+    monkeypatch.setenv("SCC_REGCODE", "s3cret")
+    calls: list = []
+    monkeypatch.setattr(pi.subprocess, "run", _timeout_runner(calls))
+    r = pi.check_repo("SLE_16", "http://x/SLE_16", "img", "docker", register=True)
+    assert r["status"] == "timeout"
+    run = calls[0]
+    name = run[run.index("--name") + 1]
+    assert calls[1:] == [
+        ["docker", "exec", name, "suseconnect", "-d"],
+        ["docker", "rm", "-f", name],
+    ]
+    assert not any("s3cret" in part for c in calls for part in c)
+
+
+def test_timed_out_plain_container_still_returns_timeout(monkeypatch):
+    calls: list = []
+    monkeypatch.setattr(pi.subprocess, "run", _timeout_runner(calls))
+    r = pi.check_repo("Debian_12", "http://x/Debian_12", "img", "docker")
+    assert r["status"] == "timeout" and len(calls) == 1
+    assert "--name" not in calls[0]
+
+
+def test_image_list_entry_needs_name_and_image():
+    for bad in ({"image": "a"}, {"name": "x"}):
+        with pytest.raises(SystemExit, match="SLE_16"):
+            pi.targets_for("SLE_16", [bad])
+
+
+def test_image_list_names_must_be_unique_per_repository():
+    with pytest.raises(SystemExit, match="SLE_16"):
+        pi.targets_for(
+            "SLE_16", [{"name": "x", "image": "a"}, {"name": "x", "image": "b"}]
+        )
+
+
+def test_register_must_be_a_real_boolean():
+    with pytest.raises(SystemExit, match="SLE_16"):
+        pi.targets_for("SLE_16", [{"name": "x", "image": "a", "register": "false"}])
