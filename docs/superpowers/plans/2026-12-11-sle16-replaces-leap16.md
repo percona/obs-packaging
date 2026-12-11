@@ -184,11 +184,11 @@ Expected: status `ok`, `checked` near 150. Keep the JSON: its failures are the i
 - Modify: `root/project.yaml` (repository entry; delete the `FileProvides: /usr/bin/clang clang21` block; add the `Release:` block next to the Debian ones)
 - Modify: `root/ppg/staging/16/tde/project.yaml` (repository, `debuginfo`, config condition, and its own copy of the `Release:` lines: it does not inherit the root config)
 - Modify: `root/ppg/staging/subprojects.yaml`, `root/ppg/staging/_shared/project.{pre18,post18}.yaml`, `root/ppg/devel/_shared/project.{pre18,post18}.yaml`, `root/tools/staging/project.yaml`
-- Modify: every `package.yaml` from `git grep -l openSUSE_Leap_16 -- root ':!root/*/releases'` (key rename in `build:` maps)
+- Modify: every `package.yaml` from `git grep -l openSUSE_Leap_16 -- root ':!root/ppg/releases' ':!root/tools/releases'` (key rename in `build:` maps)
 - Modify: `root/ppg/common/deps/curl/package.yaml` only if its description says "SUSE (Leap)"; `.github/copilot-instructions.md` (2 lines)
 
 **Acceptance Criteria:**
-- [ ] `git grep -l openSUSE_Leap_16 -- . ':!root/*/releases' ':!docs/superpowers' ':!docs/versions'` prints nothing
+- [ ] `git grep -l openSUSE_Leap_16 -- . ':!root/ppg/releases' ':!root/tools/releases' ':!docs/superpowers' ':!docs/versions'` prints nothing
 - [ ] `git diff --stat` touches no file under `root/*/releases/`
 - [ ] `SLE_16` paths are exactly the two of Global Constraints; in `staging/16/tde` the last path is `SUSE:SLFO:1.2` / `standard`
 - [ ] `Release: <CI_CNT>.<B_CNT>.sles16` under `%if "%_repository" == "SLE_16"` in the root config and in the tde copy
@@ -199,7 +199,7 @@ Expected: status `ok`, `checked` near 150. Keep the JSON: its failures are the i
 
 **Steps:**
 
-- [ ] **Step 1:** Record `git grep -c openSUSE_Leap_16 -- root ':!root/*/releases' | awk -F: '{s+=$2} END{print s}'`.
+- [ ] **Step 1:** Record `git grep -c openSUSE_Leap_16 -- root ':!root/ppg/releases' ':!root/tools/releases' | awk -F: '{s+=$2} END{print s}'`.
 - [ ] **Step 2:** Replace the string in the files listed (a scripted replace limited to that `git grep -l` list is fine), then hand-edit `root/project.yaml` and the tde file for the path, `FileProvides` and `Release` changes. Fix comments that say "Leap" where they now describe SLE 16; a comment explaining a Backports workaround goes with the workaround.
 - [ ] **Step 3:** Run the acceptance checks; commit `SLE_16 replaces openSUSE_Leap_16 (built against SUSE:SLFO:1.2, no Package Hub)`.
 
@@ -217,7 +217,7 @@ Expected: status `ok`, `checked` near 150. Keep the JSON: its failures are the i
 - [ ] `percona-postgresql`: `BuildRequires: libuuid-devel` when `suse_version == 1600`; Tumbleweed and 1500 still get `uuid-devel`; `--with-uuid=e2fs` untouched
 - [ ] `percona-pgbouncer`: no `pandoc` build requirement when `suse_version == 1600`; `%{_mandir}/man1` and `man5` pages still packaged, taken from the upstream release tarball `https://www.pgbouncer.org/downloads/files/<version>/pgbouncer-<version>.tar.gz` fetched by a `download_url` service (pattern: `root/common/containers/ubi8/llvm/obs/_service`) keyed on `PGBOUNCER_VERSION`; other distributions still run pandoc
 - [ ] `cgal`: header-only, version 5.6.x or newer 5.x/6.x accepted by `sfcgal` (`>= 5.6`), binary package `libcgal-devel` (what `sfcgal.spec` requires on SUSE), `build:` true only on `SLE_16`, spec ported from openSUSE:Factory `cgal` with the source reference in the header
-- [ ] `git grep -nE 'llvm19|clang19|llvm21|clang21' -- 'root/**/*.spec' ':!root/*/releases'` shows no line inside a `suse_version == 1600` / `>= 1600` condition
+- [ ] `git grep -nE 'llvm19|clang19|llvm21|clang21' -- 'root/**/*.spec' ':!root/ppg/releases' ':!root/tools/releases'` shows no line inside a `suse_version == 1600` / `>= 1600` condition
 - [ ] No edit outside a `suse_version == 1600` condition, apart from the new `cgal` directory
 
 **Verify:** `venv/bin/pytest -q` → pass; `./percona-obs project verify --offline` → no error. Build proof is Task 7.
