@@ -24,6 +24,7 @@ Source2:	%{name}.conf.yaml
 Source3:        vendor-server.tar.gz
 Source4:        vendor-etcdctl.tar.gz
 Source5:        vendor-etcdutl.tar.gz
+Source6:        %{name}-sysusers.conf
 
 %if 0%{?rhel} && 0%{?rhel} >= 8
 BuildRequires:  golang >= %!{GOLANG_VERSION}
@@ -85,10 +86,13 @@ install -Dm755 bin/etcdutl %{buildroot}%{_bindir}/etcdutl
 
 %{__mkdir} -p %{buildroot}/%{_var}/lib/%{name}
 
+# Install sysusers.d config file: rpm creates the etcd user/group from it and,
+# on rpm >= 4.19 (openSUSE Leap 16), generates the matching user()/group()
+# Provides for the etcd-owned paths in the files list.
+%{__install} -m 0644 -D %{SOURCE6} %{buildroot}%{_sysusersdir}/%{name}.conf
+
 %pre
-getent group %{name} >/dev/null || groupadd -r %{name}
-getent passwd %{name} >/dev/null || useradd -r -g %{name} -d %{_sharedstatedir}/%{name} \
-    -s /sbin/nologin -c "etcd user" %{name}
+%sysusers_create_package %{name} %{SOURCE6}
 
 %post
 %systemd_post %{name}.service
@@ -106,6 +110,7 @@ getent passwd %{name} >/dev/null || useradd -r -g %{name} -d %{_sharedstatedir}/
 %dir %attr(750, etcd, etcd) %{_var}/lib/%{name}
 %config(noreplace) %{_sysconfdir}/%{name}/%{name}.conf.yaml
 %{_unitdir}/%{name}.service
+%{_sysusersdir}/%{name}.conf
 %attr(755, root, root) %{_bindir}/etcd
 %attr(755, root, root) %{_bindir}/etcdctl
 %attr(755, root, root) %{_bindir}/etcdutl
