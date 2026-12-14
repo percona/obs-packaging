@@ -579,3 +579,27 @@ def test_pr_check_qa_packages_includes_tarballs():
     ).read_text()
     assert 'QA_TYPES="packages,tarballs"; fi' in text
     assert 'QA_TYPES="packages"; fi' not in text
+
+
+def test_pr_check_keeps_an_ssl_repo_only_with_its_rocky_base():
+    """A repo label narrows the PR slice.  An ssl repository builds on one
+    RockyLinux repository of the same tarballs project, so the workflow keeps
+    it only when that base is labelled; any other label builds no tarballs."""
+    import yaml
+
+    root = Path(__file__).parent.parent
+    text = (root / ".github/workflows/obs-pr-check.yml").read_text()
+    cfg = yaml.safe_load(
+        (root / "root/ppg/staging/_shared/tarballs/project.yaml").read_text()
+    )
+    bases = {
+        r["name"]: r["paths"][0]["repository"]
+        for r in cfg["repositories"]
+        if r["name"].startswith("ssl")
+    }
+    assert bases, "no ssl repositories in the tarballs project"
+    for ssl, base in bases.items():
+        assert f"{base})" in text and f'narrow+=("$l" "{ssl}") ;;' in text, (ssl, base)
+        line = next(l for l in text.splitlines() if f'"{ssl}"' in l)
+        assert line.strip().startswith(f"{base})"), line
+    assert 'narrow+=("ssl*")' not in text
