@@ -17,8 +17,9 @@
 # project does not publish is skipped and shown as "not published".
 # This is a fixed list on purpose, not read from root/ppg/staging/: the
 # projects also build repositories that are out of scope here (UBI, Tumbleweed,
-# point releases such as RockyLinux_9.6). SLE_16 is in scope. When the staging projects add or drop
-# an OS that customers install from, update this list in the same change.
+# point releases such as RockyLinux_9.6). SLE_16 is in scope. When the
+# staging projects add or drop an OS that customers install from, update this
+# list in the same change.
 repos:
   rpm: [RockyLinux_8, RockyLinux_9, RockyLinux_10, SLE_16]
   deb: [Debian_12, Debian_13, Ubuntu_22.04, Ubuntu_24.04, Ubuntu_26.04]
