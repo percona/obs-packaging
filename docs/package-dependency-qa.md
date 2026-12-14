@@ -91,7 +91,9 @@ every package in the repository.
   and the container deregisters on exit); Package Hub is never enabled. Leap
   16.0 is checked against the same `SLE_16` repository. The SLES target needs
   the repository secret `SCC_REGCODE` (SUSE subscription code); without it
-  that target reports "could not check".
+  that target reports "could not check". The SLES target is not in the config
+  yet (it waits for the SUSE side of QA and the secret): today only Leap 16.0
+  is checked for `SLE_16`.
 
 `installable.images.<repository>` in the config is either an image, or a list
 of `{name, image, register?}` with one entry per OS image. A list gives one
