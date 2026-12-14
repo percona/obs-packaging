@@ -581,6 +581,17 @@ def test_pr_check_qa_packages_includes_tarballs():
     assert 'QA_TYPES="packages"; fi' not in text
 
 
+def test_pr_check_sync_step_fails_when_the_sync_fails():
+    """The sync output is piped through tee; without pipefail the step would
+    report tee's exit status and hide a failed sync."""
+    text = (
+        Path(__file__).parent.parent / ".github/workflows/obs-pr-check.yml"
+    ).read_text()
+    step = text.split("- name: Sync PR to OBS", 1)[1].split("\n      - name:", 1)[0]
+    assert "| tee /tmp/sync-output.txt" in step
+    assert step.index("set -o pipefail") < step.index("sync push")
+
+
 def test_pr_check_keeps_an_ssl_repo_only_with_its_rocky_base():
     """A repo label narrows the PR slice.  An ssl repository builds on one
     RockyLinux repository of the same tarballs project, so the workflow keeps
