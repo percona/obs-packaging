@@ -473,6 +473,15 @@ def test_zypper_script_deregisters_on_exit():
     assert "suseconnect -d" in pi.ZYPPER_SCRIPT
 
 
+def test_zypper_script_has_no_sed_mask_of_the_code_and_installs_from_obs():
+    # the code is masked in Python (run_container); a sed mask would put the
+    # secret on sed's command line and break on regex characters
+    for line in pi.ZYPPER_SCRIPT.splitlines():
+        assert not ("sed" in line and "SCC_REGCODE" in line)
+    assert 'addrepo --no-gpgcheck "$URL" obs' in pi.ZYPPER_SCRIPT
+    assert 'install --dry-run --from obs "$p"' in pi.ZYPPER_SCRIPT
+
+
 def test_allowlist_repo_matches_every_target_of_the_repository():
     fail = {
         "status": "ok",

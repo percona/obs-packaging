@@ -131,7 +131,7 @@ if [ "$REGISTER" = 1 ]; then
     { tail -3 /tmp/setup.log | sed "s/^/REASON /"; echo "RESULT base-setup-failed checked=0"; exit 0; }
   trap 'suseconnect -d >/dev/null 2>&1' EXIT
   suseconnect -r "$SCC_REGCODE" >/tmp/reg.log 2>&1 ||
-    { tail -2 /tmp/reg.log | sed -e "s/$SCC_REGCODE/***/g" -e "s/^/REASON /"; echo "RESULT registration-failed checked=0"; exit 0; }
+    { tail -2 /tmp/reg.log | sed "s/^/REASON /"; echo "RESULT registration-failed checked=0"; exit 0; }
 fi
 zypper -n -q addrepo --no-gpgcheck "$URL" obs >/tmp/add.log 2>&1 && zypper -n -q refresh >>/tmp/add.log 2>&1 ||
   { tail -3 /tmp/add.log | sed "s/^/REASON /"; echo "RESULT repo-unreachable checked=0"; exit 0; }
@@ -140,7 +140,7 @@ zypper -n --no-refresh packages -r obs 2>/dev/null |
 n=$(wc -l < /tmp/pkgs)
 [ "$n" -eq 0 ] && { echo "RESULT no-packages checked=0"; exit 0; }
 while read -r p; do
-  if ! out=$(zypper -n --no-refresh install --dry-run "$p" 2>&1); then
+  if ! out=$(zypper -n --no-refresh install --dry-run --from obs "$p" 2>&1); then
     echo "package: $p"
     echo "$out" | grep -E "nothing provides|conflicts with|not installable|Problem:" | sed "s/^/    /"
   fi
