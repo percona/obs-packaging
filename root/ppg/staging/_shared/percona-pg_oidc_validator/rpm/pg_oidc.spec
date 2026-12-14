@@ -49,8 +49,15 @@ BuildRequires:  libstdc++-static
 %endif
 
 Requires:       percona-postgresql%{pgmajorversion} percona-postgresql%{pgmajorversion}-server
+# SUSE names the runtime libraries libcurl4/libopenssl3; libcurl and
+# openssl-libs exist only on RHEL-family distributions.
+%if 0%{?suse_version}
+Requires:       libcurl4
+Requires:       libopenssl3
+%else
 Requires:       libcurl
 Requires:       openssl-libs
+%endif
 
 %description
 pg_oidc_validator is a PostgreSQL extension that implements OIDC (OpenID Connect)
