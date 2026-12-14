@@ -589,7 +589,10 @@ def test_pr_check_sync_step_fails_when_the_sync_fails():
     ).read_text()
     step = text.split("- name: Sync PR to OBS", 1)[1].split("\n      - name:", 1)[0]
     assert "| tee /tmp/sync-output.txt" in step
-    assert step.index("set -o pipefail") < step.index("sync push")
+    # `shell: bash` is what turns pipefail on.  The job's container default is
+    # `sh` (dash), where `set -o pipefail` is itself an error.
+    assert "\n        shell: bash\n" in step
+    assert "set -o pipefail" not in step
 
 
 def test_pr_check_keeps_an_ssl_repo_only_with_its_rocky_base():
