@@ -252,8 +252,12 @@ jobs:
       # is a repository name; <flavor>-images expands to <flavor>,UBI_<n>,images
       # (the base-image projects under common/containers declare a repository
       # literally named "images") and
-      # excludes the other flavor's base-image project; ssl* keeps tarballs
-      # building whenever any repo label is present.  A leg whose narrowed
+      # excludes the other flavor's base-image project.  A RockyLinux label
+      # that is a tarball base also keeps the ssl repository built on it
+      # (RockyLinux_8 -> ssl1.1, RockyLinux_9.6 -> ssl3, RockyLinux_9 ->
+      # ssl3.5; see root/ppg/staging/_shared/tarballs/project.yaml): an ssl
+      # repository without its base has nothing to resolve against, so no
+      # other label builds tarballs.  A leg whose narrowed
       # slice is empty (profile create exits 3) has nothing to build here.
       - name: Create percona-obs profiles (${{ matrix.instance.name }})
         id: profiles
@@ -295,11 +299,13 @@ jobs:
           for l in "${REPO_LABELS[@]}"; do
             case "$l" in
               *-images) f="${l%-images}"; flavors+=("$f"); narrow+=("$f" "UBI_${f#ubi}" images) ;;
+              RockyLinux_8)   narrow+=("$l" "ssl1.1") ;;
+              RockyLinux_9.6) narrow+=("$l" "ssl3") ;;
+              RockyLinux_9)   narrow+=("$l" "ssl3.5") ;;
               *)        narrow+=("$l") ;;
             esac
           done
           if [ ${#REPO_LABELS[@]} -gt 0 ]; then
-            narrow+=("ssl*")
             labels+=(--narrow-repos "$(IFS=,; echo "${narrow[*]}")")
             if [ ${#flavors[@]} -gt 0 ]; then
               for other in ubi8 ubi9 ubi10; do
