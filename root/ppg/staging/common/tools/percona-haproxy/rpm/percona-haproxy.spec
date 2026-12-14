@@ -28,7 +28,14 @@ BuildRequires:  openssl-devel
 BuildRequires:  systemd-devel
 BuildRequires:  systemd
 
+# Tumbleweed's lua-devel is lua55-devel: HAProxy 2.8's Makefile probes
+# /usr/include/lua5.4|lua5.3 only (so lauxlib.h is not found), and Lua 5.5
+# changed lua_newstate(); pin Lua 5.4 there as on every other target.
+%if 0%{?suse_version} > 1600
+BuildRequires:  lua54-devel
+%else
 BuildRequires:  lua-devel >= 5.3
+%endif
 
 Provides:       haproxy
 Epoch:          1
