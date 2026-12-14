@@ -41,6 +41,14 @@ project-config: |
   Prefer: lua
   %endif
 
+  %if "%_repository" == "UBI_9"
+  # gdal313 -> libarrow-devel (EPEL 9, arrow 9.0.0 built against thrift
+  # 0.15) needs pkgconfig(thrift); UBI_9's EPEL 9 carries the thrift0.25
+  # compat package too, so thrift-devel and thrift0.25-devel both provide
+  # it ("have choice"). Keep the 0.15 one libarrow links against.
+  Prefer: thrift-devel
+  %endif
+
   %if "%_repository" == "RockyLinux_10" || "%_repository" == "UBI_10"
   # gdal313 (ant + java-21-openjdk-devel): ant-jdk-binding "have choice"
   # between ant-openjdk21 and ant-unbound.
