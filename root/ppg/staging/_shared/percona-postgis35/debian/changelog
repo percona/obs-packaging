@@ -1,0 +1,5 @@
+percona-postgis (%!{POSTGIS35_VERSION}-%!{PKG_REVISION}) unstable; urgency=low
+
+  * Update to upstream version %!{POSTGIS35_VERSION}
+
+ -- Percona Development Team <info@percona.com>  %!{FILE_MODIFY_DATE_RFC5322}
