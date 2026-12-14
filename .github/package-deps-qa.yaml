@@ -127,12 +127,14 @@ installable:
     RockyLinux_8: docker.io/rockylinux/rockylinux:8
     RockyLinux_9: docker.io/rockylinux/rockylinux:9
     RockyLinux_10: docker.io/rockylinux/rockylinux:10
-    # SLES is registered with the base product only (never Package Hub), and
     # Leap 16.0 is checked because Leap 16 users consume the SLE_16 repository.
+    # A registered SLES 16.0 target (base product only, never Package Hub) is
+    # not listed yet: it needs the SCC_REGCODE secret, which waits for the
+    # SUSE side of QA. To add it:
+    #   - name: SLES 16.0
+    #     image: registry.suse.com/bci/bci-base:16.0
+    #     register: true
     SLE_16:
-      - name: SLES 16.0
-        image: registry.suse.com/bci/bci-base:16.0
-        register: true
       - name: Leap 16.0
         image: registry.opensuse.org/opensuse/leap:16.0
     Debian_12: docker.io/library/debian:12
