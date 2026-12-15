@@ -1,3 +1,7 @@
+%if 0%{?suse_version} == 1500
+# SUSE does not define %%_pkgdocdir
+%global _pkgdocdir %{_docdir}/%{name}
+%endif
 Summary: General dimension convex hull programs
 Name: qhull
 Version: 7.2.1
@@ -23,6 +27,9 @@ BuildRequires: gcc
 BuildRequires: gcc-c++
 BuildRequires: cmake
 BuildRequires: chrpath
+%if 0%{?suse_version} == 1500
+BuildRequires: cmake-full
+%endif
 
 %description
 Qhull is a general dimension convex hull program that reads a set
@@ -71,11 +78,24 @@ about a point.
 %build
 mkdir -p build
 cd build
+%if 0%{?suse_version} == 1500
+# SUSE's %%cmake macro builds out of tree itself and rejects "-S .. -B .".
+cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=%{_prefix} \
+	-DCMAKE_C_FLAGS="%{optflags}" -DCMAKE_CXX_FLAGS="%{optflags}" \
+	-DBIN_INSTALL_DIR=%{_bindir} -DLIB_INSTALL_DIR=%{_libdir} \
+	-DINCLUDE_INSTALL_DIR=%{_includedir} -DMAN_INSTALL_DIR=%{_mandir}/man1 \
+	-DDOC_INSTALL_DIR=%{_pkgdocdir}
+%else
 %cmake -S .. -B .
+%endif
 make VERBOSE=1 %{?_smp_mflags}
 cd ..
 
 %install
+%if 0%{?suse_version} == 1500
+# The executables keep upstream's INSTALL_RPATH (the library directory); SLE 15's brp-35-rpath rejects it unless told otherwise.
+export NO_BRP_CHECK_RPATH=true
+%endif
 cd build
 make VERBOSE=1 DESTDIR=$RPM_BUILD_ROOT install
 cd ..
@@ -95,19 +115,34 @@ chrpath --delete ${RPM_BUILD_ROOT}%{_libdir}/lib*.so.*
 %files -n libqhull
 %{_libdir}/libqhull.so.*
 
+%if 0%{?suse_version} == 1500
+%post -n libqhull -p /sbin/ldconfig
+%postun -n libqhull -p /sbin/ldconfig
+%else
 %ldconfig_scriptlets -n libqhull
+%endif
 
 
 %files -n libqhull_r
 %{_libdir}/libqhull_r.so.*
 
+%if 0%{?suse_version} == 1500
+%post -n libqhull_r -p /sbin/ldconfig
+%postun -n libqhull_r -p /sbin/ldconfig
+%else
 %ldconfig_scriptlets -n libqhull_r
+%endif
 
 
 %files -n libqhull_p
 %{_libdir}/libqhull_p.so.*
 
+%if 0%{?suse_version} == 1500
+%post -n libqhull_p -p /sbin/ldconfig
+%postun -n libqhull_p -p /sbin/ldconfig
+%else
 %ldconfig_scriptlets -n libqhull_p
+%endif
 
 
 %files devel

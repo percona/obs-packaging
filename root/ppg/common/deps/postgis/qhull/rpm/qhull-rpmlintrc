@@ -1,0 +1,4 @@
+# The libraries stay in libqhull, libqhull_r and libqhull_p as on every other
+# distribution (EL-style naming); SUSE's shared library policy would want
+# versioned package names. SLE 15's rpmlint scores that as fatal.
+addFilter("shlib-policy-name-error")
