@@ -29,6 +29,10 @@ Headers and cmake modules for building applications that use nlohmann/json.
 %cmake \
     -DJSON_BuildTests=OFF
 
+%if 0%{?suse_version} == 1500
+# SUSE's %%cmake leaves the shell inside build/; %%cmake_install expects the source root
+cd ..
+%endif
 %cmake_install
 
 %files devel
