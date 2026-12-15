@@ -10,7 +10,12 @@ Release:	45%{?dist}
 Vendor:		Percona LLC
 Packager:	Percona LLC
 Summary:	Create and manage SQL/MM topologies
+%if 0%{?suse_version} == 1500
+# SLE 15 rpmlint rejects non-SPDX license strings
+License:	GPL-2.0-or-later
+%else
 License:	GPLv2+
+%endif
 URL:		https://git.osgeo.org/gitea/rttopo/%{name}
 Source0:	%{name}-%{version}.tar.gz
 
@@ -48,6 +53,10 @@ LDFLAGS="${LDFLAGS:-%{?build_ldflags}} -Wl,-rpath,%{geosinstdir}/lib64" ; export
 %make_build
 
 %install
+%if 0%{?suse_version} == 1500
+# RUNPATH to the private /usr/geos315 prefix is deliberate (no ld.so.conf.d); SLE 15's brp-35-rpath rejects it unless told otherwise.
+export NO_BRP_CHECK_RPATH=true
+%endif
 %make_install
 find %{buildroot} -name '*.la' -exec rm -f {} ';'
 
