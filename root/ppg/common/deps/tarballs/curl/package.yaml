@@ -1,6 +1,6 @@
-title: curl 8.23.0 for the binary tarballs
+title: curl 8.24.0 for the binary tarballs
 description: |
-  curl/libcurl 8.23.0 (CVE fixes; curl >= 8.22.0 requires OpenSSL >= 3.0)
+  curl/libcurl 8.24.0 (CVE fixes; curl >= 8.22.0 requires OpenSSL >= 3.0)
   bundled into the binary tarballs (RockyLinux 8/9.6/9) in place of the
   distro libcurl the PPG packages are built against. This project is never
   published and only the tarball projects path it, so this curl never

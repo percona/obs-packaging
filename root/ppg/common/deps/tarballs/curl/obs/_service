@@ -1,7 +1,7 @@
 <services>
   <!-- curl release tarball. curl >= 8.22.0 requires OpenSSL >= 3.0. -->
   <service name="download_url">
-    <param name="url">https://curl.se/download/curl-8.23.0.tar.xz</param>
+    <param name="url">https://curl.se/download/curl-8.24.0.tar.xz</param>
   </service>
   <!-- OpenSSL 3 source, built static and linked privately into libcurl on
        EL8 only (the distro there has OpenSSL 1.1.1). Unused on EL9/EL10,

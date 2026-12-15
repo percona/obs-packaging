@@ -1,6 +1,6 @@
-title: curl 8.23.0 for the container images
+title: curl 8.24.0 for the container images
 description: |
-  curl/libcurl 8.23.0 (CVE fixes; curl >= 8.22.0 requires OpenSSL >= 3.0)
+  curl/libcurl 8.24.0 (CVE fixes; curl >= 8.22.0 requires OpenSSL >= 3.0)
   for the UBI container images, which install it over the image's own
   curl-minimal/libcurl-minimal. Built on UBI only: the PPG RPM packages
   are built on RockyLinux, against the distro libcurl, and the package
