@@ -1,4 +1,4 @@
-# PERCONA build of curl 8.23.0 (CVE fixes) for the container images and
+# PERCONA build of curl 8.24.0 (CVE fixes) for the container images and
 # the binary tarballs only. Two identical copies of this package exist:
 # ppg:common:deps/curl (UBI 8/9/10, for the images) and
 # ppg:common:deps:tarballs/curl (RockyLinux 8/9.6/9, bundled into the
@@ -17,8 +17,8 @@
 #     and libcurl uses them (--with-ca-fallback), so the tarball's libcurl
 #     finds CA certificates on any distro.
 #   - Feature set matches the distro's full libcurl: HTTP/2, IDN, PSL,
-#     brotli, GSS-API/Kerberos, SCP/SFTP (libssh), LDAP/LDAPS, NTLM (opt-in
-#     upstream since 8.20.0; SMB was removed upstream in 8.23.0).
+#     brotli, GSS-API/Kerberos, SCP/SFTP (libssh), LDAP/LDAPS. Upstream
+#     removed SMB in 8.23.0 and NTLM in 8.24.0, so neither is built.
 #   - Versioned symbols (CURL_OPENSSL_4): the tarball audit
 #     (build-tarball.sh) uses them to tell this libcurl from the distro's.
 #     Programs built against the distro libcurl keep working with it.
@@ -42,7 +42,7 @@
 %endif
 
 Name:           curl
-Version:        8.23.0
+Version:        8.24.0
 Release:        %!{PKG_REVISION}%{?dist}
 Summary:        A utility for getting files from remote servers (FTP, HTTP, and others)
 License:        curl
@@ -195,7 +195,6 @@ export LDFLAGS="%{build_ldflags} -Wl,--exclude-libs,libssl.a:libcrypto.a"
     --enable-ldap \
     --enable-ldaps \
     --without-libgsasl \
-    --enable-ntlm \
     --without-zsh-functions-dir \
     --without-fish-functions-dir
 
@@ -238,7 +237,7 @@ grep -q 'OpenSSL/3\.' curl-V.txt
 for p in https scp sftp ldap ldaps; do
     grep -qE "^Protocols:.* ${p}( |$)" curl-V.txt || { echo "Error: protocol ${p} missing"; exit 1; }
 done
-for f in AsynchDNS brotli GSS-API HTTP2 IDN Kerberos NTLM PSL SPNEGO%{?suse_version: zstd}; do
+for f in AsynchDNS brotli GSS-API HTTP2 IDN Kerberos PSL SPNEGO%{?suse_version: zstd}; do
     grep -qE "^Features:.* ${f}( |$)" curl-V.txt || { echo "Error: feature ${f} missing"; exit 1; }
 done
 # Exported API carries the CURL_OPENSSL_4 symbol version (dependency
@@ -292,6 +291,13 @@ fi
 %{_datadir}/aclocal/libcurl.m4
 
 %changelog
+* Tue Dec 15 2026 Percona Development Team <info@percona.com> - 8.24.0-1
+- curl 8.24.0 (CVE fixes).
+- Upstream removed NTLM support: drop --enable-ntlm and the NTLM
+  feature check.
+- Upstream also removed the OpenSSL Common Name fallback: server
+  certificates must carry a subjectAltName.
+
 * Tue Dec 01 2026 Percona Development Team <info@percona.com> - 8.23.0-3
 - Built only for the container images (ppg:common:deps, UBI) and the
   binary tarballs (ppg:common:deps:tarballs, RockyLinux), never shipped in

@@ -21,7 +21,7 @@ LABEL release="%!{UNIT_RELEASE}"
 
 RUN microdnf -y update
 
-# curl/libcurl 8.23.0 from ppg:common:deps replace the distro's (curl-minimal/
+# curl/libcurl from ppg:common:deps replace the distro's (curl-minimal/
 # libcurl-minimal on ubi-minimal, which they obsolete). Named explicitly so the
 # image carries them even where nothing installed below links libcurl.
 RUN microdnf -y install curl libcurl

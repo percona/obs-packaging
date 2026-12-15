@@ -1374,22 +1374,22 @@ fi
 
 echo "=== Verification: bundled libcurl audit ==="
 # The artifact bundles the Percona curl from ppg:common:deps:tarballs
-# (>= 8.23.0; the recipe BuildRequires it) in place of the distro libcurl
+# (>= 8.24.0; the recipe BuildRequires it) in place of the distro libcurl
 # the PPG packages are built against, so it must bundle exactly that
 # libcurl. Each bundled copy must carry the chroot RPM's
 # version string and define the CURL_OPENSSL_4 symbol version, which only
 # the Percona build has on EL (the distro libcurl is unversioned). Bytes
 # are not compared: patch_rpath rewrites the bundled copies' RUNPATH.
 # The version is matched on NUL-terminated strings, not raw bytes: the
-# literals libcurl keeps by pointer (curl_version_info's "8.23.0", often
-# tail-merged into "libcurl/8.23.0", and dict.c's "CLIENT libcurl 8.23.0")
-# are always contiguous, whereas the "libcurl/8.23.0" that curl_version()
+# literals libcurl keeps by pointer (curl_version_info's "8.24.0", often
+# tail-merged into "libcurl/8.24.0", and dict.c's "CLIENT libcurl 8.24.0")
+# are always contiguous, whereas the "libcurl/8.24.0" that curl_version()
 # copies into a buffer is emitted as immediate stores by GCC 11 on x86_64
 # (EL9) and never appears as one string in the file.
 LIBCURL_VER=$(rpm -q --qf '%{version}' libcurl) \
     || { echo "FATAL: libcurl RPM not installed in the chroot" >&2; exit 1; }
-if ! printf '%s\n' 8.23.0 "$LIBCURL_VER" | sort -V -C; then
-    echo "FATAL: chroot libcurl $LIBCURL_VER is older than 8.23.0 (not the ppg:common:deps:tarballs build)" >&2
+if ! printf '%s\n' 8.24.0 "$LIBCURL_VER" | sort -V -C; then
+    echo "FATAL: chroot libcurl $LIBCURL_VER is older than 8.24.0 (not the ppg:common:deps:tarballs build)" >&2
     exit 1
 fi
 LIBCURL_BUNDLED=$(find /opt/percona-* -name 'libcurl.so.4*' -type f)

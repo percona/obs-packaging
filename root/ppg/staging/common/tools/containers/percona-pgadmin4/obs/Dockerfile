@@ -17,7 +17,7 @@ LABEL name="Percona pgAdmin 4" \
 LABEL version="%!{PGADMIN_VERSION}"
 LABEL release="%!{UNIT_RELEASE}"
 
-# curl/libcurl: the 8.23.0 build from ppg:common:deps, replacing the distro's
+# curl/libcurl: the Percona build from ppg:common:deps, replacing the distro's
 # curl-minimal/libcurl-minimal (which it obsoletes).
 RUN microdnf -y update && \
     microdnf -y install \
