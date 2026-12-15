@@ -296,8 +296,8 @@ export AUTOCONF=autoconf
 sh -x autogen.sh
 autoconf
 
-%if 0%{?rhel} == 8 && 0%{?suse_version} < 1600
-# EL8's gmp-devel ships no gmp.pc; preset the PKG_CHECK_MODULES([GMP]) output
+%if 0%{?rhel} == 8 && 0%{?suse_version} < 1600 || 0%{?suse_version} == 1500
+# EL8's and SLE 15's gmp-devel ship no gmp.pc; preset the PKG_CHECK_MODULES([GMP]) output
 # variables so configure does not need pkg-config to find it.
 export GMP_CFLAGS="-I/usr/include"
 export GMP_LIBS="-lgmp"
