@@ -98,11 +98,20 @@
 # sets its own PG_TDE_VERSION.
 - PG_TDE_REVISION: %!{PG_TDE_VERSION}
 - PG_TELEMETRY_VERSION: 1.2.0
-- POSTGIS_VERSION: 3.5.7
+- POSTGIS37_VERSION: 3.7.0
+- POSTGIS37_REF: %!{POSTGIS37_VERSION}
+# The PostGIS major the server spec packages (its postgismajorversion: the
+# directory and file names upstream installs carry it) and the same without
+# the dot for the RPM names.  Bump both with POSTGIS_VERSION on a new major;
+# root/ppg/devel/19/macros.yaml carries the major of upstream master.
+- POSTGIS37_MAJOR_VERSION: 3.7
+- POSTGIS37_RPM_MAJOR: 37
+- POSTGIS35_VERSION: 3.5.7
 # Dot-stripped PostGIS major used in the RPM package names
 # (percona-postgis<POSTGIS_RPM_MAJOR>_<PG major>, the spec's postgismajorversion
 # without the dot). Bump it together with POSTGIS_VERSION on a PostGIS major.
-- POSTGIS_RPM_MAJOR: 35
+- POSTGIS35_RPM_MAJOR: 35
+- POSTGIS_RPM_MAJOR: %!{POSTGIS35_RPM_MAJOR}
 # GIS library stack for PostGIS (mirrors PGDG, pgdg-rpms e38918e8). Package
 # names carry the minor line (geos315, proj98, gdal313...), so a *_MAJOR bump
 # means a new package directory under root/ppg/common/deps. EL8 follows
