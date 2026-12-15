@@ -6,14 +6,24 @@
 %global python3_buildversion 3.12
 %global __requires_exclude ^python3\\.12dist
 %else
+%if 0%{?suse_version} == 1500
+%global __ospython        %{_bindir}/python3.11
+%global python3_pkgprefix python311
+%global python3_buildversion 311
+%else
 %global __ospython        %{_bindir}/python3
 %global python3_pkgprefix python3
 %global python3_buildversion 3
+%endif
 %endif
 %{expand: %%global py3ver %(echo `%{__ospython} -c "import sys; print(f'{sys.version_info[0]}.{sys.version_info[1]}')" `)}
 %global python3_sitelib %(%{__ospython} -Esc "import sysconfig; print(sysconfig.get_path('purelib', vars={'platbase': '/usr', 'base': '%{_prefix}'}))")
 
 %global srcname python3-prettytable
+%if 0%{?suse_version} == 1500
+# SLE 15 has no unversioned python3 once only python311 is installed
+%global prettytable_prep_python %{__ospython}
+%endif
 
 Summary:        A simple Python library for easily displaying tabular data in a visually appealing ASCII table format
 Name:           %{python3_pkgprefix}-prettytable
@@ -38,7 +48,7 @@ represent tabular data in visually appealing ASCII tables.
 %prep
 %setup -n %{srcname}-%{version}
 # Remove setup_requires from setup.cfg to avoid pip dependency at build time
-python3 -c "
+%{?prettytable_prep_python}%{!?prettytable_prep_python:python3} -c "
 import re
 try:
     txt = open('setup.cfg').read()
