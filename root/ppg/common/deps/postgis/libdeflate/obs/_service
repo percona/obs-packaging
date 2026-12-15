@@ -1,0 +1,8 @@
+<services>
+  <service name="download_url">
+    <param name="host">github.com</param>
+    <param name="protocol">https</param>
+    <param name="path">/ebiggers/libdeflate/releases/download/v1.19/libdeflate-1.19.tar.gz</param>
+    <param name="filename">libdeflate-1.19.tar.gz</param>
+  </service>
+</services>
