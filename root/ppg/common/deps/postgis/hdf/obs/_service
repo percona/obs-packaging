@@ -1,0 +1,8 @@
+<services>
+  <service name="download_url">
+    <param name="host">support.hdfgroup.org</param>
+    <param name="protocol">https</param>
+    <param name="path">/ftp/HDF/releases/HDF4.2.11/src/hdf-4.2.11.tar.bz2</param>
+    <param name="filename">hdf-4.2.11.tar.bz2</param>
+  </service>
+</services>
