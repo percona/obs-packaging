@@ -26,6 +26,12 @@ ExcludeArch: %{ix86}
 # ahead of the Boost one, so Exact_rational stays mpq_class.
 %global optflags %{optflags} -DCGAL_DO_NOT_USE_BOOST_MP
 %endif
+%if 0%{?suse_version} == 1500
+# SLE 15 SP7 builds against the same Boost 1.78 (boost-1.78 in this project)
+# with GCC 14, so it hits the same __float128 Multiprecision failure as EL8:
+# see the comment above.
+%global optflags %{optflags} -DCGAL_DO_NOT_USE_BOOST_MP
+%endif
 
 Name:           %{pkgname}
 Version:        1.0.0
