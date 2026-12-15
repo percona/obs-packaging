@@ -11,7 +11,12 @@ Version:        1.0.0
 Release:        %!{PKG_REVISION}%{?dist}
 Summary:        HAProxy reverse proxy for high availability environments
 
+%if 0%{?suse_version} == 1500
+# SLE 15 rpmlint rejects non-SPDX license strings
+License:        GPL-2.0-or-later
+%else
 License:        GPLv2+
+%endif
 
 URL:            http://www.haproxy.org/
 Source0:        %{name}-%{version}.tar.gz
@@ -83,10 +88,14 @@ regparm_opts="USE_REGPARM=1"
     USE_GETADDRINFO=1 \
     ${regparm_opts} \
     ADDINC="%{optflags}" \
+%if 0%{?suse_version} == 1500
+    ADDLIB="-Wl,-z,relro,-z,now" \
+%else
 %if 0%{?suse_version}
     ADDLIB="%{build_ldflags}" \
 %else
     ADDLIB="%{__global_ldflags}" \
+%endif
 %endif
     USE_PROMEX=1
 
