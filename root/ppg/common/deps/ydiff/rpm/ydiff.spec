@@ -33,7 +33,12 @@ Version:        1.0.0
 Release:        %!{PKG_REVISION}%{?dist}
 Summary:        View colored, incremental diff
 URL:            https://github.com/ymattw/ydiff
+%if 0%{?suse_version} == 1500
+# SLE 15 rpmlint rejects non-SPDX license strings
+License:        BSD-3-Clause
+%else
 License:        BSD
+%endif
 Source0:        %{name}-%{version}.tar.gz
 BuildRequires:  python%{python3_pkgversion}-devel
 BuildRequires:  python%{python3_pkgversion}-setuptools
