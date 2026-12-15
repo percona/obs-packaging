@@ -6,9 +6,15 @@
 %global python3_buildversion 3.12
 %global __requires_exclude ^python3\\.12dist
 %else
+%if 0%{?suse_version} == 1500
+%global __ospython        %{_bindir}/python3.11
+%global python3_pkgprefix python311
+%global python3_buildversion 311
+%else
 %global __ospython        %{_bindir}/python3
 %global python3_pkgprefix python3
 %global python3_buildversion 3
+%endif
 %endif
 %{expand: %%global py3ver %(echo `%{__ospython} -c "import sys; print(f'{sys.version_info[0]}.{sys.version_info[1]}')" `)}
 %global python3_sitelib %(%{__ospython} -Esc "import sysconfig; print(sysconfig.get_path('purelib', vars={'platbase': '/usr', 'base': '%{_prefix}'}))")
