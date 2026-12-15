@@ -18,6 +18,10 @@
 %global python3_sitearch %(%{__ospython} -Esc "import sysconfig; print(sysconfig.get_path('platlib', vars={'platbase': '/usr', 'base': '%{_prefix}'}))")
 
 %global srcname python3-lz4
+%if 0%{?suse_version} == 1500
+# SLE 15 has no unversioned python3 once only python311 is installed
+%global lz4_prep_python %{__ospython}
+%endif
 
 Summary:        LZ4 bindings for Python
 Name:           %{python3_pkgprefix}-lz4
@@ -47,7 +51,7 @@ This package provides Python bindings for the lz4 compression library.
 # lz4-devel pkg-config files are available via BuildRequires; also replace the
 # use_scm_version dict (fallback_version=0.0.0) with an explicit version so that
 # the egg-info gets the correct version regardless of setuptools-scm availability
-python3 -c "
+%{?lz4_prep_python}%{!?lz4_prep_python:python3} -c "
 import re
 try:
     txt = open('setup.py').read()
