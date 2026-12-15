@@ -131,6 +131,11 @@ sed -i -e 's|^/usr/share/perl5/PgCommon.pm$|%{perl_vendorlib}/PgCommon.pm|' \
 # install init script
 mkdir -p %{buildroot}/etc/init.d %{buildroot}/etc/logrotate.d
 cp debian/percona-postgresql-common.postgresql.init %{buildroot}/etc/init.d/postgresql
+%if 0%{?suse_version} == 1500
+# SLE 15's brp-55-boot-scripts aborts the build on a non-executable init
+# script; the packaged mode (%attr 0755 below) is only applied afterwards.
+chmod 0755 %{buildroot}/etc/init.d/postgresql
+%endif
 cp rpm/init-functions-compat %{buildroot}/usr/share/postgresql-common
 # ssl defaults to 'off' here because we don't have pregenerated snakeoil certs
 sed -e 's/__SSL__/off/' createcluster.conf > %{buildroot}/etc/postgresql-common/createcluster.conf
