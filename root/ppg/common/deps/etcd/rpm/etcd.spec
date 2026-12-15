@@ -16,7 +16,12 @@ Name:		etcd
 Version:	1.0.0
 Release:        %!{PKG_REVISION}%{?dist}
 Summary:	Distributed reliable key-value store
+%if 0%{?suse_version} == 1500
+# SLE 15 rpmlint rejects non-SPDX license strings
+License:	Apache-2.0
+%else
 License:	ASL 2.0
+%endif
 URL:		https://github.com/%{name}-io/%{name}
 Source0:	%{name}-%{version}.tar.gz
 Source1:	%{name}.service
