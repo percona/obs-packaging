@@ -7,14 +7,25 @@
 %global python3_sitearch %(%{__ospython} -Esc "import sysconfig; print(sysconfig.get_path('platlib', vars={'platbase': '/usr', 'base': '%{_prefix}'}))")
 %global python3_version 3.12
 %else
+%if 0%{?suse_version} == 1500
+# SLE 15: the default python3 is 3.6, psycopg2 needs 3.10 or newer
+%global __ospython %{_bindir}/python3.11
+%global python3_buildversion 311
+%global python3_sitearch %(%{__ospython} -Esc "import sysconfig; print(sysconfig.get_path('platlib', vars={'platbase': '/usr', 'base': '%{_prefix}'}))")
+%else
 %global __ospython %{_bindir}/python3
 %global python3_buildversion 3
+%endif
 %endif
 
 %if 0%{?rhel} && 0%{?rhel} >= 8
 %global pkgprefix python3.12
 %else
+%if 0%{?suse_version} == 1500
+%global pkgprefix python311
+%else
 %global pkgprefix python3
+%endif
 %endif
 
 Summary:        PostgreSQL database adapter for Python
@@ -22,7 +33,12 @@ Name:           %{pkgprefix}-%{srcname}
 Version:        1.0.0
 Release:        %!{PKG_REVISION}%{?dist}
 # The exceptions allow linking to OpenSSL and PostgreSQL's libpq
+%if 0%{?suse_version} == 1500
+# SLE 15 rpmlint rejects non-SPDX license strings
+License:        LGPL-3.0-or-later WITH openvpn-openssl-exception
+%else
 License:        LGPLv3+ with exceptions
+%endif
 URL:            http://initd.org/psycopg/
 Source0:        psycopg2-%{version}.tar.gz
 BuildRequires:  percona-postgresql%!{PG_MAJOR_VERSION}-devel
