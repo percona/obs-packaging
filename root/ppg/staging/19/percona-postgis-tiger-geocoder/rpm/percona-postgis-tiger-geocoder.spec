@@ -10,7 +10,12 @@ Summary:	Geocoder and reverse geocoder for US TIGER data
 Name:		percona-postgis-tiger-geocoder%{pgmajorversion}
 Version:	1.0.0
 Release:        %!{PKG_REVISION}%{?dist}
+%if 0%{?suse_version} == 1500
+# SLE 15 rpmlint rejects non-SPDX license strings
+License:	GPL-2.0-or-later
+%else
 License:	GPLv2
+%endif
 Source0:	%{name}-%{version}.tar.gz
 URL:		https://git.osgeo.org/gitea/postgis/postgis_tiger_geocoder
 BuildArch:	noarch
