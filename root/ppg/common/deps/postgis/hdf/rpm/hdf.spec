@@ -275,12 +275,12 @@ done
 
 # Remove duplicate documentation
 for file in COPYING RELEASE.txt USING_HDF4_CMake.txt; do
-  rm %{buildroot}%{_datadir}/$file
+  rm -f %{buildroot}%{_datadir}/$file
 done
 
 # remove unneeded headers
 for hname in alloc.h error.h glist.h hqueue.h mcache.h netcdf.inc vgint.h; do
-  rm %{buildroot}%{_includedir}/$hname
+  rm -f %{buildroot}%{_includedir}/$hname
 done
 
 # rpm macro for version checking
