@@ -65,8 +65,8 @@ check_password_hook hook.
 Summary:        Just-in-time compilation support for credcheck
 Requires:       %{name}%{?_isa} = %{epoch}:%{version}-%{release}
 %if 0%{?suse_version} == 1500
-BuildRequires:  llvm17-devel clang17-devel
-Requires:       llvm17
+BuildRequires:  llvm19-devel clang19-devel
+Requires:       llvm19
 %endif
 %if 0%{?suse_version} >= 1600
 BuildRequires:  llvm-devel clang-devel
