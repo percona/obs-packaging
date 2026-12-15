@@ -5,11 +5,21 @@
 %global pgmajorversion %{pgmajor}
 %global pginstdir /usr/pgsql-%{pgmajorversion}
 
+%if 0%{?suse_version} == 1500
+# SLE 15 rpmlint: summary must start with a capital and fit in 79 characters
+Summary:        SQL-only script to gather performance data from PostgreSQL
+%else
 Summary:        sql-only script to gather performance and configuration data from PostgreSQL databases
+%endif
 Name:           percona-pg_gather
 Version:        1.0.0
 Release:        %!{PKG_REVISION}%{?dist}
+%if 0%{?suse_version} == 1500
+# SLE 15 rpmlint rejects non-SPDX license strings
+License:        GPL-3.0-only
+%else
 License:        GPLv3
+%endif
 Group:          Applications/Databases
 Source0:        %{sname}-%{version}.tar.gz
 Packager:       Percona Development Team <https://jira.percona.com>
