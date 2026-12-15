@@ -44,6 +44,11 @@ BuildRequires:  libcurl-devel
 BuildRequires:  openssl-devel
 BuildRequires:  krb5-devel
 BuildRequires:  gcc-c++
+%if 0%{?suse_version} == 1500
+# The sources are built with -std=c++23; the default SLE 15 compiler is GCC 7.
+# GCC 14 comes from the Development Tools module (gcc14-c++ in SUSE:SLE-15:Update).
+BuildRequires:  gcc14-c++
+%endif
 %if 0%{?rhel} >= 10
 BuildRequires:  libstdc++-static
 %endif
@@ -72,14 +77,22 @@ authentication for PostgreSQL connections.
 source /opt/rh/gcc-toolset-%{gts_version}/enable
 %endif
 export PG_CONFIG=%{pginstdir}/bin/pg_config
+%if 0%{?suse_version} == 1500
+make USE_PGXS=1 %{?_smp_mflags} with_llvm=no COMPILER='g++-14 $(CXXFLAGS)'
+%else
 make USE_PGXS=1 %{?_smp_mflags} with_llvm=no COMPILER='g++ $(CXXFLAGS)'
+%endif
 
 %install
 %if 0%{?gts_version}
 source /opt/rh/gcc-toolset-%{gts_version}/enable
 %endif
 export PG_CONFIG=%{pginstdir}/bin/pg_config
+%if 0%{?suse_version} == 1500
+make USE_PGXS=1 install DESTDIR=%{buildroot} with_llvm=no COMPILER='g++-14 $(CXXFLAGS)'
+%else
 make USE_PGXS=1 install DESTDIR=%{buildroot} with_llvm=no COMPILER='g++ $(CXXFLAGS)'
+%endif
 
 %files
 %license LICENSE.txt
