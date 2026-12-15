@@ -44,6 +44,11 @@ BuildRequires:  libjson-c-devel liblz4-devel
 # C is compiled by gcc; with SUSE's default -flto=auto the mixed toolchain
 # produces archives/objects the linker cannot combine.
 BuildRequires:  gcc-c++
+%if 0%{?suse_version} == 1500
+# The KMIP client is C++ and GCC 7 (the SLE 15 default) is too old for it:
+# build C and C++ with GCC 14 from the Development Tools module.
+BuildRequires:  gcc14 gcc14-c++
+%endif
 %else
 BuildRequires:  json-c-devel lz4-devel
 %endif
@@ -93,6 +98,10 @@ Development and testing support files for pg_tde, including Perl test modules.
 %build
 %if 0%{?gts_version}
 source /opt/rh/gcc-toolset-%{gts_version}/enable
+%endif
+%if 0%{?suse_version} == 1500
+export CC=gcc-14
+export CXX=g++-14
 %endif
 %meson -Dpg_config=%{pginstdir}/bin/pg_config
 %meson_build
