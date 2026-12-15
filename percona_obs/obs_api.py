@@ -1171,6 +1171,42 @@ def _edit_project_meta(
     The retry is only attempted when force is False on the first call — if the
     caller already requested force=True the error is surfaced immediately.
     """
+
+    def _error_code(body: bytes) -> str:
+        try:
+            return ET.fromstring(body).get("code", "") if body else ""
+        except ET.ParseError:
+            return ""
+
+    def _write_without_paths(write_force: bool) -> None:
+        # OBS rejects the meta because a referenced project doesn't have its
+        # repositories configured yet.  Strip <path> elements so OBS accepts
+        # the skeleton; a second Stage-2 pass re-applies the full config once
+        # all projects have their repos set.
+        logger.debug(
+            f"repository_access_failure on create, stripping paths and retrying: {obs_project_name}"
+        )
+        try:
+            root_el = ET.fromstring(meta)
+            for repo_el in root_el.findall("repository"):
+                for path_el in repo_el.findall("path"):
+                    repo_el.remove(path_el)
+            stripped = ET.tostring(root_el, encoding="unicode")
+        except ET.ParseError:
+            stripped = meta
+        try:
+            with _silence_stdout():
+                osc.core.edit_meta(
+                    metatype="prj",
+                    path_args=(obs_project_name,),
+                    data=[stripped],
+                    force=write_force,
+                    apiurl=apiurl,
+                )
+        except urllib.error.HTTPError as e2:
+            _obs_api_error(e2, f"writing project meta for {obs_project_name}")
+
+    missing_path_target = ("repository_access_failure", "project_save_error")
     try:
         with _silence_stdout():
             osc.core.edit_meta(
@@ -1187,42 +1223,9 @@ def _edit_project_meta(
             err_body = e.read()
         except Exception:
             pass
-        err_code = ""
-        if err_body:
-            try:
-                err_code = ET.fromstring(err_body).get("code", "")
-            except ET.ParseError:
-                pass
-        if not force and err_code in (
-            "repository_access_failure",
-            "project_save_error",
-        ):
-            # OBS rejects the meta because a referenced project doesn't have
-            # its repositories configured yet.  Strip <path> elements and
-            # retry so OBS accepts the skeleton; a second Stage-2 pass will
-            # re-apply the full config once all projects have their repos set.
-            logger.debug(
-                f"repository_access_failure on create, stripping paths and retrying: {obs_project_name}"
-            )
-            try:
-                root_el = ET.fromstring(meta)
-                for repo_el in root_el.findall("repository"):
-                    for path_el in repo_el.findall("path"):
-                        repo_el.remove(path_el)
-                stripped = ET.tostring(root_el, encoding="unicode")
-            except ET.ParseError:
-                stripped = meta
-            try:
-                with _silence_stdout():
-                    osc.core.edit_meta(
-                        metatype="prj",
-                        path_args=(obs_project_name,),
-                        data=[stripped],
-                        force=False,
-                        apiurl=apiurl,
-                    )
-            except urllib.error.HTTPError as e2:
-                _obs_api_error(e2, f"writing project meta for {obs_project_name}")
+        err_code = _error_code(err_body)
+        if not force and err_code in missing_path_target:
+            _write_without_paths(False)
             return True  # paths were stripped; caller must schedule a retry
         elif err_code == "repo_dependency":
             # OBS refuses to remove a repository because another project's
@@ -1244,7 +1247,21 @@ def _edit_project_meta(
                         apiurl=apiurl,
                     )
             except urllib.error.HTTPError as e2:
-                _obs_api_error(e2, f"writing project meta for {obs_project_name}")
+                body2: bytes = b""
+                try:
+                    body2 = e2.read()
+                except Exception:
+                    pass
+                if _error_code(body2) not in missing_path_target:
+                    _obs_api_error(
+                        e2, f"writing project meta for {obs_project_name}", body=body2
+                    )
+                # The rename also reaches this project's own paths: the new
+                # repository does not exist yet in a project it builds on
+                # (e.g. devel:19 -> staging:19/SLE_16, written later).  Still
+                # forced, as the old repository has dependants.
+                _write_without_paths(True)
+                return True
             return False
         else:
             _obs_api_error(
