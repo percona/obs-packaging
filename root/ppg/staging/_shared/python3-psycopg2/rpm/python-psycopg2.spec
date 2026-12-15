@@ -34,8 +34,10 @@ Version:        1.0.0
 Release:        %!{PKG_REVISION}%{?dist}
 # The exceptions allow linking to OpenSSL and PostgreSQL's libpq
 %if 0%{?suse_version} == 1500
-# SLE 15 rpmlint rejects non-SPDX license strings
-License:        LGPL-3.0-or-later WITH openvpn-openssl-exception
+# SLE 15 rpmlint rejects non-SPDX license strings. Same expression as SUSE's
+# own python-psycopg2 on SLE 15 (the OpenSSL/libpq linking exception is the
+# SUSE-GPL-2.0-with-openssl-exception term).
+License:        LGPL-3.0-or-later AND (LGPL-3.0-or-later OR ZPL-2.0) AND SUSE-GPL-2.0-with-openssl-exception
 %else
 License:        LGPLv3+ with exceptions
 %endif
