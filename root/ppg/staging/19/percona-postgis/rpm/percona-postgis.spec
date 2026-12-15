@@ -65,6 +65,11 @@
 %{!?raster:%global     raster 1}
 %endif
 
+%if 0%{?suse_version} == 1500
+# SFCGAL needs CGAL >= 5.6 (Boost >= 1.74); SLE 15 SP7 ships Boost 1.66 and
+# Package Hub is off limits, so build without the postgis_sfcgal extension.
+%global sfcgal 0
+%endif
 %if 0%{?fedora} >= 43 || 0%{?rhel} >= 8 || 0%{?suse_version} >= 1500
 %ifnarch ppc64 ppc64le
 # TODO
@@ -80,7 +85,12 @@ Summary:	Geographic Information Systems Extensions to PostgreSQL
 Name:		percona-postgis%{postgiscurrmajorversion}_%{pgmajorversion}
 Version:	1.0.0
 Release:        %!{PKG_REVISION}%{?dist}
+%if 0%{?suse_version} == 1500
+# SLE 15 rpmlint rejects non-SPDX license strings
+License:	GPL-2.0-or-later
+%else
 License:	GPLv2+
+%endif
 Source0:	percona-postgis-%{version}.tar.gz
 Source2:        postgis.pdf
 Source4:	%{sname}%{postgissomajorversion}-filter-requires-perl-Pg.sh
@@ -252,8 +262,14 @@ The %{name}-utils package provides the utilities for PostGIS.
 %package llvmjit
 Summary:	Just-in-time compilation support for postgis37
 Requires:	%{name}%{?_isa} = %{version}-%{release}
+%if 0%{?suse_version} == 1500
+# The server's JIT is built with LLVM 19; the unversioned llvm/clang are 7 on SLE 15
+BuildRequires:	llvm19-devel clang19-devel
+Requires:	llvm19
+%else
 BuildRequires:	clang llvm
 Requires:	llvm >= 19.0
+%endif
 
 %description llvmjit
 This packages provides JIT support for postgis37
@@ -329,6 +345,10 @@ SHLIB_LINK="$SHLIB_LINK" %{__make} LPATH=`%{pginstdir}/bin/pg_config --pkglibdir
 %endif
 
 %install
+%if 0%{?suse_version} == 1500
+# The extension carries the deliberate RUNPATH to the private GIS prefixes (PGDG layout, no ld.so.conf.d); SLE 15's brp-35-rpath rejects it unless told otherwise.
+export NO_BRP_CHECK_RPATH=true
+%endif
 %if 0%{?gts_version}
 source /opt/rh/gcc-toolset-%{gts_version}/enable
 %endif
