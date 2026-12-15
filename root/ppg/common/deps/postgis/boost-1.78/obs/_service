@@ -1,0 +1,8 @@
+<services>
+  <service name="download_url">
+    <param name="host">archives.boost.io</param>
+    <param name="protocol">https</param>
+    <param name="path">/release/1.78.0/source/boost_1_78_0.tar.bz2</param>
+    <param name="filename">boost_1_78_0.tar.bz2</param>
+  </service>
+</services>

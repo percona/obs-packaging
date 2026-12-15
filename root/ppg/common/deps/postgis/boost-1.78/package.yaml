@@ -1,0 +1,28 @@
+title: Boost 1.78 (SLE 15 SP7 only)
+description: |
+  Boost 1.78.0 with SUSE's library naming (libboost_<lib>1_78_0, versioned
+  so it installs next to SLE 15's own Boost 1.66), for cgal and sfcgal on
+  SLE_15_SP7: CGAL 6.x needs Boost >= 1.74 and SFCGAL >= 1.69, and SP7 only
+  ships 1.66 (the newer boost171 is not part of SP7). Every other SUSE
+  repository gets Boost from its own distribution. Ported from
+  openSUSE:Factory/boost r154 (1.78.0), serial base flavour reduced to the
+  libraries cgal and sfcgal use (atomic, chrono, container, date_time,
+  serialization, system, thread) plus the headers; no MPI, Python, HPC,
+  docs, quickbook or Boost.Jam. The libboost_*-devel names are provided by
+  boost-defaults.
+build:
+  RockyLinux_8: false
+  RockyLinux_9: false
+  RockyLinux_9.6: false
+  RockyLinux_10: false
+  UBI_8: false
+  UBI_9: false
+  UBI_10: false
+  Debian_12: false
+  Debian_13: false
+  Ubuntu_22.04: false
+  Ubuntu_24.04: false
+  Ubuntu_26.04: false
+  openSUSE_Tumbleweed: false
+  SLE_16: false
+  SLE_15_SP7: true
