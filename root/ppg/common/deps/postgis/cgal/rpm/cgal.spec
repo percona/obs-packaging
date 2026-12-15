@@ -110,6 +110,11 @@ export CXX=g++-14
 # Here %%doc and %%license below take them from the source tree instead.
 rm -rf %{buildroot}%{_docdir}/%{name}-doc
 
+%if 0%{?suse_version} == 1500
+# CGAL 5.6 still installs this macOS-only helper; 6.x dropped it.
+rm -f %{buildroot}%{_bindir}/cgal_make_macosx_app
+%endif
+
 %fdupes %{buildroot}%{_includedir}
 
 %files devel
