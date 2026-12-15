@@ -161,7 +161,11 @@ Requires:       libicu
 %endif
 
 %if %llvm
+%if 0%{?suse_version} == 1500
+BuildRequires:  llvm19-devel clang19-devel clang19
+%else
 BuildRequires:  llvm-devel => 19 clang-devel >= 19
+%endif
 %endif
 
 %if %kerberos
@@ -263,7 +267,7 @@ BuildRequires:	openssl-devel-engine
 %if %uuid
 %if 0%{?suse_version}
 %if 0%{?suse_version} >= 1315
-%if 0%{?suse_version} == 1600
+%if 0%{?suse_version} == 1500 || 0%{?suse_version} == 1600
 BuildRequires:  libuuid-devel
 %else
 BuildRequires:        uuid-devel
@@ -438,7 +442,7 @@ Requires:       %{name}-libs = %{epoch}:%{version}-%{release}
 
 %if %llvm
 %if 0%{?suse_version} == 1500
-Requires:	llvm17-devel clang17-devel
+Requires:	llvm19-devel clang19-devel
 %endif
 %if 0%{?suse_version} >= 1600
 Requires:	llvm-devel clang-devel
@@ -506,7 +510,7 @@ counterparts.
 Summary:        Just-in-time compilation support for PostgreSQL
 Requires:       %{name}-server = %{epoch}:%{version}-%{release}
 %if 0%{?suse_version} == 1500
-Requires:        libLLVM17
+Requires:        libLLVM19
 %endif
 %if 0%{?fedora} || 0%{?rhel}
 Requires:       llvm => 19

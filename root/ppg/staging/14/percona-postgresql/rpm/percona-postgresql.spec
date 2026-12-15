@@ -191,7 +191,7 @@ BuildRequires:        llvm5.0-devel >= 5.0 llvm-toolset-7-clang >= 4.0.1
 BuildRequires:        llvm6-devel clang6-devel
 %endif
 %if 0%{?suse_version} >= 1500 && 0%{?suse_version} < 1600
-BuildRequires:        llvm17-devel clang17-devel clang17 llvm17
+BuildRequires:        llvm19-devel clang19-devel clang19 llvm19
 %endif
 %if 0%{?suse_version} >= 1600
 BuildRequires:        llvm-devel clang-devel
@@ -297,7 +297,7 @@ BuildRequires:	openssl-devel-engine
 %if %uuid
 %if 0%{?suse_version}
 %if 0%{?suse_version} >= 1315
-%if 0%{?suse_version} == 1600
+%if 0%{?suse_version} == 1500 || 0%{?suse_version} == 1600
 BuildRequires:  libuuid-devel
 %else
 BuildRequires:        uuid-devel
@@ -491,7 +491,7 @@ Requires:        llvm5.0-devel >= 5.0 llvm-toolset-7-clang >= 4.0.1
 Requires:        llvm6-devel clang6-devel
 %endif
 %if 0%{?suse_version} == 1500
-Requires:        llvm17-devel clang17-devel
+Requires:        llvm19-devel clang19-devel
 %endif
 %if 0%{?suse_version} >= 1600
 Requires:        llvm-devel clang-devel
@@ -556,7 +556,7 @@ Requires:        llvm5.0 >= 5.0
 Requires:        llvm
 %endif
 %if 0%{?suse_version} == 1500
-Requires:        libLLVM17
+Requires:        libLLVM19
 %endif
 %if 0%{?fedora} || 0%{?rhel} >= 8
 Requires:        llvm >= 19.0
@@ -752,7 +752,7 @@ export PYTHON=/usr/bin/python3
 export CLANG=%{_bindir}/clang LLVM_CONFIG=%{_bindir}/llvm-config
 %endif
 %if 0%{?suse_version} >= 1500 && 0%{?suse_version} < 1600
-export CLANG=%{_bindir}/clang-17
+export CLANG=%{_bindir}/clang-19
 %endif
 # On openSUSE, llvm-config is not at a stable path (llvmNN-devel provides
 # /usr/lib/llvmNN/bin/llvm-config, not /usr/bin/llvm-config). Let PG's
