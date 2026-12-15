@@ -5,4 +5,3 @@ build:
   Ubuntu_22.04: false
   Ubuntu_24.04: false
   Ubuntu_26.04: false
-  SLE_15_SP7: false

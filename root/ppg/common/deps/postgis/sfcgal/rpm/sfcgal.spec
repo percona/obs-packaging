@@ -45,7 +45,13 @@ Vendor:         Percona LLC
 Packager:       Percona LLC
 
 BuildRequires:  cmake
+%if 0%{?suse_version} == 1500
+# SFCGAL needs C++17 with std::filesystem; SLE 15's default GCC is 7.
+# Boost >= 1.69 and CGAL >= 5.6 come from boost-1.78 and cgal in this project.
+BuildRequires:  gcc14 gcc14-c++
+%else
 BuildRequires:  gcc-c++
+%endif
 %if 0%{?gts_version}
 BuildRequires:  gcc-toolset-%{gts_version}-gcc gcc-toolset-%{gts_version}-gcc-c++ gcc-toolset-%{gts_version}-annobin-plugin-gcc
 %endif
@@ -126,6 +132,10 @@ source /opt/rh/gcc-toolset-%{gts_version}/enable
 # workers with little RAM per core OOM at -j$(nproc). Let %%limit_build pick
 # a -j that fits (MemTotal+SwapTotal)/6400MB. No-op on well-provisioned hosts.
 %limit_build -m 6400
+%if 0%{?suse_version} == 1500
+export CC=gcc-14
+export CXX=g++-14
+%endif
 %if 0%{?suse_version}
 %define _lto_cflags %{nil}
 %endif
