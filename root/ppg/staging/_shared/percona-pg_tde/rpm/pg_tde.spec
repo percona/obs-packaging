@@ -54,7 +54,11 @@ BuildRequires:  gcc-c++
 %else
 BuildRequires:  json-c-devel lz4-devel numactl-devel
 %endif
+%if 0%{?suse_version} == 1500
+BuildRequires:  clang19 llvm19
+%else
 BuildRequires:  clang llvm
+%endif
 %if 0%{?suse_version} >= 1500
 Requires:       libjson-c5 curl libopenssl3 libnuma1
 %else

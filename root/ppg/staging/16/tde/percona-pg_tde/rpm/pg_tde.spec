@@ -47,7 +47,11 @@ BuildRequires:  gcc-c++
 %else
 BuildRequires:  json-c-devel lz4-devel
 %endif
+%if 0%{?suse_version} == 1500
+BuildRequires:  clang19 llvm19
+%else
 BuildRequires:  clang llvm
+%endif
 %if 0%{?suse_version} >= 1500
 Requires:       libjson-c5 curl libopenssl3
 %else
@@ -65,7 +69,12 @@ It seamlessly encrypts and decrypts data in PostgreSQL databases, ensuring secur
 %package llvmjit
 Summary:        Just-in-time compilation support for pg_tde
 Requires:       %{name}%{?_isa} = %{version}-%{release}
+%if 0%{?suse_version} == 1500
+BuildRequires:  llvm19-devel clang19-devel
+Requires:       llvm19
+%else
 BuildRequires:  llvm-devel clang-devel
+%endif
 
 %description llvmjit
 This packages provides JIT support for pg_tde
