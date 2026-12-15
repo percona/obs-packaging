@@ -60,11 +60,6 @@
 %{!?raster:%global     raster 1}
 %endif
 
-%if 0%{?suse_version} == 1500
-# SFCGAL needs CGAL >= 5.6 (Boost >= 1.74); SLE 15 SP7 ships Boost 1.66 and
-# Package Hub is off limits, so build without the postgis_sfcgal extension.
-%global sfcgal 0
-%endif
 %if 0%{?fedora} >= 43 || 0%{?rhel} >= 9 || 0%{?suse_version} >= 1500
 %{!?sfcgal:%global	sfcgal 1}
 %endif
@@ -142,10 +137,8 @@ BuildRequires:	gtk2-devel > 2.8.0
 %if 0%{?fedora} >= 41 || 0%{?rhel} >= 8
 BuildRequires:	SFCGAL-devel >= %{sfcgalfullversion}, SFCGAL-devel < 2.4
 %endif
-%if 0%{?suse_version} >= 1500 && 0%{?suse_version} < 1600
-BuildRequires:        SFCGAL SFCGAL-devel
-%endif
-%if 0%{?suse_version} >= 1600
+%if 0%{?suse_version} >= 1500
+# PERCONA: our common:deps sfcgal is named sfcgal on SUSE (SLE 15 included)
 BuildRequires:        sfcgal-devel >= %{sfcgalfullversion}, sfcgal-devel < 2.4
 %endif
 %endif
