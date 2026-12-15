@@ -1,0 +1,5 @@
+<aggregatelist>
+  <aggregate project="${OBS_ROOTPRJ}:ppg:common:deps:postgis">
+    <package>boost-1.78</package>
+  </aggregate>
+</aggregatelist>
