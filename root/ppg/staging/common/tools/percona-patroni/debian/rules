@@ -30,5 +30,9 @@ override_dh_installdocs:
 	dh_sphinxdoc /usr/share/doc/patroni/html
 
 override_dh_auto_test:
-	python3 -m pytest tests
+	# Citus is not tested.  Deselect by class name instead of a quilt patch
+	# on tests/test_citus.py: the devel tier builds upstream master from
+	# this same source and the patch context breaks when the file changes.
+	# Matches TestCitus and, on master, TestCitusDatabase.
+	python3 -m pytest tests -k 'not TestCitus'
 
