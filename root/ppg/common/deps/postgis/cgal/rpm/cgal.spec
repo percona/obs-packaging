@@ -23,7 +23,8 @@
 # libcgal-devel >= 5.6. Changes from Factory: no doc and demo/examples
 # subpackages (and no doc tarball), no blas/lapack Requires on -devel (the
 # headers sfcgal uses do not need them and SLFO names them libblas3 and
-# liblapack3), no openSUSE Leap 15 gcc13 branch.
+# liblapack3), g++ 14 on SLE 15 (as Factory's Leap 15 branch uses 13).
+# On SLE_15_SP7 the Boost >= 1.74 comes from boost-1.78 + boost-defaults.
 # CGAL is header-only since 5.0: the build only configures and installs the
 # headers, the CMake config and the cgal_create_* scripts.
 %define _sourcename CGAL
@@ -38,7 +39,12 @@ Source0:        %{_sourcename}-%{version}.tar.xz
 BuildRequires:  blas-devel
 BuildRequires:  cmake >= 3.14
 BuildRequires:  fdupes
+%if 0%{?suse_version} == 1500
+# CGAL 6 needs C++17; SLE 15's default GCC is 7
+BuildRequires:  gcc14-c++
+%else
 BuildRequires:  gcc-c++
+%endif
 BuildRequires:  glu-devel
 BuildRequires:  gmp-devel
 BuildRequires:  lapack-devel
@@ -78,6 +84,9 @@ develop applications using CGAL.
 %setup -q -n %{_sourcename}-%{version}
 
 %build
+%if 0%{?suse_version} == 1500
+export CXX=g++-14
+%endif
 %cmake -DCGAL_INSTALL_LIB_DIR=%{_lib} \
        -DCGAL_INSTALL_DOC_DIR=%{_docdir}/%{name}-doc
 
