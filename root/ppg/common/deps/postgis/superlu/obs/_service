@@ -1,0 +1,18 @@
+<services>
+  <!-- Upstream's tarball carries Harwell Subroutine Library code (mc64ad.c
+       and its callers) that cannot be redistributed; dist.sh drops those
+       files, as openSUSE's get-tarball.sh does. -->
+  <service name="obs_scm">
+    <param name="url">https://github.com/xiaoyeli/superlu.git</param>
+    <param name="scm">git</param>
+    <param name="revision">v5.2.2</param>
+    <param name="version">5.2.2</param>
+    <param name="versionformat">5.2.2</param>
+    <param name="filename">superlu</param>
+  </service>
+  <!-- Writes superlu-5.2.2.tar.gz; no tar/recompress step. -->
+  <service name="source_script" mode="manual">
+    <param name="archive">superlu*.obscpio</param>
+    <param name="script">dist.sh</param>
+  </service>
+</services>
