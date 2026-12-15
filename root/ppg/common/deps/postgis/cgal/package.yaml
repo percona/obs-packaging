@@ -8,6 +8,10 @@ description: |
   libcgal-devel, the name sfcgal.spec requires on SUSE. Every other
   repository already resolves sfcgal's CGAL from its existing paths.
   Ported from openSUSE:Factory/cgal, without the doc and demo subpackages.
+  SLE_16 builds CGAL 6.2.1; SLE_15_SP7 builds CGAL 5.6.3, the version the EL8
+  sfcgal build uses (CGAL 6 CORE needs Boost.MP that sfcgal's Boost 1.78 build
+  cannot use). Both tarballs are fetched by obs/_service, which has no
+  per-repository conditionals; the spec picks one.
 build:
   RockyLinux_8: false
   RockyLinux_9: false
