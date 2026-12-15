@@ -227,6 +227,10 @@ BuildRequires:	unixODBC-devel
 # this project, as does hdf5 (serial, no devel-static: same as SLE 16)
 BuildRequires:	hdf hdf-devel hdf-devel-static
 BuildRequires:	hdf5 hdf5-devel
+# libpoppler-devel and sfcgal-devel/cgal-devel both need libboost_headers-devel:
+# name ours (boost-1.78 + boost-defaults) so OBS does not report a choice
+# against SLE's 1.66 devel packages, which conflict with it
+BuildRequires:	libboost_headers-devel >= 1.74
 BuildRequires:	libexpat-devel libjson-c-devel
 BuildRequires:	libjasper-devel
 BuildRequires:	libxerces-c-devel
