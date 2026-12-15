@@ -47,6 +47,10 @@ BuildRequires:	systemd-rpm-macros
 Requires(pre):	shadow-utils
 %endif
 %if 0%{?suse_version} >= 1315
+# openSUSE's rpm drops the sysusers.d provides generator; sysuser-tools
+# brings it back, so the build emits user(etcd)/group(etcd) to satisfy the
+# Requires rpm >= 4.19 derives from the etcd-owned files.
+BuildRequires:	sysuser-tools
 Requires(pre):	shadow
 %endif
 

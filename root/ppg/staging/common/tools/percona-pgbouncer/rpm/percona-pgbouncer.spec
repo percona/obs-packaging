@@ -87,6 +87,10 @@ Requires(preun):	systemd
 Requires(postun):	systemd
 
 %if 0%{?suse_version}
+# openSUSE's rpm drops the sysusers.d provides generator; sysuser-tools
+# brings it back, so the build emits user(pgbouncer)/group(pgbouncer) to
+# satisfy the Requires rpm >= 4.19 derives from the pgbouncer-owned files.
+BuildRequires:	sysuser-tools
 Requires(pre):	shadow
 %else
 Requires:	/usr/sbin/useradd
