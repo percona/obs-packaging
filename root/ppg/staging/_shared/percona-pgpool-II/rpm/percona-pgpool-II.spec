@@ -339,9 +339,19 @@ fi
 %{_includedir}/pool_type.h
 
 %files extensions
+%if 0%{?suse_version} == 1500
+# OBS's SLE 15 install check installs each built rpm on its own (no server
+# package, so no /usr/pgsql-N tree); ghosted directories are then not created
+# and unpacking fails. Own them for real there.
+%dir %{pghome}
+%dir %{pghome}/lib
+%dir %{pghome}/share
+%dir %{pghome}/share/extension
+%else
 %ghost %dir %{pghome}/lib
 %ghost %dir %{pghome}/share
 %ghost %dir %{pghome}/share/extension
+%endif
 %{pghome}/lib/pgpool_adm.so
 %{pghome}/lib/pgpool-recovery.so
 %{pghome}/share/extension/pgpool_adm*.sql
@@ -349,7 +359,11 @@ fi
 %{pghome}/share/extension/pgpool-recovery.sql
 %{pghome}/share/extension/pgpool_recovery*.sql
 %{pghome}/share/extension/pgpool_recovery.control
+%if 0%{?suse_version} == 1500
+%dir %{pghome}/lib/bitcode
+%else
 %ghost %dir %{pghome}/lib/bitcode
+%endif
 %dir %{pghome}/lib/bitcode/pgpool-recovery
 %dir %{pghome}/lib/bitcode/pgpool_adm
 %{pghome}/lib/bitcode/pgpool-recovery.index.bc
