@@ -1,0 +1,4 @@
+# The library stays in the main package under the same name as on every other
+# distribution (EL-style naming); SUSE's shared library policy would want it in
+# libSFCGAL2. SLE 15's rpmlint scores that as fatal.
+addFilter("shlib-policy-name-error")
