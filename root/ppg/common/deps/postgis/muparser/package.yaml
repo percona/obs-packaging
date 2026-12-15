@@ -1,10 +1,10 @@
-title: muparser (SLE 16 only)
+title: muparser (SLE 16 and SLE 15 SP7 only)
 description: |
-  muparser 2.3.4 for gdal313 on SLE_16. SLE 16 builds against SUSE:SLFO:1.2
-  without Package Hub, which is where Leap 16 took muparser-devel from.
-  gdal313.spec requires libmuparser2_3_4 on suse_version 1600, so the
-  version stays 2.3.4. Every other repository resolves it from its existing
-  paths. Ported from openSUSE:Backports:SLE-16.0/muparser.
+  muparser 2.3.4 for gdal313 on SLE_16 and SLE_15_SP7. Neither builds against
+  Package Hub, which is where Leap 16 and SLE 15 get muparser-devel from.
+  gdal313.spec requires libmuparser2_3_4 on suse_version 1500 and 1600, so
+  the version stays 2.3.4. Every other repository resolves it from its
+  existing paths. Ported from openSUSE:Backports:SLE-16.0/muparser.
 build:
   RockyLinux_8: false
   RockyLinux_9: false
@@ -20,3 +20,4 @@ build:
   Ubuntu_26.04: false
   openSUSE_Tumbleweed: false
   SLE_16: true
+  SLE_15_SP7: true

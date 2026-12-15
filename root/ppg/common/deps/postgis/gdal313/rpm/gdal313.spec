@@ -177,7 +177,9 @@ Requires:	muParser
 %endif
 %if 0%{?suse_version} == 1500
 BuildRequires:	muparser-devel
-Requires:	libmuparser2_3_3
+# PERCONA: muparser comes from common:deps:postgis (2.3.4); libmuparser2_3_3
+# only exists in Package Hub
+Requires:	libmuparser2_3_4
 %endif
 %if 0%{?suse_version} >= 1600
 BuildRequires:	muparser-devel
