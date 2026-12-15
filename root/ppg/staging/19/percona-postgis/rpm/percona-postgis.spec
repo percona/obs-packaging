@@ -295,9 +295,20 @@ source /opt/rh/gcc-toolset-%{gts_version}/enable
 %endif
 %if 0%{?suse_version} == 1500
 # sfcgal's C header uses [[deprecated]] attributes, which SLE 15's default
-# GCC 7 rejects in C (EL8 gets GCC 14 from gcc-toolset-14 above)
-export CC=gcc-14
-export CXX=g++-14
+# GCC 7 rejects in C. EL8 gets GCC 14 as plain "gcc" from gcc-toolset-14
+# above; do the same here with a PATH directory whose gcc/cc/g++/c++ are the
+# GCC 14 ones. PGXS (Makefile.global from the GCC 7 built server) compiles
+# and links postgis-3.so with a bare "gcc", and -flto objects from two
+# compilers cannot be linked together, so exporting CC is not enough.
+mkdir -p %{_builddir}/gcc14-bin
+ln -sf /usr/bin/gcc-14 %{_builddir}/gcc14-bin/gcc
+ln -sf /usr/bin/gcc-14 %{_builddir}/gcc14-bin/cc
+ln -sf /usr/bin/g++-14 %{_builddir}/gcc14-bin/g++
+ln -sf /usr/bin/g++-14 %{_builddir}/gcc14-bin/c++
+for t in ar nm ranlib; do
+  ln -sf /usr/bin/gcc-$t-14 %{_builddir}/gcc14-bin/gcc-$t
+done
+export PATH=%{_builddir}/gcc14-bin:$PATH
 %endif
 export ACLOCAL=aclocal
 export AUTOMAKE=automake
@@ -356,9 +367,20 @@ source /opt/rh/gcc-toolset-%{gts_version}/enable
 %endif
 %if 0%{?suse_version} == 1500
 # sfcgal's C header uses [[deprecated]] attributes, which SLE 15's default
-# GCC 7 rejects in C (EL8 gets GCC 14 from gcc-toolset-14 above)
-export CC=gcc-14
-export CXX=g++-14
+# GCC 7 rejects in C. EL8 gets GCC 14 as plain "gcc" from gcc-toolset-14
+# above; do the same here with a PATH directory whose gcc/cc/g++/c++ are the
+# GCC 14 ones. PGXS (Makefile.global from the GCC 7 built server) compiles
+# and links postgis-3.so with a bare "gcc", and -flto objects from two
+# compilers cannot be linked together, so exporting CC is not enough.
+mkdir -p %{_builddir}/gcc14-bin
+ln -sf /usr/bin/gcc-14 %{_builddir}/gcc14-bin/gcc
+ln -sf /usr/bin/gcc-14 %{_builddir}/gcc14-bin/cc
+ln -sf /usr/bin/g++-14 %{_builddir}/gcc14-bin/g++
+ln -sf /usr/bin/g++-14 %{_builddir}/gcc14-bin/c++
+for t in ar nm ranlib; do
+  ln -sf /usr/bin/gcc-$t-14 %{_builddir}/gcc14-bin/gcc-$t
+done
+export PATH=%{_builddir}/gcc14-bin:$PATH
 %endif
 %{__rm} -rf %{buildroot}
 SHLIB_LINK="$SHLIB_LINK" %{__make} %{?_smp_mflags} install DESTDIR=%{buildroot}
