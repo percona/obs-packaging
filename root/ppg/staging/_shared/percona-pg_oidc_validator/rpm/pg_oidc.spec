@@ -78,7 +78,7 @@ source /opt/rh/gcc-toolset-%{gts_version}/enable
 %endif
 export PG_CONFIG=%{pginstdir}/bin/pg_config
 %if 0%{?suse_version} == 1500
-make USE_PGXS=1 %{?_smp_mflags} with_llvm=no COMPILER='g++-14 $(CXXFLAGS)'
+make USE_PGXS=1 %{?_smp_mflags} with_llvm=no CXX=g++-14 COMPILER='g++-14 $(CXXFLAGS)'
 %else
 make USE_PGXS=1 %{?_smp_mflags} with_llvm=no COMPILER='g++ $(CXXFLAGS)'
 %endif
@@ -94,7 +94,7 @@ source /opt/rh/gcc-toolset-%{gts_version}/enable
 %endif
 export PG_CONFIG=%{pginstdir}/bin/pg_config
 %if 0%{?suse_version} == 1500
-make USE_PGXS=1 install DESTDIR=%{buildroot} with_llvm=no COMPILER='g++-14 $(CXXFLAGS)'
+make USE_PGXS=1 install DESTDIR=%{buildroot} with_llvm=no CXX=g++-14 COMPILER='g++-14 $(CXXFLAGS)'
 %else
 make USE_PGXS=1 install DESTDIR=%{buildroot} with_llvm=no COMPILER='g++ $(CXXFLAGS)'
 %endif
