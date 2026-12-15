@@ -1,0 +1,3 @@
+# SLE 15's rpmlint does not know SUSE's SPDX extension SUSE-Public-Domain
+# (the upstream license of the contrib code); SLE 16 and Tumbleweed do.
+addFilter("invalid-license")
