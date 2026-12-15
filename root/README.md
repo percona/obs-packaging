@@ -49,7 +49,7 @@ therefore a release unit of its own, released into `tools:releases:<tool>` with 
 `tools/<tool>-N`. The package directory sits inside that project
 (`tools/staging/percona-release/percona-release/`). `tools/staging/project.yaml` limits every
 tool to the RockyLinux 8/9/10 and Debian/Ubuntu repositories (no UBI, RockyLinux 9.6 or
-openSUSE); a tool that needs one of them re-adds it in its own `project.yaml`.
+openSUSE, SLE); a tool that needs one of them re-adds it in its own `project.yaml`.
 
 ## Common projects
 
@@ -574,6 +574,10 @@ extras) opt out with `repositories-inherit: false`. Where several majors need th
 linking major's `macros.yaml`. Run
 `percona-obs project config <project> --offline --resolved` to see the effective configuration;
 the merge rules are in `.github/copilot-instructions.md`.
+
+The `SLE_15_SP7` repository (SLE 15 SP7, built from `SUSE:SLE-15-SP7:Update`) is defined in the root
+`project.yaml` like `SLE_16`. A project must not carry a `build`, `publish` or `debuginfo` key for a
+repository it lacks: OBS rejects such a flag.
 
 The tree describes every OBS instance at once. Which repositories and projects a given instance
 carries is declared in the connection profile (`.profile/<name>.yaml`, see

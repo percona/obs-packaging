@@ -127,6 +127,14 @@ repositories:
       - project: ${REMOTE_OBS_ORG_INTERCONNECT}SUSE:SLFO:1.2
         repository: standard
     archs: [x86_64, aarch64]
+  - name: SLE_15_SP7
+    paths:
+      - subproject: common:deps:build
+        repository: SLE_15_SP7
+      - project: ${REMOTE_OBS_ORG_INTERCONNECT}SUSE:SLE-15-SP7:Update
+        repository: standard
+    archs: [x86_64, aarch64]
+
 
 project-config: |
   # Distro-wide build configuration inherited by every project under root/.
@@ -220,6 +228,9 @@ project-config: |
   # (PGDG does the same), so the SLE 16 repository gets its own release suffix.
   %if "%_repository" == "SLE_16"
   Release: <CI_CNT>.<B_CNT>.sles16
+  %endif
+  %if "%_repository" == "SLE_15_SP7"
+  Release: <CI_CNT>.<B_CNT>.sles15
   %endif
 
   # Keep the RPM dist tag (e.g. .el9) in the release.  OBS replaces the spec's

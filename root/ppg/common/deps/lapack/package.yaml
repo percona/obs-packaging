@@ -7,6 +7,7 @@ build:
   Ubuntu_24.04: false
   Ubuntu_26.04: false
   SLE_16: false
+  SLE_15_SP7: false
   openSUSE_Tumbleweed: false
   # UBI_10 builds the RHEL 10 version from lapack-3.12/ instead.
   UBI_10: false

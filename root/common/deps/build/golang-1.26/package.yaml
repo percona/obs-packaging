@@ -3,4 +3,5 @@ description: Go programming language toolchain version %!{GOLANG_VERSION} binary
 
 build:
   SLE_16: false
+  SLE_15_SP7: false
   openSUSE_Tumbleweed: false

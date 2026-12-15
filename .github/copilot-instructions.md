@@ -160,7 +160,7 @@ Merge rules per layer:
 | `path-prefix` | list of path entries prepended to **every** repository; `"%_repository"` in `repository:` becomes the repo name. Layers concatenate child-first. |
 | `project-config` | concatenated; each contribution is preceded by `# --- from <file> ---`. |
 | `debuginfo`, `publish`, `build` | whole value, child wins; `~` (null) resets to unset. |
-| `repositories-inherit: false`, `project-config-inherit: false` | discard what ancestors accumulated for that field (`repositories-inherit: false` also drops inherited `path-prefix` entries). |
+| `repositories-inherit: false`, `project-config-inherit: false` | discard what ancestors accumulated for that field (`repositories-inherit: false` also drops inherited `path-prefix` entries, but not the `build`/`publish`/`debuginfo` maps: a project with its own repository list resets one with `null` when the inherited map names a repository it lacks). |
 
 Example — `root/ppg/devel/17/project.yaml` says only what makes devel/17 different:
 
@@ -179,7 +179,7 @@ project-config: |
   %endif
 ```
 
-The 13 distro repositories come from `root/project.yaml`; the PPG-specific paths, debuginfo map and
+The distro repositories (including `SLE_16` and `SLE_15_SP7`) come from `root/project.yaml`; the PPG-specific paths, debuginfo map and
 build configuration from `root/ppg/staging/subprojects.yaml`. Use
 `percona-obs project config <project> --offline --resolved` to see the effective result and
 `--diff` (with a profile) to compare it with OBS.

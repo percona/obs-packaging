@@ -24,3 +24,5 @@ repositories:
     remove: true
   - name: SLE_16
     remove: true
+  - name: SLE_15_SP7
+    remove: true
