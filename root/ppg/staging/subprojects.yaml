@@ -15,6 +15,7 @@ debuginfo:
   RockyLinux_10: true
   openSUSE_Tumbleweed: true
   SLE_16: true
+  SLE_15_SP7: true
 
 # Every PPG repository resolves ppg:common:deps first, then common:deps:build,
 # then the distro (the latter two come from the root project.yaml in that order).

@@ -12,6 +12,7 @@ debuginfo:
   RockyLinux_9.6: true
   openSUSE_Tumbleweed: true
   SLE_16: true
+  SLE_15_SP7: true
 
 # No QA: the PG 16 tde packages are not used, so Nightly QA does not test
 # this project (decided on: 23-Nov-2026). Uncomment below lines to include
@@ -184,6 +185,17 @@ repositories:
       - project: ${REMOTE_OBS_ORG_INTERCONNECT}SUSE:SLFO:1.2
         repository: standard
     archs: [x86_64, aarch64]
+  - name: SLE_15_SP7
+    paths:
+      - subproject: ppg:common:deps
+        repository: SLE_15_SP7
+      - subproject: common:deps:build
+        repository: SLE_15_SP7
+      - subproject: ppg:staging:%!{PG_MAJOR_VERSION}
+        repository: SLE_15_SP7
+      - project: ${REMOTE_OBS_ORG_INTERCONNECT}SUSE:SLE-15-SP7:Update
+        repository: standard
+    archs: [x86_64, aarch64]
 
 project-config: |
   # Only acts under rebuild="local" (a frozen unit): _aggregate packages stop
@@ -300,6 +312,9 @@ project-config: |
   # (PGDG does the same), so the SLE 16 repository gets its own release suffix.
   %if "%_repository" == "SLE_16"
   Release: <CI_CNT>.<B_CNT>.sles16
+  %endif
+  %if "%_repository" == "SLE_15_SP7"
+  Release: <CI_CNT>.<B_CNT>.sles15
   %endif
 
   # RPM dist tag in the release — keep in sync with the root project.yaml

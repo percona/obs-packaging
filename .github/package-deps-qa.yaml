@@ -20,6 +20,8 @@
 # point releases such as RockyLinux_9.6). SLE_16 is in scope. When the
 # staging projects add or drop an OS that customers install from, update this
 # list in the same change.
+# SLE_15_SP7 is deliberately not listed: its packages are not install-checked
+# here. Installation on SLE 15 is tested in the Jenkins CI instead.
 repos:
   rpm: [RockyLinux_8, RockyLinux_9, RockyLinux_10, SLE_16]
   deb: [Debian_12, Debian_13, Ubuntu_22.04, Ubuntu_24.04, Ubuntu_26.04]
