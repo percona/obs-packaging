@@ -10,7 +10,12 @@ Version:	%!{GIS_GEOS_VERSION}
 Release:        %!{PKG_REVISION}%{?dist}
 Summary:	GEOS is a C++ port of the Java Topology Suite
 
+%if 0%{?suse_version} == 1500
+# SLE 15 rpmlint rejects non-SPDX license strings
+License:	LGPL-2.1-only
+%else
 License:	LGPLv2
+%endif
 URL:		https://libgeos.org/
 Vendor:		Percona LLC
 Packager:	Percona LLC
@@ -71,6 +76,10 @@ export CXX=/usr/bin/g++-13
 %cmake_build
 
 %install
+%if 0%{?suse_version} == 1500
+# RUNPATH to the private /usr/geos315 prefix is deliberate (no ld.so.conf.d); SLE 15's brp-35-rpath rejects it unless told otherwise.
+export NO_BRP_CHECK_RPATH=true
+%endif
 # Use a newer GCC on SLES 15 to install this version of GDAL:
 %if 0%{?suse_version} == 1500
 export CC=/usr/bin/gcc-13
