@@ -90,6 +90,11 @@ source /opt/rh/gcc-toolset-%{gts_version}/enable
 PATH=%{pginstdir}/bin/:$PATH %{__make} %{?_smp_mflags} %{with_llvm_arg}
 
 %install
+%if 0%{?suse_version} == 1500
+# The extensions carry the deliberate RUNPATH /usr/pgsql-N/lib (PGDG layout, no
+# ld.so.conf.d); SLE 15's brp-35-rpath rejects it unless told otherwise.
+export NO_BRP_CHECK_RPATH=true
+%endif
 PATH=%{pginstdir}/bin/:$PATH %make_install %{with_llvm_arg}
 # Install documentation with a better name:
 %{__mkdir} -p %{buildroot}%{pginstdir}/doc/extension
