@@ -1177,6 +1177,15 @@ if [ "$1" -eq 0 ]
         /sbin/ldconfig
 fi
 
+%if 0%{?suse_version} == 1500
+# SLE 15 rpmlint treats a shared library without ldconfig scriptlets as an
+# error (badness 300 each); -ecpg-libs and -libs-oauth had none.
+%post ecpg-libs -p /sbin/ldconfig
+%postun ecpg-libs -p /sbin/ldconfig
+%post libs-oauth -p /sbin/ldconfig
+%postun libs-oauth -p /sbin/ldconfig
+%endif
+
 %clean
 %{__rm} -rf %{buildroot}
 
