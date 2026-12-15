@@ -108,6 +108,9 @@ BuildRequires:	percona-postgresql%{pgmajorversion}-devel libxml2 libxslt autocon
 %if 0%{?gts_version}
 BuildRequires:  gcc-toolset-%{gts_version}-gcc gcc-toolset-%{gts_version}-gcc-c++ gcc-toolset-%{gts_version}-annobin-plugin-gcc
 %endif
+%if 0%{?suse_version} == 1500
+BuildRequires:	gcc14 gcc14-c++
+%endif
 BuildRequires:	geos%{geosmajorversion}-devel >= %{geosfullversion}
 BuildRequires:	libgeotiff%{libgeotiffmajorversion}-devel
 # PERCONA: PGDG dropped EL8 from the 3.7 spec (rhel >= 9 on these gates);
@@ -290,6 +293,12 @@ export PATH=/usr/bin:$PATH
 %if 0%{?gts_version}
 source /opt/rh/gcc-toolset-%{gts_version}/enable
 %endif
+%if 0%{?suse_version} == 1500
+# sfcgal's C header uses [[deprecated]] attributes, which SLE 15's default
+# GCC 7 rejects in C (EL8 gets GCC 14 from gcc-toolset-14 above)
+export CC=gcc-14
+export CXX=g++-14
+%endif
 export ACLOCAL=aclocal
 export AUTOMAKE=automake
 export AUTOCONF=autoconf
@@ -344,6 +353,12 @@ export NO_BRP_CHECK_RPATH=true
 %endif
 %if 0%{?gts_version}
 source /opt/rh/gcc-toolset-%{gts_version}/enable
+%endif
+%if 0%{?suse_version} == 1500
+# sfcgal's C header uses [[deprecated]] attributes, which SLE 15's default
+# GCC 7 rejects in C (EL8 gets GCC 14 from gcc-toolset-14 above)
+export CC=gcc-14
+export CXX=g++-14
 %endif
 %{__rm} -rf %{buildroot}
 SHLIB_LINK="$SHLIB_LINK" %{__make} %{?_smp_mflags} install DESTDIR=%{buildroot}
