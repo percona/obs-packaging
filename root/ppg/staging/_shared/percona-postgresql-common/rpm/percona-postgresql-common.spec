@@ -145,6 +145,10 @@ sed -i '2d' files-percona-postgresql-common-dev
 %files -n percona-postgresql-common -f files-percona-postgresql-common
 %dir /etc/postgresql-common
 %dir /usr/share/postgresql-common
+%if 0%{?suse_version} == 1500
+# the package ships files below /lib/systemd but nothing it requires owns it
+%dir /lib/systemd
+%endif
 %attr(0755, root, root) %config /etc/init.d/postgresql
 #%attr(0755, root, root) /usr/share/postgresql-common/percona-postgresql-common.postinst
 /usr/share/postgresql-common/init-functions-compat
