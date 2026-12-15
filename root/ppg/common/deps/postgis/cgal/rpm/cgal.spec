@@ -28,8 +28,18 @@
 # CGAL is header-only since 5.0: the build only configures and installs the
 # headers, the CMake config and the cgal_create_* scripts.
 %define _sourcename CGAL
+%if 0%{?suse_version} == 1500
+# SLE 15 SP7 gets CGAL 5.6.3, the version production EL8 builds sfcgal 2.3.0
+# with (EPEL CGAL-devel 5.6.3 + Boost 1.78 + GCC 14 + -DCGAL_DO_NOT_USE_BOOST_MP).
+# CGAL 6's CORE number types need Boost.Multiprecision's mpz_int, which that
+# define removes, and Boost 1.78's gmp backend cannot convert to __float128
+# under GCC >= 13 without it. sfcgal needs CGAL >= 5.6. Same layout as 6.2.1.
+%define cgal_version 5.6.3
+%else
+%define cgal_version 6.2.1
+%endif
 Name:           cgal
-Version:        6.2.1
+Version:        %{cgal_version}
 Release:        %!{PKG_REVISION}%{?dist}
 Summary:        Computational Geometry Algorithms Library
 License:        GPL-3.0-or-later AND LGPL-3.0-or-later
