@@ -1,0 +1,3 @@
+# SLE 15's rpmlint does not know SUSE-GPL-2.0-with-openssl-exception, the term
+# SUSE's own python-psycopg2 uses there for the OpenSSL linking exception.
+addFilter("invalid-license")
