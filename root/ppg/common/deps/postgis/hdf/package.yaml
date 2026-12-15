@@ -1,0 +1,24 @@
+title: HDF4 (SLE 15 SP7 only)
+description: |
+  HDF4 (hdf, libhdf4, hdf-devel, hdf-devel-static) for gdal313's HDF4
+  driver on SLE_15_SP7: SP7 does not ship it (it is Package Hub only), and
+  Package Hub is not an allowed repository. SLE 16 gdal313 builds without
+  HDF4 and the other repositories take it from their distribution or
+  PGDG. Ported from openSUSE:Backports:SLE-15-SP7/hdf (4.2.11), serial
+  flavour only: no openmpi/mvapich2 builds and no Fortran libraries.
+build:
+  RockyLinux_8: false
+  RockyLinux_9: false
+  RockyLinux_9.6: false
+  RockyLinux_10: false
+  UBI_8: false
+  UBI_9: false
+  UBI_10: false
+  Debian_12: false
+  Debian_13: false
+  Ubuntu_22.04: false
+  Ubuntu_24.04: false
+  Ubuntu_26.04: false
+  openSUSE_Tumbleweed: false
+  SLE_16: false
+  SLE_15_SP7: true
