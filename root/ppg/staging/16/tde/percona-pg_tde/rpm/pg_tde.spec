@@ -76,7 +76,7 @@ Summary:        Just-in-time compilation support for pg_tde
 Requires:       %{name}%{?_isa} = %{version}-%{release}
 %if 0%{?suse_version} == 1500
 BuildRequires:  llvm19-devel clang19-devel
-Requires:       llvm19
+Requires:       libLLVM19
 %else
 BuildRequires:  llvm-devel clang-devel
 %endif

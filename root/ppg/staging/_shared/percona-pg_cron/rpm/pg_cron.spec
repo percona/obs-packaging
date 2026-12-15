@@ -62,7 +62,7 @@ Requires:	%{name}%{?_isa} = %{version}-%{release}
 
 %if 0%{?suse_version} == 1500
 BuildRequires:	llvm19-devel clang19-devel
-Requires:	llvm19
+Requires:	libLLVM19
 %endif
 %if 0%{?suse_version} >= 1600
 BuildRequires:	llvm-devel clang-devel
