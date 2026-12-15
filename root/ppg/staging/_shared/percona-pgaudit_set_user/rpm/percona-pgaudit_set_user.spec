@@ -41,7 +41,11 @@ BuildRequires:	openssl-devel
 BuildRequires:  gcc-toolset-%{gts_version}-gcc gcc-toolset-%{gts_version}-gcc-c++ gcc-toolset-%{gts_version}-annobin-plugin-gcc
 %endif
 %if %llvm
+%if 0%{?suse_version} == 1500
+BuildRequires:	clang19 llvm19
+%else
 BuildRequires:	clang llvm
+%endif
 %endif
 
 Requires:	percona-postgresql%{pgmajorversion}-server

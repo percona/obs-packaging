@@ -26,7 +26,11 @@ BuildRequires:  percona-postgresql%{pgmajorversion}-server
 BuildRequires:  percona-postgresql%{pgmajorversion}-devel
 BuildRequires:  openssl-devel
 BuildRequires:  krb5-devel
+%if 0%{?suse_version} == 1500
+BuildRequires:  clang19 llvm19
+%else
 BuildRequires:  clang llvm
+%endif
 
 Requires:       postgresql%{pgmajorversion}
 Requires:       postgresql%{pgmajorversion}-libs

@@ -39,7 +39,11 @@ extension provides the US dataset used by the parser.
 Summary:	Just-in-time compilation support for address_standardizer
 Requires:	%{name}%{?_isa} = %{version}-%{release}
 
+%if 0%{?suse_version} == 1500
+BuildRequires:	llvm19-devel clang19-devel clang19 llvm19
+%else
 BuildRequires:	llvm-devel clang-devel clang llvm
+%endif
 
 %description llvmjit
 This package provides JIT support for address_standardizer

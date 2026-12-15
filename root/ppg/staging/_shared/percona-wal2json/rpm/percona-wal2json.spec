@@ -30,7 +30,11 @@ Source0:	percona-%{sname}-%{version}.tar.gz
 URL:		https://github.com/eulerto/wal2json
 BuildRequires:	percona-postgresql%{pgmajorversion}-devel
 %if %llvm
+%if 0%{?suse_version} == 1500
+BuildRequires:	clang19 llvm19
+%else
 BuildRequires:	clang llvm
+%endif
 %endif
 %if 0%{?gts_version}
 BuildRequires:  gcc-toolset-%{gts_version}-gcc gcc-toolset-%{gts_version}-gcc-c++ gcc-toolset-%{gts_version}-annobin-plugin-gcc
