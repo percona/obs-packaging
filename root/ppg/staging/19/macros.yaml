@@ -21,6 +21,9 @@
 # directory and file names upstream installs carry it) and the same without
 # the dot for the RPM names.  Bump both with POSTGIS_VERSION on a new major;
 # root/ppg/devel/19/macros.yaml carries the major of upstream master.
+# From PostGIS 3.8 there is no -gui subpackage (the spec stops building it):
+# when POSTGIS_RPM_MAJOR reaches 38 here, the container Dockerfiles that
+# install percona-postgis<major>_<pg>-gui must stop doing so for PG 19.
 - POSTGIS_MAJOR_VERSION: 3.7
 - POSTGIS_RPM_MAJOR: 37
 # pg_tde has no PG 19 tag yet: build upstream main under a pre-release

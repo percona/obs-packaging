@@ -52,7 +52,13 @@
 %endif
 
 %{!?utils:%global	utils 1}
+# PERCONA: upstream removed shp2pgsql-gui in PostGIS 3.8 (postgis 621b51c38,
+# PSC vote 2026-12-04), so there is no -gui subpackage from 3.8 on.
+%if %!{POSTGIS_RPM_MAJOR} >= 38
+%{!?shp2pgsqlgui:%global	shp2pgsqlgui 0}
+%else
 %{!?shp2pgsqlgui:%global	shp2pgsqlgui 1}
+%endif
 %if 0%{?suse_version} >= 1315
 %{!?raster:%global     raster 0}
 %else
@@ -173,6 +179,9 @@ Requires(post):	%{_sbindir}/update-alternatives
 Provides:	%{sname} = %{version}-%{release}
 Obsoletes:	%{sname}3_%{pgmajorversion} <= %{postgismajorversion}.0-1
 Provides:	%{sname}3_%{pgmajorversion} => %{postgismajorversion}.0
+%if !%{shp2pgsqlgui}
+Obsoletes:	%{name}-gui < %{version}-%{release}
+%endif
 
 Suggests:	percona-postgis-tiger-geocoder%{pgmajorversion}
 Suggests:	percona-address-standardizer%{pgmajorversion}
