@@ -124,6 +124,11 @@ export CXX=g++-14
 %meson_build
 
 %install
+%if 0%{?suse_version} == 1500
+# The extensions carry the deliberate RUNPATH /usr/pgsql-N/lib (PGDG layout, no
+# ld.so.conf.d); SLE 15's brp-35-rpath rejects it unless told otherwise.
+export NO_BRP_CHECK_RPATH=true
+%endif
 %{__rm} -rf %{buildroot}
 %meson_install
 find %{buildroot}%{pginstdir} -type f \( -name '*.so' -o -name 'pg_tde_*' \) -exec chrpath --delete {} \; 2>/dev/null || true

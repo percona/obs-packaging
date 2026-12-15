@@ -65,6 +65,11 @@ sed -i 's:PG_CONFIG = pg_config:PG_CONFIG = /usr/pgsql-%{pgmajorversion}/bin/pg_
 
 
 %install
+%if 0%{?suse_version} == 1500
+# The extensions carry the deliberate RUNPATH /usr/pgsql-N/lib (PGDG layout, no
+# ld.so.conf.d); SLE 15's brp-35-rpath rejects it unless told otherwise.
+export NO_BRP_CHECK_RPATH=true
+%endif
 %{__make}  USE_PGXS=1 %{?_smp_mflags} DESTDIR=%{buildroot} install
 # Install README and howto file under PostgreSQL installation directory:
 %{__install} -d %{buildroot}%{pginstdir}/doc/extension

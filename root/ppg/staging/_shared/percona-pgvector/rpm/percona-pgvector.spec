@@ -93,6 +93,11 @@ source /opt/rh/gcc-toolset-%{gts_version}/enable
 USE_PGXS=1 PATH=%{pginstdir}/bin:$PATH %{__make} %{?_smp_mflags} %{with_llvm_arg} %{optflags_arg}
 
 %install
+%if 0%{?suse_version} == 1500
+# The extensions carry the deliberate RUNPATH /usr/pgsql-N/lib (PGDG layout, no
+# ld.so.conf.d); SLE 15's brp-35-rpath rejects it unless told otherwise.
+export NO_BRP_CHECK_RPATH=true
+%endif
 %{__rm} -rf %{buildroot}
 USE_PGXS=1 PATH=%{pginstdir}/bin:$PATH %{__make} %{?_smp_mflags} %{with_llvm_arg} %{optflags_arg} install DESTDIR=%{buildroot}
 
