@@ -23,7 +23,12 @@ Release:        %!{PKG_REVISION}%{?dist}
 Vendor:		Percona LLC
 Packager:	Percona LLC
 Summary:	Enables SQLite to support spatial data
+%if 0%{?suse_version} == 1500
+# SLE 15 rpmlint rejects non-SPDX license strings
+License:	MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later
+%else
 License:	MPLv1.1 or GPLv2+ or LGPLv2+
+%endif
 URL:		https://www.gaia-gis.it/fossil/libspatialite
 Source0:	%{sname}-%{version}.tar.gz
 
@@ -105,6 +110,10 @@ LDFLAGS="$LDFLAGS -L%{geosinstdir}/lib64 -L%{projinstdir}/lib64 -Wl,-rpath,%{lib
 %{__make} %{?_smp_mflags}
 
 %install
+%if 0%{?suse_version} == 1500
+# RUNPATH to the private /usr/libspatialite50 prefix is deliberate (no ld.so.conf.d); SLE 15's brp-35-rpath rejects it unless told otherwise.
+export NO_BRP_CHECK_RPATH=true
+%endif
 %{__rm} -rf %{buildroot}
 
 %{__make} install DESTDIR=%{buildroot}
