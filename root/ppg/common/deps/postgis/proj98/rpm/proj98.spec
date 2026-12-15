@@ -84,6 +84,10 @@ cmake ..\
 popd
 
 %install
+%if 0%{?suse_version} == 1500
+# RUNPATH to the private /usr/proj98 prefix is deliberate (no ld.so.conf.d); SLE 15's brp-35-rpath rejects it unless told otherwise.
+export NO_BRP_CHECK_RPATH=true
+%endif
 %if 0%{?gts_version}
 source /opt/rh/gcc-toolset-%{gts_version}/enable
 %endif
