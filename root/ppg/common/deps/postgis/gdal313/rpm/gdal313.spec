@@ -145,7 +145,10 @@ BuildRequires:	libarchive-devel >= 3.5.0
 %if 0%{?rhel} || 0%{?fedora}
 BuildRequires:	libarrow-devel
 %endif
+%if 0%{?suse_version} != 1500
+# not shipped by SLE 15 SP7 (Package Hub only); GDAL falls back to zlib
 BuildRequires:	libdeflate-devel
+%endif
 %endif
 # For 'mvn_artifact' and 'mvn_install'
 BuildRequires:	libgeotiff%{libgeotiffmajorversion}-devel
@@ -223,8 +226,9 @@ BuildRequires:	tex(xtab.sty)
 BuildRequires:	unixODBC-devel
 
 %if 0%{?suse_version} == 1500
-BuildRequires:	hdf hdf-devel hdf-devel-static
-BuildRequires:	hdf5 hdf5-devel hdf5-devel-static
+# No HDF4 (hdf is Package Hub only, so GDAL's HDF4 driver is not built) and
+# no hdf5-devel-static (only needed to link HDF4 statically)
+BuildRequires:	hdf5 hdf5-devel
 BuildRequires:	libexpat-devel libjson-c-devel
 BuildRequires:	libjasper-devel
 BuildRequires:	libxerces-c-devel
@@ -273,6 +277,9 @@ BuildRequires:	qhull-devel
 %if 0%{?fedora} >= 42 || 0%{?rhel} >= 9
 BuildRequires:	SFCGAL-devel >= 2.0.0
 %else
+%if 0%{?suse_version} == 1500
+# no sfcgal on SLE 15 SP7 (needs CGAL >= 5.6 / Boost >= 1.74)
+%else
 %if 0%{?suse_version}
 # PERCONA: our common:deps sfcgal is named sfcgal on SUSE (as openSUSE's own).
 BuildRequires:	sfcgal-devel
@@ -280,7 +287,6 @@ BuildRequires:	sfcgal-devel
 BuildRequires:	SFCGAL-devel
 %endif
 %endif
-%if 0%{?suse_version} == 1500
 %endif
 
 BuildRequires:	shapelib-devel curl-devel >= 7.68
@@ -482,6 +488,10 @@ LDFLAGS="$LDFLAGS -L%{projinstdir}/lib64 -L%{libgeotiffinstdir}/lib -L%{geosinst
 %cmake_build
 
 %install
+%if 0%{?suse_version} == 1500
+# RUNPATH to the private /usr/gdal313 prefix is deliberate (no ld.so.conf.d); SLE 15's brp-35-rpath rejects it unless told otherwise.
+export NO_BRP_CHECK_RPATH=true
+%endif
 # Use a newer GCC on SLES 15 to install this version of GDAL:
 %if 0%{?suse_version} == 1500
 export CC=/usr/bin/gcc-13
