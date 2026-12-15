@@ -85,6 +85,10 @@ cmake .. -DCMAKE_C_COMPILER_LAUNCHER=ccache \
 popd
 
 %install
+%if 0%{?suse_version} == 1500
+# RUNPATH to the private /usr/libgeotiff17 prefix is deliberate (no ld.so.conf.d); SLE 15's brp-35-rpath rejects it unless told otherwise.
+export NO_BRP_CHECK_RPATH=true
+%endif
 # install libgeotiff
 pushd build
 %{__make} -C "%{_vpath_builddir}" %{?_smp_mflags} install DESTDIR=%{buildroot}
