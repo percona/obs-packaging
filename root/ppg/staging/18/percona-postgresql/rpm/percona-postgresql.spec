@@ -156,7 +156,11 @@ BuildRequires:	liburing-devel
 %endif
 
 %if %llvm
+%if 0%{?suse_version} == 1500
+BuildRequires:  llvm19-devel clang19-devel clang19
+%else
 BuildRequires:	llvm-devel >= 19 clang-devel >= 19
+%endif
 %endif
 
 %if %nls
@@ -244,7 +248,7 @@ BuildRequires: openssl-devel
 
 %if %uuid
 %if 0%{?suse_version} >= 1500
-%if 0%{?suse_version} == 1600
+%if 0%{?suse_version} == 1500 || 0%{?suse_version} == 1600
 BuildRequires:  libuuid-devel
 %else
 BuildRequires:	uuid-devel
@@ -468,7 +472,11 @@ Requires:	libicu-devel
 %endif
 
 %if %llvm
+%if 0%{?suse_version} == 1500
+Requires:	llvm19-devel clang19-devel
+%else
 Requires:	llvm-devel >= 19 clang-devel >= 19
+%endif
 %endif
 
 %if %enabletaptests
@@ -500,7 +508,7 @@ to develop applications which will interact with a PostgreSQL server.
 Summary:        Just-in-time compilation support for PostgreSQL
 Requires:       %{name}-server = %{epoch}:%{version}-%{release}
 %if 0%{?suse_version} == 1500
-Requires:	libLLVM17
+Requires:	libLLVM19
 %endif
 %if 0%{?fedora} || 0%{?rhel}
 Requires:	llvm >= 19

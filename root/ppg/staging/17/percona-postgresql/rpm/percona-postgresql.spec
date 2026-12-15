@@ -149,7 +149,11 @@ Requires:       libicu
 %endif
 
 %if %llvm
+%if 0%{?suse_version} == 1500
+BuildRequires:  llvm19-devel clang19-devel clang19
+%else
 BuildRequires:	llvm-devel >= 19 clang-devel >= 19
+%endif
 %endif
 
 %if %kerberos
@@ -246,7 +250,7 @@ BuildRequires:        openssl-devel-engine
 %if %uuid
 %if 0%{?suse_version}
 %if 0%{?suse_version} >= 1500
-%if 0%{?suse_version} == 1600
+%if 0%{?suse_version} == 1500 || 0%{?suse_version} == 1600
 BuildRequires:  libuuid-devel
 %else
 BuildRequires:  uuid-devel
@@ -434,7 +438,11 @@ Requires:       libicu-devel
 # `Requires: llvm >= 19`: openSUSE Leap 16 ships llvm-devel/clang-devel
 # as version "19", which RPM orders below "19.0".
 %if %llvm
+%if 0%{?suse_version} == 1500
+Requires:	llvm19-devel clang19-devel
+%else
 Requires:       llvm-devel >= 19 clang-devel >= 19
+%endif
 %endif
 
 %if %enabletaptests
@@ -493,7 +501,7 @@ Summary:        Just-in-time compilation support for PostgreSQL
 Group:          Productivity/Databases/Servers
 Requires:       %{name}-server = %{epoch}:%{version}-%{release}
 %if 0%{?suse_version} == 1500
-Requires:        libLLVM17
+Requires:        libLLVM19
 %endif
 %if 0%{?fedora} || 0%{?rhel}
 Requires:       llvm => 19
