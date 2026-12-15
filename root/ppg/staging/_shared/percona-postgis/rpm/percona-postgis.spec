@@ -67,6 +67,19 @@
 %{!?sfcgal:%global	sfcgal 1}
 %endif
 
+# SLE 15: sfcgal's C header uses [[deprecated]] attributes, which the default
+# GCC 7 rejects in C. EL8 gets GCC 14 as plain "gcc" from gcc-toolset-14; do
+# the same with a PATH directory whose gcc/cc/g++/c++ are the GCC 14 ones.
+# PGXS (Makefile.global from the GCC 7 built server) compiles and links
+# postgis-3.so with a bare "gcc", and -flto objects from two compilers cannot
+# be linked together, so exporting CC is not enough. Expands to nothing
+# elsewhere.
+%if 0%{?suse_version} == 1500
+%global gcc14_path_shim mkdir -p %{_builddir}/gcc14-bin; ln -sf /usr/bin/gcc-14 %{_builddir}/gcc14-bin/gcc; ln -sf /usr/bin/gcc-14 %{_builddir}/gcc14-bin/cc; ln -sf /usr/bin/g++-14 %{_builddir}/gcc14-bin/g++; ln -sf /usr/bin/g++-14 %{_builddir}/gcc14-bin/c++; for t in ar nm ranlib; do ln -sf /usr/bin/gcc-$t-14 %{_builddir}/gcc14-bin/gcc-$t; done; export PATH=%{_builddir}/gcc14-bin:$PATH
+%else
+%global gcc14_path_shim %{nil}
+%endif
+
 Summary:	Geographic Information Systems Extensions to PostgreSQL
 Name:		percona-postgis%{postgiscurrmajorversion}_%{pgmajorversion}
 Version:	1.0.0
@@ -255,7 +268,8 @@ Summary:	Just-in-time compilation support for postgis35
 Requires:	%{name}%{?_isa} = %{version}-%{release}
 %if 0%{?suse_version} == 1500
 BuildRequires:	llvm19-devel clang19-devel
-Requires:	llvm19
+# libLLVM19 is in Basesystem (llvm19 itself is Development Tools)
+Requires:	libLLVM19
 %endif
 %if 0%{?suse_version} >= 1600
 BuildRequires:	llvm-devel clang-devel
@@ -296,23 +310,7 @@ export PATH=/usr/bin:$PATH
 %if 0%{?gts_version}
 source /opt/rh/gcc-toolset-%{gts_version}/enable
 %endif
-%if 0%{?suse_version} == 1500
-# sfcgal's C header uses [[deprecated]] attributes, which SLE 15's default
-# GCC 7 rejects in C. EL8 gets GCC 14 as plain "gcc" from gcc-toolset-14
-# above; do the same here with a PATH directory whose gcc/cc/g++/c++ are the
-# GCC 14 ones. PGXS (Makefile.global from the GCC 7 built server) compiles
-# and links postgis-3.so with a bare "gcc", and -flto objects from two
-# compilers cannot be linked together, so exporting CC is not enough.
-mkdir -p %{_builddir}/gcc14-bin
-ln -sf /usr/bin/gcc-14 %{_builddir}/gcc14-bin/gcc
-ln -sf /usr/bin/gcc-14 %{_builddir}/gcc14-bin/cc
-ln -sf /usr/bin/g++-14 %{_builddir}/gcc14-bin/g++
-ln -sf /usr/bin/g++-14 %{_builddir}/gcc14-bin/c++
-for t in ar nm ranlib; do
-  ln -sf /usr/bin/gcc-$t-14 %{_builddir}/gcc14-bin/gcc-$t
-done
-export PATH=%{_builddir}/gcc14-bin:$PATH
-%endif
+%{gcc14_path_shim}
 export ACLOCAL=aclocal
 export AUTOMAKE=automake
 export AUTOCONF=autoconf
@@ -361,23 +359,7 @@ export NO_BRP_CHECK_RPATH=true
 %if 0%{?gts_version}
 source /opt/rh/gcc-toolset-%{gts_version}/enable
 %endif
-%if 0%{?suse_version} == 1500
-# sfcgal's C header uses [[deprecated]] attributes, which SLE 15's default
-# GCC 7 rejects in C. EL8 gets GCC 14 as plain "gcc" from gcc-toolset-14
-# above; do the same here with a PATH directory whose gcc/cc/g++/c++ are the
-# GCC 14 ones. PGXS (Makefile.global from the GCC 7 built server) compiles
-# and links postgis-3.so with a bare "gcc", and -flto objects from two
-# compilers cannot be linked together, so exporting CC is not enough.
-mkdir -p %{_builddir}/gcc14-bin
-ln -sf /usr/bin/gcc-14 %{_builddir}/gcc14-bin/gcc
-ln -sf /usr/bin/gcc-14 %{_builddir}/gcc14-bin/cc
-ln -sf /usr/bin/g++-14 %{_builddir}/gcc14-bin/g++
-ln -sf /usr/bin/g++-14 %{_builddir}/gcc14-bin/c++
-for t in ar nm ranlib; do
-  ln -sf /usr/bin/gcc-$t-14 %{_builddir}/gcc14-bin/gcc-$t
-done
-export PATH=%{_builddir}/gcc14-bin:$PATH
-%endif
+%{gcc14_path_shim}
 %{__rm} -rf %{buildroot}
 SHLIB_LINK="$SHLIB_LINK" %{__make} %{?_smp_mflags} install DESTDIR=%{buildroot}
 
