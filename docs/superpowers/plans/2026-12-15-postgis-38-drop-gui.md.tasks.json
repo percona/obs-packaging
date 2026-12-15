@@ -4,7 +4,7 @@
     {
       "id": 1,
       "subject": "Task 1: Default `shp2pgsqlgui` to 0 for PostGIS >= 3.8",
-      "status": "pending",
+      "status": "completed",
       "description": "**Goal:** The shared PG 19 PostGIS spec produces no `-gui` subpackage when `POSTGIS_RPM_MAJOR` >= 38 and an unchanged package set when it is 37.\n\n**Files:**\n- Modify: `root/ppg/staging/19/percona-postgis/rpm/percona-postgis.spec:55` (the `shp2pgsqlgui` default) and the main package header near line 174 (`Obsoletes`)\n- Modify: `root/ppg/staging/19/macros.yaml:19-22` (comment above `POSTGIS_MAJOR_VERSION`)\n- Create (commit as-is): `docs/superpowers/plans/2026-12-15-postgis-38-drop-gui.md`, `docs/superpowers/plans/2026-12-15-postgis-38-drop-gui.md.tasks.json`\n\n**Acceptance Criteria:**\n- [ ] Parsed with `POSTGIS_RPM_MAJOR` = 38, the spec lists exactly `percona-postgis38_19`, `-client`, `-devel`, `-docs`, `-utils`, `-llvmjit`; no `-gui`; no `--with-gui` and no `gtk2-devel` in the expanded spec.\n- [ ] Parsed with `POSTGIS_RPM_MAJOR` = 37, the spec still lists `percona-postgis37_19-gui`, and the expanded spec contains `--with-gui` and `gtk2-devel`.\n- [ ] With 38, the main package carries `Obsoletes: percona-postgis38_19-gui < <version>-<release>`; with 37 it does not.\n- [ ] `git diff --stat percona/main` shows only the spec, `root/ppg/staging/19/macros.yaml` and the two plan files.\n\n**Verify:** the parse check in Step 3 prints `OK 37` and `OK 38`.\n\nFull steps: docs/superpowers/plans/2026-12-15-postgis-38-drop-gui.md\n\n```json:metadata\n{\"files\": [\"root/ppg/staging/19/percona-postgis/rpm/percona-postgis.spec\", \"root/ppg/staging/19/macros.yaml\", \"docs/superpowers/plans/2026-12-15-postgis-38-drop-gui.md\", \"docs/superpowers/plans/2026-12-15-postgis-38-drop-gui.md.tasks.json\"], \"verifyCommand\": \"parse check in Task 1 Step 3 prints 'OK 37' and 'OK 38'\", \"acceptanceCriteria\": [\"POSTGIS_RPM_MAJOR=38: no -gui subpackage, no --with-gui, no gtk2-devel\", \"POSTGIS_RPM_MAJOR=37: percona-postgis37_19-gui, --with-gui and gtk2-devel still present\", \"38: main package Obsoletes percona-postgis38_19-gui; 37: it does not\", \"diff vs percona/main touches only the spec, staging/19/macros.yaml and the two plan files\"], \"modelTier\": \"mechanical\"}\n```"
     },
     {
@@ -17,5 +17,5 @@
       ]
     }
   ],
-  "lastUpdated": "2026-12-15"
+  "lastUpdated": "2026-12-15T16:10:00Z"
 }
