@@ -1,0 +1,27 @@
+title: perl-DBD-Pg (SLE 15 SP7 and SLE 16)
+description: |
+  perl-DBD-Pg for percona-postgis-utils on SLE_15_SP7 and SLE_16. SP7 ships
+  it in the Development Tools module only (not an allowed runtime source)
+  and SLE 16 (SLFO 1.2) not at all. Built once here against SUSE's own
+  libpq5 / postgresql-devel (this project does not see percona-postgresql),
+  and aggregated into every ppg:staging:<major>. Every other repository
+  resolves perl-DBD-Pg from its distribution. Ported from
+  SUSE:SLE-15-SP7:GA/perl-DBD-Pg (3.18.0, same as
+  openSUSE:Backports:SLE-16.0), without the test suite (it starts a
+  temporary PostgreSQL server).
+build:
+  RockyLinux_8: false
+  RockyLinux_9: false
+  RockyLinux_9.6: false
+  RockyLinux_10: false
+  UBI_8: false
+  UBI_9: false
+  UBI_10: false
+  Debian_12: false
+  Debian_13: false
+  Ubuntu_22.04: false
+  Ubuntu_24.04: false
+  Ubuntu_26.04: false
+  openSUSE_Tumbleweed: false
+  SLE_16: true
+  SLE_15_SP7: true
