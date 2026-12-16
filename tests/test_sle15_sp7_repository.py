@@ -18,6 +18,8 @@ _INHERITING = [
     "ppg/common/deps/postgis",
     "common/deps/build",
     "ppg/staging/common/tools",
+    "tools/staging",
+    "tools/staging/percona-release",
 ]
 
 
@@ -40,13 +42,6 @@ def test_repository_defined_with_two_paths(rel):
     ]
     assert paths.count(("SUSE:SLE-15-SP7:Update", "standard")) == 1
     assert repo["archs"] == ["x86_64", "aarch64"]
-
-
-def test_tools_staging_has_no_repository():
-    for rel in ("tools/staging", "tools/staging/percona-release"):
-        assert (common.REPO_ROOT / rel).exists(), rel
-        names = [r["name"] for r in _cfg(rel)["repositories"]]
-        assert _REPO not in names
 
 
 def _all_projects():
