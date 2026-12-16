@@ -80,3 +80,6 @@ sed -i -e 's,/pro/bin/perl,/usr/bin/perl,' examples/*
 %doc ChangeLog CONTRIBUTING.md examples README
 
 %changelog
+* Tue Dec 15 2026 Percona Build/Release Team <eng-build@percona.com> - 1.34-1
+- Initial build of perl-Text-CSV_XS 1.34 for SLE 15 SP7, ported from SUSE:SLE-15-SP7:GA
+  (percona-pgbadger requires it; SP7 ships it in the Development Tools module only)

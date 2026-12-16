@@ -40,18 +40,30 @@ about a point.
 
 %package -n libqhull
 Summary: -n libqhull
+%if 0%{?suse_version} == 1500
+# Package Hub's libqhull7-7_2_0 installs the same libqhull*.so.7.2.0 files
+Conflicts: libqhull7-7_2_0
+%endif
 
 %description -n libqhull
 %{summary}
 
 %package -n libqhull_r
 Summary: libqhull_r
+%if 0%{?suse_version} == 1500
+# Package Hub's libqhull7-7_2_0 installs the same libqhull*.so.7.2.0 files
+Conflicts: libqhull7-7_2_0
+%endif
 
 %description -n libqhull_r
 %{summary}
 
 %package -n libqhull_p
 Summary: libqhull_p
+%if 0%{?suse_version} == 1500
+# Package Hub's libqhull7-7_2_0 installs the same libqhull*.so.7.2.0 files
+Conflicts: libqhull7-7_2_0
+%endif
 
 %description -n libqhull_p
 %{summary}
