@@ -95,7 +95,8 @@ every package in the repository.
   yet (it waits for the SUSE side of QA and the secret): today only Leap 16.0
   is checked for `SLE_16`.
   `SLE_15_SP7` (SLE 15 SP7) is not checked here: installation of the SLE 15
-  packages is tested in the Jenkins CI instead.
+  packages is tested in the Jenkins CI instead. Leaving it out also skips the
+  parity, server-dependency and epoch checks for that repository.
 
 `installable.images.<repository>` in the config is either an image, or a list
 of `{name, image, register?}` with one entry per OS image. A list gives one
