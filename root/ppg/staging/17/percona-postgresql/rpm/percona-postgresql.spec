@@ -745,6 +745,25 @@ export PYTHON=%{_bindir}/python3.12
 	--docdir=%{pgbaseinstdir}/doc \
 	--htmldir=%{pgbaseinstdir}/doc/html
 
+%if %llvm && 0%{?suse_version}
+# PERCONA: we link LLVM statically (llvm-config --link-static), but SUSE
+# ships no static LLVM archives, so llvm-config returns nothing and
+# llvmjit.so is linked without LLVM ("undefined symbol" at runtime).
+# Link the shared libLLVM.so on SUSE instead.
+# config.log records the llvm-config configure used (Makefile.global does not).
+llvm_config=$(sed -n "s/^LLVM_CONFIG='\(.*\)'$/\1/p" config.log | head -n 1)
+[ -x "$llvm_config" ] || {
+        echo "cannot find the llvm-config configure used in config.log" >&2
+        exit 1
+}
+llvm_libs="$($llvm_config --link-shared --libs) $($llvm_config --link-shared --system-libs)"
+sed -i "s|^LLVM_LIBS *=.*|LLVM_LIBS = $llvm_libs|" src/Makefile.global
+grep -q '^LLVM_LIBS *=.*-lLLVM' src/Makefile.global || {
+        echo "LLVM_LIBS has no -lLLVM after the SUSE fixup" >&2
+        exit 1
+}
+%endif
+
 cd src/backend
 MAKELEVEL=0 %{__make} submake-generated-headers
 cd ../..
@@ -805,6 +824,19 @@ pushd doc/src; make all; popd
 %{__rm} -rf %{buildroot}
 
 %{__make} DESTDIR=%{buildroot} install
+
+%if %llvm
+# PERCONA: refuse to package an llvmjit.so that uses LLVM symbols without
+# linking the library that defines them (EL links the static LLVM archives
+# in, so it has no such symbols; SUSE must NEED libLLVM.so). Such a module
+# builds fine but fails to load at runtime.
+llvmjit_so=%{buildroot}%{pgbaseinstdir}/lib/llvmjit.so
+if nm -D --undefined-only "$llvmjit_so" | grep -q -E ' U (_Z[A-Z]*N4llvm|LLVM)' && \
+   ! readelf -d "$llvmjit_so" | grep -q 'NEEDED.*libLLVM'; then
+        echo "llvmjit.so has undefined LLVM symbols but does not link libLLVM" >&2
+        exit 1
+fi
+%endif
 
 	# Install PL/Python3
 %if %plpython3
