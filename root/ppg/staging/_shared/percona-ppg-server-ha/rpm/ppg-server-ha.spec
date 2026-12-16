@@ -19,7 +19,12 @@ Requires:       python3.12-etcd
 # python3-etcd builds python313-etcd on SUSE 16 and later.
 Requires:       python313-etcd
 %else
+%if 0%{?suse_version} == 1500
+# SLE 15: patroni runs on python311 (python3-etcd there is the Python 3.6 one)
+Requires:       python311-etcd
+%else
 Requires:       python3-etcd
+%endif
 %endif
 %endif
 Requires:       percona-patroni
