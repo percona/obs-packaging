@@ -240,3 +240,37 @@ Each layer adds its packages to the installability check for `SLE_15_SP7`.
 - The 1500 spec branches are unexercised; expect spec changes in most packages.
 - SLE 16 no longer follows Leap 16 for free: phase 1 may take noticeably
   longer than a rename, and Leap 16 users lose their repository when it lands.
+
+## Phase 2 amendments (2026-12-15)
+
+These decisions were made while phase 2 was carried out and override the
+older text above where they differ.
+
+- One pull request (#397) enables `SLE_15_SP7` and carries the fixes. It does
+  not start with every package `build: false`, and it is not split into one
+  pull request per layer. The five layers stay as the order in which failures
+  were fixed.
+- No SLE 15 install check in this repository. `SLE_15_SP7` is left out of
+  `repos.rpm` in `.github/package-deps-qa.yaml`, so `package-deps-qa` also
+  skips its parity, server-dependency and epoch checks for that repository.
+  Installation is tested in the Jenkins CI.
+- Feature parity: nothing is disabled on SLE 15. When SLE 15 SP7 lacks a
+  dependency in an allowed module, the dependency is packaged here. Newly
+  packaged: boost-1.78, boost-defaults, hdf, libdeflate, superlu, perl-DBD-Pg
+  (also built for SLE 16), perl-Text-CSV_XS. Switched on for SP7 although they
+  are off or unneeded on SLE 16: qhull, nlohmann-json, python3-systemd. CGAL
+  5.6.3 is built on SLE 15 (6.2.1 on SLE 16).
+- The Python stack on SLE 15 is python311 (patroni and every Python
+  dependency are named `python311-*` there).
+- Where the SLE 15 defaults are too old, the specs use LLVM 19 (JIT) and
+  GCC 14 (C++23 and newer C++), pinned only for `suse_version == 1500`.
+
+Known accepted items, pending owner confirmation:
+
+- The server `-devel` packages require `llvm19-devel` and `clang19-devel`,
+  which come from the Development Tools module (not an allowed install-time
+  module).
+- Our Boost 1.78 `-devel` packages conflict with SLE's Boost 1.66 `-devel`
+  (this matters in build roots only).
+- Our `python311-dateutil` and `python311-dns` replace SUSE's differently named
+  `python311-python-dateutil` and `python311-dnspython` (Provides and Obsoletes).
