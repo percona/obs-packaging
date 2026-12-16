@@ -17,7 +17,7 @@
 #
 
 # Ported from openSUSE:Factory/cgal rev 40 (srcmd5
-# 17e11190c637ea6910bdc956e6f7f693, CGAL 6.2.1), built for SLE_16 only
+# 17e11190c637ea6910bdc956e6f7f693, CGAL 6.2.1), built for SLE_16 and SLE_15_SP7
 # (package.yaml): SLE 16 builds against SUSE:SLFO:1.2 without Package Hub,
 # which is where Leap 16 took cgal-devel from, and sfcgal needs
 # libcgal-devel >= 5.6. Changes from Factory: no doc and demo/examples

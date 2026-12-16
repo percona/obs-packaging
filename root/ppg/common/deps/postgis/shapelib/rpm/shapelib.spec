@@ -18,7 +18,7 @@
 # Ported from openSUSE:Backports:SLE-16.0/shapelib rev 1 (srcmd5
 # 902046fc8b7bfe28c36b678fdc31c198, src.opensuse.org pool/shapelib
 # leap-16.0 commit 5608dd71b5e1, shapelib 1.5.0), the package Leap 16
-# built gdal313 against. Built for SLE_16 only (package.yaml): SLE 16
+# built gdal313 against. Built for SLE_16 and SLE_15_SP7 (package.yaml): SLE 16
 # builds against SUSE:SLFO:1.2 without Package Hub. gdal313.spec requires
 # shapelib-devel, which libshp-devel provides. Changes from Backports:
 # Release, source from the obs/_service download, no web/ docs.

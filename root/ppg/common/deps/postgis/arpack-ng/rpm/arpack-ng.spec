@@ -18,7 +18,7 @@
 # Ported from openSUSE:Backports:SLE-16.0/arpack-ng rev 1 (srcmd5
 # 862378d64d883c49397275defb2fb30e, src.opensuse.org pool/arpack-ng
 # leap-16.0 commit a9895dc54b4d, arpack-ng 3.9.1), the package Leap 16
-# built armadillo (gdal313) against. Built for SLE_16 only (package.yaml):
+# built armadillo (gdal313) against. Built for SLE_16 and SLE_15_SP7 (package.yaml):
 # SLE 16 builds against SUSE:SLFO:1.2 without Package Hub. Changes from
 # Backports: Release, the source from the obs/_service download; the serial
 # flavour only (no _multibuild, no openmpi parpack flavours, no
