@@ -31,7 +31,13 @@ Requires:	libevent >= 2.0
 %if 0%{?rhel} >= 8
 Requires:	python3.12 python3.12-psycopg2
 %else
+%if 0%{?suse_version} == 1500
+# SLE 15: the stack runs on python311 (our python311-psycopg2); the system
+# python3 is 3.6
+Requires:	python311 python311-psycopg2
+%else
 Requires:	python3 python3-psycopg2
+%endif
 %endif
 BuildRequires:	pam-devel
 
@@ -185,6 +191,9 @@ PATH=%{pginstdir}/bin:$PATH PYTHONIOENCODING=utf8 \
 %{__install} -p -m 700 etc/mkauth.py %{buildroot}%{_sysconfdir}/%{sname}/
 %if 0%{?rhel} >= 8
 sed -i 's|/usr/bin/env python3|/usr/bin/python3.12|' %{buildroot}%{_sysconfdir}/%{sname}/mkauth.py
+%endif
+%if 0%{?suse_version} == 1500
+sed -i 's|/usr/bin/env python3|/usr/bin/python3.11|' %{buildroot}%{_sysconfdir}/%{sname}/mkauth.py
 %endif
 
 %{__install} -d %{buildroot}%{_unitdir}
