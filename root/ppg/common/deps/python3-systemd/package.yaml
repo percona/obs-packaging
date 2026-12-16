@@ -9,6 +9,8 @@ build:
   Ubuntu_26.04: false
   openSUSE_Tumbleweed: false
   SLE_16: false
-  SLE_15_SP7: false
+  # SLE 16 ships python313-systemd itself; SLE 15 SP7 has no python311-systemd,
+  # so build it for the python311 flavour percona-patroni uses there.
+  SLE_15_SP7: true
   # UBI 10 ships python3-systemd (baseos) and its system python is 3.12.
   UBI_10: false
