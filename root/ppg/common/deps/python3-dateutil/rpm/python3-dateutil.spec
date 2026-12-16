@@ -40,6 +40,12 @@ BuildRequires:  python%{python3_buildversion}-devel
 BuildRequires:  python%{python3_buildversion}-setuptools
 
 Requires:       %{python3_pkgprefix}-six >= 1.5
+%if 0%{?suse_version} == 1500
+# SUSE ships the same module as python311-python-dateutil (2.8.2 on SLE 15
+# SP7); both would install site-packages/dateutil, so replace it.
+Provides:       python311-python-dateutil = %{version}-%{release}
+Obsoletes:      python311-python-dateutil < %{version}-%{release}
+%endif
 
 %description
 The dateutil module provides powerful extensions to the standard datetime module,
