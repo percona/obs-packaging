@@ -72,3 +72,6 @@ perl Makefile.PL INSTALLDIRS=vendor OPTIMIZE="%{optflags} -std=gnu11"
 %doc Changes CONTRIBUTING.md README README.dev README.win32 TODO win32.mak
 
 %changelog
+* Tue Dec 15 2026 Percona Build/Release Team <eng-build@percona.com> - 3.18.0-1
+- Initial build of perl-DBD-Pg 3.18.0 for SLE 15 SP7 and SLE 16, ported from SUSE:SLE-15-SP7:GA
+  (percona-postgis-utils requires it)

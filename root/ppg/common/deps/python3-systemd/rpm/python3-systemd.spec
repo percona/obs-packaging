@@ -4,10 +4,12 @@
 %global __ospython %{_bindir}/python3.11
 %global systemd_pkgname python311-systemd
 %global systemd_pyver 311
+%global systemd_pydot 3.11
 %else
 %global __ospython %{_bindir}/python3.12
 %global systemd_pkgname python3.12-systemd
 %global systemd_pyver 3.12
+%global systemd_pydot 3.12
 %endif
 
 Name:           %{systemd_pkgname}
@@ -32,7 +34,7 @@ Provides:       python3-systemd = %{version}-%{release}
 Python module for native access to libsystemd facilities: sending
 structured messages to the journal, reading journal files, and querying
 machine/boot identifiers. Needed by percona-patroni for systemd notify
-support under the python3.12 interpreter stream.
+support under the python%{systemd_pydot} interpreter stream.
 
 %prep
 %setup -q -n python3-systemd-%{version}
@@ -52,5 +54,10 @@ find %{buildroot}$sitearch -mindepth 1 -type d | sed "s|%{buildroot}||" >> INSTA
 %license LICENSE.txt
 
 %changelog
+%if 0%{?suse_version} == 1500
+* Tue Dec 15 2026 Percona Build/Release Team <eng-build@percona.com> - 235-1
+- Build python-systemd 235 for python3.11 on SLE 15 SP7 (percona-patroni requires python311-systemd)
+
+%endif
 * Tue Sep 01 2026 Percona Development Team <info@percona.com> - 235-1
 - Initial build of python-systemd 235 for python3.12 (needed by percona-patroni)
