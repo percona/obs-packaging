@@ -21,6 +21,8 @@ BuildRequires:  update-alternatives
 %if 0%{?suse_version}
 # %%post creates the postgres account with groupadd/useradd.
 Requires(post): shadow
+# PgCommon.pm goes to %%{perl_vendorlib} on SUSE (see %%install)
+BuildRequires:  perl
 %endif
 
 %description
@@ -31,6 +33,10 @@ clusters maintained at one time.
 %package -n percona-postgresql-client-common
 Summary: manager for multiple PostgreSQL client versions
 Provides: postgresql-client-common
+%if 0%{?suse_version}
+# PgCommon.pm lives in the versioned %%{perl_vendorlib}: tie it to that perl
+%{perl_requires}
+%endif
 %description -n percona-postgresql-client-common
 The postgresql-client-common package provides a structure under which
 multiple versions of PostgreSQL client programs may be installed at
@@ -114,6 +120,14 @@ sed -i -e 's/#redhat# //' \
     %{buildroot}/usr/share/perl5/PgCommon.pm \
     %{buildroot}/usr/share/postgresql-common/init.d-functions \
     %{buildroot}/usr/share/postgresql-common/pg_getwal
+%if 0%{?suse_version}
+# SUSE perl does not search /usr/share/perl5, so pg_wrapper and the pg_*
+# cluster tools could not load PgCommon.pm. Move it into the vendor dir.
+mkdir -p %{buildroot}%{perl_vendorlib}
+mv %{buildroot}/usr/share/perl5/PgCommon.pm %{buildroot}%{perl_vendorlib}/
+sed -i -e 's|^/usr/share/perl5/PgCommon.pm$|%{perl_vendorlib}/PgCommon.pm|' \
+    files-percona-postgresql-client-common
+%endif
 # install init script
 mkdir -p %{buildroot}/etc/init.d %{buildroot}/etc/logrotate.d
 cp debian/percona-postgresql-common.postgresql.init %{buildroot}/etc/init.d/postgresql
@@ -140,7 +154,9 @@ sed -i '2d' files-percona-postgresql-common-dev
 
 %files -n percona-postgresql-client-common -f files-percona-postgresql-client-common
 %dir /etc/postgresql-common
+%if !0%{?suse_version}
 %dir /usr/share/perl5
+%endif
 %dir /usr/share/postgresql-common
 %dir /usr/share/postgresql-common/pgdg
 
