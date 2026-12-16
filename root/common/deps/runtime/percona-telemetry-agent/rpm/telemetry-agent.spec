@@ -6,7 +6,7 @@ Version: 1.0.0
 Release: 1%{?dist}
 Summary: Percona Telemetry Agent
 Group:  Applications/Databases
-License: GPLv3
+License: AGPL-3.0-only
 URL:  https://github.com/percona/telemetry-agent
 Source: percona-telemetry-agent-%{version}.tar.gz
 Source1: vendor.tar.gz
