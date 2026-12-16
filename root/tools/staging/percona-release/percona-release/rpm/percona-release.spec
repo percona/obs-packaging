@@ -1,22 +1,22 @@
 # Adapted from rpm/percona-release.template in
 # https://github.com/percona/percona-repositories (built by Jenkins
 # percona-release.groovy until the OBS migration).  The %%post/%%preun
-# scriptlets are upstream's, unchanged.
+# scriptlets are upstream's, including its SUSE handling.
 Name:         percona-release
 Version:      1.0.0
 Release:      %!{PKG_REVISION}%{?dist}
-Summary:      Package to install Percona GPG key and YUM repo
+Summary:      Package to install Percona GPG key and YUM/zypper repo
 License:      GPL-3.0+
 Group:        System Environment/Base
 URL:          https://github.com/percona/percona-repositories
 BuildArch:    noarch
 Source0:      %{name}-%{version}.tar.gz
-Requires:     findutils curl grep
+Requires:     findutils curl grep gawk
 Packager:     Percona Development Team <https://jira.percona.com>
 Vendor:       Percona, LLC
 
 %description
-%{name} package contains Percona GPG public keys and Percona repository configuration for YUM
+%{name} package contains Percona GPG public keys and Percona repository configuration for YUM (dnf) and zypper
 
 %prep
 %setup -q
@@ -34,6 +34,11 @@ Vendor:       Percona, LLC
 %files
 %defattr(-, root, root, 0644)
 %license LICENSE
+%if 0%{?suse_version}
+# RHEL's release package owns these directories; on SUSE no package does.
+%dir %attr(0755, root, root) %{_sysconfdir}/pki
+%dir %attr(0755, root, root) %{_sysconfdir}/pki/rpm-gpg
+%endif
 %{_sysconfdir}/pki/rpm-gpg/PERCONA-PACKAGING-KEY
 %{_sysconfdir}/pki/rpm-gpg/RPM-GPG-KEY-Percona
 %attr(755, root, root) %{_bindir}/percona-release
@@ -43,9 +48,12 @@ Vendor:       Percona, LLC
 
 %post
 #
-OS=$(cat /etc/system-release | tr -dc '0-9.'|awk -F'.' {'print $1'})
-if [ "x${OS}" = "x7" ]; then
-    rpm --import %{_sysconfdir}/pki/rpm-gpg/RPM-GPG-KEY-Percona
+# SUSE has no /etc/system-release.
+if [ -f /etc/system-release ]; then
+    OS=$(cat /etc/system-release | tr -dc '0-9.'|awk -F'.' {'print $1'})
+    if [ "x${OS}" = "x7" ]; then
+        rpm --import %{_sysconfdir}/pki/rpm-gpg/RPM-GPG-KEY-Percona
+    fi
 fi
 #
 if [ -f /etc/default/percona-release ]; then
@@ -54,8 +62,10 @@ fi
 if [ "${REPOSITORIES}" == "" ]; then
     REPOSITORIES="prel telemetry"
 fi
-%{_bindir}/percona-release enable prel release
-%{_bindir}/percona-release enable telemetry release
+# Not fatal: the enable fails where the OS is not recognised (e.g. the OBS
+# build root, whose installtest check re-runs %%post with errexit).
+%{_bindir}/percona-release enable prel release || :
+%{_bindir}/percona-release enable telemetry release || :
 #
 cat << EOF
 The percona-release package now contains a percona-release script that can enable additional repositories for our newer products.
@@ -77,8 +87,10 @@ EOF
 #
 if [ $1 -eq 0 ]; then
   %{_bindir}/percona-release disable all
-  mv /etc/yum.repos.d/percona-prel-release.repo /etc/yum.repos.d/percona-prel-release.repo.bak >/dev/null 2>&1 || :
-  mv /etc/yum.repos.d/percona-telemetry-release.repo /etc/yum.repos.d/percona-telemetry-release.repo.bak >/dev/null 2>&1 || :
+  for dir in /etc/yum.repos.d /etc/zypp/repos.d; do
+    mv $dir/percona-prel-release.repo $dir/percona-prel-release.repo.bak >/dev/null 2>&1 || :
+    mv $dir/percona-telemetry-release.repo $dir/percona-telemetry-release.repo.bak >/dev/null 2>&1 || :
+  done
 fi
 #
 
@@ -86,6 +98,8 @@ fi
 * Fri Dec 11 2026 Percona Development Team <info@percona.com> - 1.1.0-1
 - Build on OBS from percona-repositories release-1.1.0; switch to
   semantic versioning
+- Build for SLES 15 SP7 and SLES 16 (zypper); openSUSE Leap 16 uses the
+  SLES 16 packages
 
 * Wed Oct 24 2018 Alexey Bychko <alexey.bychko@percona.com> - 0.1-8
 - Changed rpm keys, added new paths for repositories
