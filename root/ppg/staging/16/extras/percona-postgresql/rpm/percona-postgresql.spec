@@ -960,12 +960,35 @@ cat pltcl-%{pgmajorversion}.lang > pg_pltcl.lst
 %find_lang postgres-%{pgmajorversion}
 %find_lang psql-%{pgmajorversion}
 
+%if 0%{?suse_version}
+# SUSE keeps libperl.so in perl's versioned CORE dir, outside the linker
+# search path, so plperl.so (and the *_plperl transforms) must keep the
+# rpath to it that the perl-rpath patch gives them. Match the rpath list
+# only (chrpath -l prints the file name first, which matched every file
+# under %{pgbaseinstdir}/lib), and drop only our own lib dir and the
+# standard system dirs from it.
+find %{buildroot}%{pgbaseinstdir} -type f \( -name "*.so*" -o -perm /111 \) -exec file {} \; | \
+    grep -E "(shared object|executable)" | cut -d: -f1 | while read binary; do
+    rpath=$(chrpath -l "$binary" 2>/dev/null | sed -n 's/.*R\(UN\)\{0,1\}PATH=//p')
+    [ -n "$rpath" ] || continue
+    keep=$(echo "$rpath" | tr ':' '\n' | \
+        grep -vx -e "%{pgbaseinstdir}/lib" -e "%{_libdir}" -e /usr/lib -e /lib64 -e /lib | \
+        paste -sd: -)
+    [ "$keep" = "$rpath" ] && continue
+    if [ -n "$keep" ]; then
+        chrpath -r "$keep" "$binary" >/dev/null 2>&1 || true
+    else
+        chrpath -d "$binary" 2>/dev/null || true
+    fi
+done
+%else
 find %{buildroot}%{pgbaseinstdir} -type f \( -name "*.so*" -o -perm /111 \) -exec file {} \; | \
     grep -E "(shared object|executable)" | cut -d: -f1 | while read binary; do
     if chrpath -l "$binary" 2>/dev/null | grep -q "%{pgbaseinstdir}/lib"; then
         chrpath -d "$binary" 2>/dev/null || true
     fi
 done
+%endif
 
 cat pg_amcheck-%{pgmajorversion}.lang > pg_contrib.lst
 cat libpq5-%{pgmajorversion}.lang > pg_libpq5.lst
