@@ -1,4 +1,4 @@
-title: GPSBabel (SLE 16 only)
+title: GPSBabel (SLE 16 and SLE 15 SP7)
 description: |
   GPSBabel command-line tool for gdal313 on SLE_16: gdal313 and
   gdal313-libs require gpsbabel, which SLE 16 only has in Package Hub.
@@ -21,3 +21,4 @@ build:
   Ubuntu_26.04: false
   openSUSE_Tumbleweed: false
   SLE_16: true
+  SLE_15_SP7: true

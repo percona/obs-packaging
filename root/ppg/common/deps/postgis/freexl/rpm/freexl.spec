@@ -18,7 +18,7 @@
 # Ported from openSUSE:Backports:SLE-16.0/freexl rev 1 (srcmd5
 # daa86e58bbd9ec6d0e14248cb48bf089, src.opensuse.org pool/freexl leap-16.0
 # commit 3d3ad089cc40, FreeXL 2.0.0), the package Leap 16 built gdal313
-# against. Built for SLE_16 only (package.yaml): SLE 16 builds against
+# against. Built for SLE_16 and SLE_15_SP7 (package.yaml): SLE 16 builds against
 # SUSE:SLFO:1.2 without Package Hub. Changes from Backports: Release and
 # the source from the obs/_service download only.
 %define sover   1

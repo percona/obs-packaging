@@ -18,7 +18,7 @@
 # Ported from openSUSE:Backports:SLE-16.0/netcdf rev 1 (srcmd5
 # 30dc793a939f3e35f7932b30164e654c, src.opensuse.org pool/netcdf leap-16.0
 # commit d0075bb3822f, NetCDF-C 4.9.2), the package Leap 16 built gdal313
-# against. Built for SLE_16 only (package.yaml): SLE 16 builds against
+# against. Built for SLE_16 and SLE_15_SP7 (package.yaml): SLE 16 builds against
 # SUSE:SLFO:1.2 without Package Hub. gdal313.spec needs netcdf-devel >= 4.7
 # (build) and netcdf >= 4.7 (gdal313-libs); hdf5-devel comes from this
 # project (hdf5).

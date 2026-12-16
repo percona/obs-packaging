@@ -18,7 +18,7 @@
 # Ported from openSUSE:Backports:SLE-16.0/cfitsio rev 1 (srcmd5
 # 23c3d9a0c103aa630f52d4252cc084b5, src.opensuse.org pool/cfitsio leap-16.0
 # commit c40f79c0e812, CFITSIO 4.5.0), the package Leap 16 built gdal313
-# against. Built for SLE_16 only (package.yaml): SLE 16 builds against
+# against. Built for SLE_16 and SLE_15_SP7 (package.yaml): SLE 16 builds against
 # SUSE:SLFO:1.2 without Package Hub. Changes from Backports: Release, the
 # source from the obs/_service download, no devel-doc subpackage.
 # %%doc names ChangeLog: 4.5.0 has no docs/changes.txt (Backports listed it

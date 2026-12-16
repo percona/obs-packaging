@@ -1,4 +1,4 @@
-title: HDF5 (SLE 16 only)
+title: HDF5 (SLE 16 and SLE 15 SP7)
 description: |
   HDF5 (serial) for gdal313 and netcdf on SLE_16. SLE 16 builds against
   SUSE:SLFO:1.2 without Package Hub, which is where Leap 16 took hdf5 and
@@ -21,3 +21,4 @@ build:
   Ubuntu_26.04: false
   openSUSE_Tumbleweed: false
   SLE_16: true
+  SLE_15_SP7: true

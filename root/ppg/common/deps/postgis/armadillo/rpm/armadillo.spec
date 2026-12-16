@@ -18,7 +18,7 @@
 # Ported from openSUSE:Backports:SLE-16.0/armadillo rev 1 (srcmd5
 # 15fe5e12536e78204d23fe4c440f05a7, src.opensuse.org pool/armadillo
 # leap-16.0 commit 5a2c38d3653a, Armadillo 14.0.1), the package Leap 16
-# built gdal313 against. Built for SLE_16 only (package.yaml): SLE 16
+# built gdal313 against. Built for SLE_16 and SLE_15_SP7 (package.yaml): SLE 16
 # builds against SUSE:SLFO:1.2 without Package Hub. arpack-ng-devel comes
 # from this project (arpack-ng); blas-devel, lapack-devel and superlu-devel
 # from SLFO. Changes from Backports: Release, the source from the

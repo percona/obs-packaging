@@ -18,7 +18,7 @@
 # Ported from openSUSE:Backports:SLE-16.0/gpsbabel rev 1 (srcmd5
 # 4bd6f975ac803f3cc71a7d0400f810ca, src.opensuse.org pool/gpsbabel
 # leap-16.0 commit f9fca9ed25cf, GPSBabel 1.9.0), the package Leap 16 users
-# got. Built for SLE_16 only (package.yaml): SLE 16 builds against
+# got. Built for SLE_16 and SLE_15_SP7 (package.yaml): SLE 16 builds against
 # SUSE:SLFO:1.2 without Package Hub, and gdal313/gdal313-libs require
 # gpsbabel. Changes from Backports:
 # - command-line tool only: gpsbabel-no-gui.patch stops CMake from

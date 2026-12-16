@@ -1,4 +1,4 @@
-title: shapelib (SLE 16 only)
+title: shapelib (SLE 16 and SLE 15 SP7)
 description: |
   Shapefile C library for gdal313 on SLE_16. SLE 16 builds against
   SUSE:SLFO:1.2 without Package Hub, which is where Leap 16 took shapelib
@@ -20,3 +20,4 @@ build:
   Ubuntu_26.04: false
   openSUSE_Tumbleweed: false
   SLE_16: true
+  SLE_15_SP7: true
