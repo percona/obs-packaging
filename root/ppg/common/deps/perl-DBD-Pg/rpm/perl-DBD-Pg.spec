@@ -41,8 +41,15 @@ Requires:       perl(DBI) >= 1.614
 Requires:       perl(version)
 %{perl_requires}
 BuildRequires:  openssl-devel
+%if 0%{?suse_version} >= 1600
+# SLFO 1.2: the unversioned postgresql-server-devel expands to
+# postgresql15-server-devel, which conflicts with postgresql18-devel-mini
+BuildRequires:  postgresql18-devel
+BuildRequires:  postgresql18-server-devel
+%else
 BuildRequires:  postgresql-devel >= 8.1
 BuildRequires:  postgresql-server-devel
+%endif
 
 %description
 DBD::Pg is a Perl module that works with the DBI module to provide access
