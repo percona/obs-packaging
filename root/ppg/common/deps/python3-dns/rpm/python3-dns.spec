@@ -35,6 +35,12 @@ Url:            https://www.dnspython.org/
 
 BuildRequires:  python%{python3_buildversion}-devel
 BuildRequires:  python%{python3_buildversion}-setuptools
+%if 0%{?suse_version} == 1500
+# SUSE ships the same module as python311-dnspython (2.6.1 on SLE 15 SP7);
+# both would install site-packages/dns, so replace it.
+Provides:       python311-dnspython = %{version}-%{release}
+Obsoletes:      python311-dnspython < %{version}-%{release}
+%endif
 
 %description
 dnspython is a DNS toolkit for Python. It supports almost all record types. It can
