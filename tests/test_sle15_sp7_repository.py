@@ -1,5 +1,6 @@
-"""SLE_15_SP7 exists in every project that inherits the root repositories, is
-switched off at project level, and a package opts in with build: {SLE_15_SP7: true}."""
+"""SLE_15_SP7 is defined, with the same shape as SLE_16, in every project that
+inherits the root repositories; flag maps only name repositories the project
+has, and a package that is off on SLE_16 states its SLE_15_SP7 state."""
 
 import re
 
