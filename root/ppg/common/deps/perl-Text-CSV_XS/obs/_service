@@ -1,0 +1,8 @@
+<services>
+  <service name="download_url">
+    <param name="host">cpan.metacpan.org</param>
+    <param name="protocol">https</param>
+    <param name="path">/authors/id/H/HM/HMBRAND/Text-CSV_XS-1.34.tgz</param>
+    <param name="filename">Text-CSV_XS-1.34.tgz</param>
+  </service>
+</services>
