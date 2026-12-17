@@ -53,8 +53,11 @@ ln -sf /usr/local/go/bin/gofmt %{buildroot}%{_bindir}/gofmt
 %{_bindir}/gofmt
 
 %changelog
-* Thu Nov 19 2026 Percona Development Team <info@percona.com> - %!{GOLANG_VERSION}-1
+* Thu Dec 17 2026 Percona Development Team <info@percona.com> - %!{GOLANG_VERSION}-1
 - Package Go %!{GOLANG_VERSION} binary distribution for RHEL based distributions (CVE fixes)
+
+* Thu Nov 19 2026 Percona Development Team <info@percona.com> - 1.26.11-1
+- Package Go 1.26.11 binary distribution for RHEL based distributions (CVE fixes)
 
 * Mon Oct 12 2026 Percona Development Team <info@percona.com> - 1.26.10-1
 - Package Go 1.26.10 binary distribution for RHEL based distributions (CVE fixes)
