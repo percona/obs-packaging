@@ -4,6 +4,71 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [common-tools-6] - 2026-12-18
+
+### Changed
+#### Version updates
+- percona-pgbouncer: update upstream version 1.26.2 (https://github.com/pgbouncer/pgbouncer/releases/tag/pgbouncer_1_26_2)
+- percona-pgadmin4 [container image]: update image common-tools-5 → common-tools-6
+  - [ubi9] updated: curl 8.23.0 → 8.24.0
+  - [ubi9] updated: libcurl 8.23.0 → 8.24.0
+- percona-pgbackrest [container image]: update image common-tools-5 → common-tools-6
+  - [ubi8, ubi9, ubi10] updated: curl 8.23.0 → 8.24.0
+  - [ubi8, ubi9, ubi10] updated: libcurl 8.23.0 → 8.24.0
+- percona-pgbouncer [container image]: update image common-tools-5 → common-tools-6
+  - [ubi8, ubi9, ubi10] updated: curl 8.23.0 → 8.24.0
+  - [ubi8, ubi9, ubi10] updated: libcurl 8.23.0 → 8.24.0
+  - [ubi8, ubi9, ubi10] updated: percona-pgbouncer 1.26.1 → 1.26.2
+
+#### Packaging updates
+- percona-haproxy: 2.8.31-1 → 2.8.31-3
+  - percona-haproxy rpm: build against Lua 5.4 on Tumbleweed ([#393](https://github.com/percona/obs-packaging/pull/393))
+  - percona-haproxy: SLE 15 link flags and SPDX license ([#397](https://github.com/percona/obs-packaging/pull/397))
+- percona-patroni: 4.1.5-8 → 4.1.5-9
+  - percona-patroni: deselect Citus tests in debian/rules instead of patching ([#400](https://github.com/percona/obs-packaging/pull/400))
+- percona-pgadmin4: 9.17-3 → 9.17-5
+  - SLE_16 replaces openSUSE_Leap_16 (built against SUSE:SLFO:1.2, no Package Hub) ([#386](https://github.com/percona/obs-packaging/pull/386))
+  - SLE_15_SP7: repository built against SLE 15 SP7 ([#397](https://github.com/percona/obs-packaging/pull/397))
+
+### Security
+- percona-pgbouncer: 1.26.1→1.26.2 fixes CVE-2025-2291, CVE-2026-145678, CVE-2026-145679,
+  CVE-2026-145680, CVE-2026-145681, CVE-2026-145682, CVE-2026-145683, CVE-2026-145684,
+  CVE-2026-145685, CVE-2026-145686, CVE-2026-145687, CVE-2026-6665
+  (https://github.com/pgbouncer/pgbouncer/releases)
+- Go toolchain 1.26.11 → 1.26.12 (rebuilds of etcd, gosu, percona-telemetry-agent): fixes no CVE ids
+  published, plus security fixes in net/http, x/net/idna, net/http
+  (https://go.dev/doc/devel/release)
+- percona-pgadmin4 [container image]: fixes 2 HIGH CVEs
+  - [ubi9] dbus 1:1.12.20-10.el9 (fix: 1:1.12.20-10.el9_9.1): CVE-2026-143951
+  - [ubi9] dbus-common 1:1.12.20-10.el9 (fix: 1:1.12.20-10.el9_9.1): CVE-2026-143951
+  - [ubi9] expat 2.5.0-9.el9_9.8 (fix: 2.5.0-9.el9_9.11): CVE-2026-137992
+- percona-pgbackrest [container image]: fixes 2 HIGH CVEs
+  - [ubi8] dbus 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi9] dbus 1:1.12.20-10.el9 (fix: 1:1.12.20-10.el9_9.1): CVE-2026-143951
+  - [ubi10] dbus 1:1.14.10-6.el10 (fix: 1:1.14.10-6.el10_3.1): CVE-2026-143951
+  - [ubi8] dbus-common 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi9] dbus-common 1:1.12.20-10.el9 (fix: 1:1.12.20-10.el9_9.1): CVE-2026-143951
+  - [ubi10] dbus-common 1:1.14.10-6.el10 (fix: 1:1.14.10-6.el10_3.1): CVE-2026-143951
+  - [ubi8] dbus-daemon 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi8] dbus-libs 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi8] dbus-tools 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi8] expat 2.5.0-10.el8_10 (fix: 2.5.0-12.el8_10): CVE-2026-137992
+  - [ubi9] expat 2.5.0-9.el9_9.8 (fix: 2.5.0-9.el9_9.11): CVE-2026-137992
+  - [ubi10] expat 2.7.3-2.el10_3.8 (fix: 2.7.3-2.el10_3.11): CVE-2026-137992
+- percona-pgbouncer [container image]: fixes 2 HIGH CVEs
+  - [ubi8] dbus 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi9] dbus 1:1.12.20-10.el9 (fix: 1:1.12.20-10.el9_9.1): CVE-2026-143951
+  - [ubi10] dbus 1:1.14.10-6.el10 (fix: 1:1.14.10-6.el10_3.1): CVE-2026-143951
+  - [ubi8] dbus-common 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi9] dbus-common 1:1.12.20-10.el9 (fix: 1:1.12.20-10.el9_9.1): CVE-2026-143951
+  - [ubi10] dbus-common 1:1.14.10-6.el10 (fix: 1:1.14.10-6.el10_3.1): CVE-2026-143951
+  - [ubi8] dbus-daemon 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi8] dbus-libs 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi8] dbus-tools 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi8] expat 2.5.0-10.el8_10 (fix: 2.5.0-12.el8_10): CVE-2026-137992
+  - [ubi9] expat 2.5.0-9.el9_9.8 (fix: 2.5.0-9.el9_9.11): CVE-2026-137992
+  - [ubi10] expat 2.7.3-2.el10_3.8 (fix: 2.7.3-2.el10_3.11): CVE-2026-137992
+
 ## [common-tools-5] - 2026-12-10
 
 ### Changed
