@@ -508,3 +508,61 @@ def test_release_location(
     assert loc.id_prefix == prefix
     assert loc.counter_name == counter
     assert loc.major == project.split(":")[2]
+
+
+def _proj(root: Path, project_id: str) -> None:
+    path = root.joinpath(*project_id.split(":"))
+    path.mkdir(parents=True, exist_ok=True)
+    (path / "project.yaml").write_text("title: P\n")
+
+
+def test_aggregate_source_projects(tmp_path, monkeypatch):
+    root = _mk_root(tmp_path, monkeypatch)
+    for pid in (
+        "ppg:staging:18",
+        "ppg:staging:18:containers",
+        "ppg:common:deps",
+        "ppg:common:deps:postgis",
+    ):
+        _proj(root, pid)
+    unit = root / "ppg" / "staging" / "18"
+    _pkg(unit / "etcd", {"_aggregate": _AGG.format(prj="ppg:common:deps", pkg="etcd")})
+    _pkg(
+        unit / "gdal",
+        {"_aggregate": _AGG.format(prj="ppg:common:deps:postgis", pkg="gdal")},
+    )
+    # own member, unexpanded macro id, missing project: all ignored
+    _pkg(
+        unit / "containers" / "img",
+        {"_aggregate": _AGG.format(prj="ppg:staging:18", pkg="x")},
+    )
+    _pkg(
+        unit / "tools",
+        {
+            "_aggregate": _AGG.format(
+                prj="ppg:%!{OBS_PROJECT_TIER}:common:tools", pkg="t"
+            )
+        },
+    )
+    _pkg(unit / "gone", {"_aggregate": _AGG.format(prj="ppg:nowhere", pkg="g")})
+    # external aggregate (no ${OBS_ROOTPRJ} prefix)
+    _pkg(
+        unit / "ext",
+        {
+            "_aggregate": '<aggregatelist><aggregate project="openSUSE:Factory"><package>z</package></aggregate></aggregatelist>'
+        },
+    )
+    assert rs.aggregate_source_projects(unit, "ppg:staging:18", root) == {
+        "ppg:common:deps",
+        "ppg:common:deps:postgis",
+    }
+
+
+def test_aggregate_source_projects_none(tmp_path, monkeypatch):
+    root = _mk_root(tmp_path, monkeypatch)
+    _proj(root, "ppg:staging:common:upgrade")
+    unit = root / "ppg" / "staging" / "common" / "upgrade"
+    _pkg(unit / "p", {"p.spec": ""})
+    assert (
+        rs.aggregate_source_projects(unit, "ppg:staging:common:upgrade", root) == set()
+    )

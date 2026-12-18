@@ -211,6 +211,30 @@ def _local_aggregates(aggregate_file: Path) -> "list[tuple[str, str]]":
     return out
 
 
+def aggregate_source_projects(
+    source_path: Path, source_project_id: str, root: Path = REPO_ROOT
+) -> "set[str]":
+    """Local projects a release unit aggregates binaries from.
+
+    Every ``${OBS_ROOTPRJ}:<id>`` aggregate of the unit root's and bundled
+    children's packages names one, except the unit's own members and ids
+    without a ``project.yaml`` in the tree (external projects, ids with
+    unexpanded macros).  No slice filter.
+    """
+    own_ids = {pid for pid, _ in release_unit_members(source_path, source_project_id)}
+    found: set[str] = set()
+    for _, pkg_path in unit_packages(source_path, source_project_id):
+        agg_file = pkg_path / "obs" / "_aggregate"
+        if not agg_file.is_file():
+            continue
+        for local_id, _pkg in _local_aggregates(agg_file):
+            if local_id in own_ids:
+                continue
+            if root.joinpath(*local_id.split(":"), "project.yaml").is_file():
+                found.add(local_id)
+    return found
+
+
 def has_container_images(project_path: Path) -> bool:
     return any(
         (p / "obs" / "Dockerfile").is_file()
