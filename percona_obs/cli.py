@@ -1018,8 +1018,16 @@ def build_parser() -> argparse.ArgumentParser:
     project_release_units_parser.set_defaults(func=cmd_project_release_units)
 
     for name, frozen, text in (
-        ("freeze", True, "Freeze release units (rebuild=local on every repository)."),
-        ("unfreeze", False, "Unfreeze release units (drop rebuild=local)."),
+        (
+            "freeze",
+            True,
+            "Freeze release units and the shared projects they aggregate from (rebuild=local on every repository).",
+        ),
+        (
+            "unfreeze",
+            False,
+            "Unfreeze release units; a shared project is unfrozen when no other frozen unit aggregates from it.",
+        ),
     ):
         freeze_parser = project_subparsers.add_parser(name, help=text)
         freeze_parser.add_argument("units", nargs="+", metavar="UNIT")

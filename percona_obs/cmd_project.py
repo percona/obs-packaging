@@ -3461,15 +3461,34 @@ def cmd_project_freeze(args: argparse.Namespace) -> None:
             projects.extend(unit_freeze.unit_obs_projects(unit, args.rootprj))
         except ValueError as exc:
             sys.exit(f"error: {exc}: {unit}")
+    shared = unit_freeze.shared_obs_projects(args.units, args.rootprj)
     # main() skips osc configuration for the `project` group, so load the
     # credentials here, as the other project subcommands that talk to OBS do.
     osc.conf.get_config(override_apiurl=args.apiurl)
     apiurl = osc.conf.config["apiurl"]
     wording = _FREEZE_WORDING[args.frozen]
-    for project, outcome in unit_freeze.apply_freeze(
-        apiurl, projects, args.frozen, args.dry_run
-    ):
-        print(f"{project}  {wording.get(outcome, outcome)}")
+
+    def apply(prjs: "list[str]") -> None:
+        for project, outcome in unit_freeze.apply_freeze(
+            apiurl, prjs, args.frozen, args.dry_run
+        ):
+            print(f"{project}  {wording.get(outcome, outcome)}")
+
+    if args.frozen:
+        # Shared projects first, duplicates dropped with order kept.
+        apply(list(dict.fromkeys(shared + projects)))
+        return
+    apply(projects)
+    holders = unit_freeze.shared_holders(apiurl, args.rootprj)
+    release: "list[str]" = []
+    for project in shared:
+        held = [u for u in holders.get(project, ("", []))[1] if u not in args.units]
+        if held:
+            print(f"{project}  kept frozen (held by {', '.join(held)})")
+        else:
+            release.append(project)
+    if release:
+        apply(release)
 
 
 def cmd_project_freeze_status(args: argparse.Namespace) -> None:
