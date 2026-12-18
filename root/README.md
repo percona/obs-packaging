@@ -48,8 +48,8 @@ Additional products (e.g. `psmdb/` for Percona Server for MongoDB) follow the sa
 therefore a release unit of its own, released into `tools:releases:<tool>` with tags
 `tools/<tool>-N`. The package directory sits inside that project
 (`tools/staging/percona-release/percona-release/`). `tools/staging/project.yaml` limits every
-tool to the RockyLinux 8/9/10, Debian/Ubuntu, `SLE_15_SP7` and `SLE_16` repositories (no UBI,
-RockyLinux 9.6 or Tumbleweed; openSUSE Leap 16 users consume `SLE_16`); a tool that needs one
+tool to the RockyLinux 8/9/10, Debian/Ubuntu, `SLE_15_SP7` and `SLE_16` repositories (no UBI or
+RockyLinux 9.6; openSUSE Leap 16 users consume `SLE_16`); a tool that needs one
 of them re-adds it in its own `project.yaml`.
 
 ## Common projects

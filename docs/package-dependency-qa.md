@@ -221,7 +221,7 @@ OSes.
 - Check 1 only compares dependencies on packages from the *same* OBS
   repository. Dependencies on OS packages, such as `python3-cdiff`, are not
   compared. Check 3 still catches them when they cannot be installed.
-- UBI repositories (container images) and openSUSE Tumbleweed are not checked.
+- UBI repositories (container images) are not checked.
 
 ## Files
 

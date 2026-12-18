@@ -16,7 +16,7 @@
 # OBS repository (folder) names checked for every major. A repository the
 # project does not publish is skipped and shown as "not published".
 # This is a fixed list on purpose, not read from root/ppg/staging/: the
-# projects also build repositories that are out of scope here (UBI, Tumbleweed,
+# projects also build repositories that are out of scope here (UBI,
 # point releases such as RockyLinux_9.6). SLE_16 is in scope. When the
 # staging projects add or drop an OS that customers install from, update this
 # list in the same change.

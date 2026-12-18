@@ -16,4 +16,3 @@ build:
   # openSUSE already ships memory-constraints in the base distro.
   SLE_16: false
   SLE_15_SP7: false
-  openSUSE_Tumbleweed: false

@@ -368,7 +368,7 @@ def test_zypper_output_is_parsed():
     assert (status, checked) == ("ok", 2)
     assert list(fails) == ["percona-example", "percona-other"]
     assert fails["percona-example"][0].startswith("nothing provides libfoo.so.1()")
-    assert pi.is_zypper("SLE_16") and pi.is_zypper("openSUSE_Tumbleweed")
+    assert pi.is_zypper("SLE_16") and pi.is_zypper("SLE_15_SP7")
     assert not pi.is_zypper("Debian_12") and not pi.is_zypper("RockyLinux_9")
 
 

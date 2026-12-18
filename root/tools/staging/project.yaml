@@ -7,8 +7,8 @@ description: |
 
 # Repositories come from root/project.yaml.  Percona tools ship for the
 # RockyLinux, Debian/Ubuntu, SLE 15 SP7 and SLE 16 repositories (openSUSE
-# Leap 16 users consume SLE_16): no UBI, no RockyLinux 9.6 vault, no
-# Tumbleweed.  Declared here, not in a subprojects.yaml, so that the removal
+# Leap 16 users consume SLE_16): no UBI and no RockyLinux 9.6 vault.
+# Declared here, not in a subprojects.yaml, so that the removal
 # reaches every descendant (a tool's containers/ child included).
 # A tool that needs one of these back re-adds it in its own project.yaml.
 repositories:
@@ -19,6 +19,4 @@ repositories:
   - name: UBI_9
     remove: true
   - name: UBI_10
-    remove: true
-  - name: openSUSE_Tumbleweed
     remove: true
