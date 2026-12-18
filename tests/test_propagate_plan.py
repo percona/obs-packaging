@@ -200,3 +200,10 @@ def test_upstream_projects_follows_paths_under_rootprj(monkeypatch):
     monkeypatch.setattr(pp.osc.core, "show_project_meta", fake_meta)
     assert pp.upstream_projects("https://api", {R}, "r") == {R, "r:deps", "r:base"}
     assert "openSUSE:Factory" not in seen
+
+
+def test_seed_in_frozen_shared_project_triggers_it_then_the_unit():
+    fwd = {(D, "mid"): {(D, "lib")}, (R, "agg"): {(D, "mid")}, (R, "b"): {(R, "agg")}}
+    st = pp.plan_stages({(D, "lib")}, fwd, {D, R}, ORDER, {(R, "agg")})
+    assert [s.trigger for s in st] == [{D: ["mid"]}, {R: ["agg"]}, {R: ["b"]}]
+    assert (D, "mid") in st[1].wait_for
