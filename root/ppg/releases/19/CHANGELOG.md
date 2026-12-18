@@ -4,6 +4,289 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [19.0-4] - 2026-12-18
+
+### Added
+- armadillo: add upstream version 14.0.1
+- arpack-ng: add upstream version 3.9.1
+- boost-1.78: add upstream version 1.78.0
+- cfitsio: add upstream version 4.5.0
+- freexl: add upstream version 2.0.0
+- gpsbabel: add upstream version 1.9.0
+- hdf: add upstream version 4.2.11
+- hdf5: add upstream version 1.14.6
+- libdeflate: add upstream version 1.19
+- muparser: add upstream version 2.3.4
+- netcdf: add upstream version 4.9.2
+- perl-DBD-Pg: add upstream version 3.18.0
+- perl-Text-CSV_XS: add upstream version 1.34
+- shapelib: add upstream version 1.5.0
+- superlu: add upstream version 5.2.2 (https://github.com/xiaoyeli/superlu/releases/tag/v5.2.2)
+
+### Changed
+#### Version updates
+- percona-pgbouncer: update upstream version 1.26.2 (https://github.com/pgbouncer/pgbouncer/releases/tag/pgbouncer_1_26_2)
+- percona-distribution-postgresql [container image]: update image 19.0-3 → 19.0-4
+  - [ubi8, ubi9, ubi10] updated: curl 8.23.0 → 8.24.0
+  - [ubi8, ubi9, ubi10] updated: libcurl 8.23.0 → 8.24.0
+- percona-distribution-postgresql-with-postgis [container image]: update image 19.0-3 → 19.0-4
+  - [ubi9] removed: boost-serialization
+  - [ubi8, ubi9, ubi10] updated: curl 8.23.0 → 8.24.0
+  - [ubi8, ubi9, ubi10] updated: libcurl 8.23.0 → 8.24.0
+
+#### Packaging updates
+- etcd: 3.5.35-2 → 3.5.35-6
+  - PG-3010 rpm:provide user()/group() for pgbouncer and etcd on Leap 16 ([#388](https://github.com/percona/obs-packaging/pull/388))
+  - PG-3010 rpm: BuildRequire sysuser-tools on SUSE for pgbouncer and etcd ([#395](https://github.com/percona/obs-packaging/pull/395))
+  - etcd: SPDX license on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- gdal313: 3.13.3-4 → 3.13.3-5
+  - gdal313: no gpsbabel requirement on SLE 16 (Package Hub only) ([#386](https://github.com/percona/obs-packaging/pull/386))
+  - gdal313: require gpsbabel on SLE 16 again (built in ppg:common:deps:postgis) ([#386](https://github.com/percona/obs-packaging/pull/386))
+  - gdal313: no HDF4, libdeflate or sfcgal on SLE 15; skip the RPATH check ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - gdal313: HDF4, libdeflate and sfcgal on SLE 15 as on the other repositories ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - gdal313: name our Boost headers on SLE 15 so the libboost_headers-devel choice resolves ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - gdal313: Requires libmuparser2_3_4 on SLE 15 (the 2_3_3 name is Package Hub only); muparser package.yaml text ([#397](https://github.com/percona/obs-packaging/pull/397))
+- geos315: 3.15.0-2 → 3.15.0-3
+  - geos315: SPDX license and skip the RPATH check on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- libgeotiff17: 1.7.4-2 → 1.7.4-3
+  - libgeotiff17: skip SLE 15's RPATH check in %install ([#397](https://github.com/percona/obs-packaging/pull/397))
+- librttopo: 1.1.0-46 → 1.1.0-47
+  - librttopo: SPDX license and skip the RPATH check on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- libspatialite50: 5.1.0-9 → 5.1.0-10
+  - libspatialite50: SPDX license and skip the RPATH check on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- percona-address-standardizer: 3.7.0-2 → 3.7.0-3
+  - SLE 15: versioned LLVM 19 build requirements for the extensions ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - Extensions: skip SLE 15's RPATH check in %install ([#397](https://github.com/percona/obs-packaging/pull/397))
+- percona-credcheck: 6.0-2 → 6.0-3
+  - credcheck, pg_cron, pg_repack, pgaudit, pgvector: LLVM 19 for JIT on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - Extensions: skip SLE 15's RPATH check in %install ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - Extensions: llvmjit requires libLLVM19, not llvm19, on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- percona-haproxy: 2.8.31-1 → 2.8.31-3
+  - percona-haproxy rpm: build against Lua 5.4 on Tumbleweed ([#393](https://github.com/percona/obs-packaging/pull/393))
+  - percona-haproxy: SLE 15 link flags and SPDX license ([#397](https://github.com/percona/obs-packaging/pull/397))
+- percona-patroni: 4.1.5-7 → 4.1.5-8
+  - percona-patroni: deselect Citus tests in debian/rules instead of patching ([#400](https://github.com/percona/obs-packaging/pull/400))
+- percona-pg_cron: 1.6.8-6 → 1.6.8-7
+  - credcheck, pg_cron, pg_repack, pgaudit, pgvector: LLVM 19 for JIT on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - Extensions: skip SLE 15's RPATH check in %install ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - Extensions: llvmjit requires libLLVM19, not llvm19, on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- percona-pg_gather: 33-4 → 33-5
+  - percona-pg_gather: SPDX license and valid summary on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- percona-pg_oidc_validator: 1.1.0-8 → 1.1.0-10
+  - PG-3011 rpm: use SUSE runtime library names for pg_oidc_validator ([#389](https://github.com/percona/obs-packaging/pull/389))
+  - percona-pg_oidc_validator: build with GCC 14 on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - Extensions: skip SLE 15's RPATH check in %install ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - percona-pg_oidc_validator: pass CXX=g++-14 on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- percona-pg_repack: 1.5.3-11 → 1.5.3-12
+  - credcheck, pg_cron, pg_repack, pgaudit, pgvector: LLVM 19 for JIT on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - Extensions: skip SLE 15's RPATH check in %install ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - Extensions: llvmjit requires libLLVM19, not llvm19, on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- percona-pg_stat_monitor: 2.4.1-23 → 2.4.1-24
+  - pg_stat_monitor, pg_tde: LLVM 19 for JIT on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - SLE 15: versioned LLVM 19 build requirements for the extensions ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - Extensions: skip SLE 15's RPATH check in %install ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - Extensions: llvmjit requires libLLVM19, not llvm19, on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- percona-pg_tde: 2.3.0-5 → 2.3.0-6
+  - pg_stat_monitor, pg_tde: LLVM 19 for JIT on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - SLE 15: versioned LLVM 19 build requirements for the extensions ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - percona-pg_tde: build with GCC 14 on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - Extensions: skip SLE 15's RPATH check in %install ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - Extensions: llvmjit requires libLLVM19, not llvm19, on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- percona-pgaudit: 19.0-2 → 19.0-3
+  - SLE 15: versioned LLVM 19 build requirements for the extensions ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - Extensions: skip SLE 15's RPATH check in %install ([#397](https://github.com/percona/obs-packaging/pull/397))
+- percona-pgaudit_set_user: 4.3.0-2 → 4.3.0-3
+  - SLE 15: versioned LLVM 19 build requirements for the extensions ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - Extensions: skip SLE 15's RPATH check in %install ([#397](https://github.com/percona/obs-packaging/pull/397))
+- percona-pgpool-II: 4.7.3-5 → 4.7.3-6
+  - SLE 15: versioned LLVM 19 build requirements for the extensions ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - Extensions: skip SLE 15's RPATH check in %install ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - percona-pgpool-II: own the extension directories for real on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- percona-pgvector: 0.8.7-5 → 0.8.7-6
+  - credcheck, pg_cron, pg_repack, pgaudit, pgvector: LLVM 19 for JIT on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - Extensions: skip SLE 15's RPATH check in %install ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - Extensions: llvmjit requires libLLVM19, not llvm19, on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- percona-postgis: 3.7.0-5 → 3.7.0-7
+  - percona-postgis 19: no -gui subpackage from PostGIS 3.8 on ([#399](https://github.com/percona/obs-packaging/pull/399))
+  - percona-postgis: LLVM 19, SPDX license, no SFCGAL and no RPATH check on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - percona-postgis: build with SFCGAL on SLE 15 (sfcgal-devel, no feature cut) ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - percona-postgis 19: preset GMP_CFLAGS/GMP_LIBS on SLE 15 (gmp-devel has no gmp.pc) ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - percona-postgis: build with GCC 14 on SLE 15 (sfcgal's C header needs [[...]] attributes) ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - percona-postgis: put GCC 14 first in PATH on SLE 15 so PGXS compiles and links with it too ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - percona-postgis: llvmjit requires libLLVM19 on SLE 15; GCC 14 PATH shim as one macro ([#397](https://github.com/percona/obs-packaging/pull/397))
+- percona-postgis-tiger-geocoder: 2025.2-2 → 2025.2-3
+  - percona-postgis-tiger-geocoder: SPDX license on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- percona-postgresql: 19.0.1-7 → 19.0.1-11
+  - percona-postgresql: libuuid-devel on SLE 16 ([#386](https://github.com/percona/obs-packaging/pull/386))
+  - PG-3013 percona-postgresql rpm: keep plperl.so's rpath to perl CORE on SUSE ([#402](https://github.com/percona/obs-packaging/pull/402))
+  - percona-postgresql: build with LLVM 19 and libuuid on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - PG-3014 percona-postgresql (rpm): link llvmjit.so against shared libLLVM on SUSE ([#404](https://github.com/percona/obs-packaging/pull/404))
+- percona-postgresql-common: 297-2 → 297-5
+  - percona-postgresql-common: create the postgres user without -n on SUSE ([#386](https://github.com/percona/obs-packaging/pull/386))
+  - PG-3012 postgresql-common rpm: install PgCommon.pm into perl_vendorlib on SUSE ([#401](https://github.com/percona/obs-packaging/pull/401))
+  - percona-postgresql-common: make the init script executable at install time on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - percona-postgresql-common: own /lib/systemd on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- percona-wal2json: 2.7-3 → 2.7-4
+  - SLE 15: versioned LLVM 19 build requirements for the extensions ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - Extensions: skip SLE 15's RPATH check in %install ([#397](https://github.com/percona/obs-packaging/pull/397))
+- proj98: 9.8.1-4 → 9.8.1-5
+  - proj98: skip SLE 15's RPATH check in %install ([#397](https://github.com/percona/obs-packaging/pull/397))
+- python3-attrs: 22.1.0-4 → 22.1.0-5
+  - python3-attrs: build with python311 on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- python3-blessed: 1.22.0-4 → 1.22.0-5
+  - python3-blessed: build with python311 on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- python3-boto3: 1.38.19-4 → 1.38.19-5
+  - python3-boto3: build with python311 on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- python3-botocore: 1.38.19-4 → 1.38.19-5
+  - python3-botocore: build with python311 on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- python3-click: 8.1.7-4 → 8.1.7-5
+  - python3-click: build with python311 on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- python3-dateutil: 2.9.0.post0-5 → 2.9.0.post0-6
+  - python3-dateutil: build with python311 on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - python3-dateutil, python3-dns: replace SUSE's differently named python311 packages on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- python3-dns: 2.9.2-1 → 2.9.2-2
+  - python3-dns: build with python311 on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - python3-dateutil, python3-dns: replace SUSE's differently named python311 packages on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- python3-etcd: 0.4.5-4 → 0.4.5-5
+  - python3-etcd: build with python311 on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- python3-jmespath: 1.0.1-3 → 1.0.1-4
+  - python3-jmespath: build with python311 on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- python3-kazoo: 2.8.0-4 → 2.8.0-6
+  - python3-kazoo: provide python313-kazoo on SUSE ([#386](https://github.com/percona/obs-packaging/pull/386))
+  - python3-kazoo: build with python311 on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- python3-lz4: 4.3.3-5 → 4.3.3-6
+  - python3-lz4: build with python311 on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - python3-lz4: run the setup.py patch with python311 on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- python3-prettytable: 3.4.0-4 → 3.4.0-5
+  - python3-prettytable: build with python311 on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- python3-psutil: 6.1.1-4 → 6.1.1-5
+  - python3-psutil: build with python311 on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- python3-psycopg2: 2.9.13-6 → 2.9.13-7
+  - python3-psycopg2: build with python311 on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - python3-psycopg2: use SUSE's own license expression on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - python3-psycopg2: rpmlintrc for the licence term SLE 15's rpmlint does not know ([#397](https://github.com/percona/obs-packaging/pull/397))
+- python3-py-consul: 1.6.0-4 → 1.6.0-5
+  - python3-py-consul: build with python311 on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- python3-pysyncobj: 0.3.17-2 → 0.3.17-3
+  - python3-pysyncobj: build with python311 on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- python3-s3transfer: 0.12.0-3 → 0.12.0-4
+  - python3-s3transfer: build with python311 on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- python3-six: 1.17.0-4 → 1.17.0-5
+  - python3-six: build with python311 on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- python3-systemd: 235-2 → 235-3
+  - SLE_16 replaces openSUSE_Leap_16 (built against SUSE:SLFO:1.2, no Package Hub) ([#386](https://github.com/percona/obs-packaging/pull/386))
+  - SLE_15_SP7: repository built against SLE 15 SP7 ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - python3-systemd: build python311-systemd for SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - qhull: conflict with Package Hub's libqhull7 on SLE 15; spec wording and changelogs ([#397](https://github.com/percona/obs-packaging/pull/397))
+- python3-wcwidth: 0.2.13-4 → 0.2.13-5
+  - python3-wcwidth: build with python311 on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- python3-zstandard: 0.23.0-4 → 0.23.0-5
+  - python3-zstandard: build with python311 on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+- sfcgal: 2.3.0-3 → 2.3.0-4
+  - cgal, sfcgal: off on SLE 15 SP7 (Boost 1.66, CGAL needs 1.74) ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - cgal, sfcgal: build on SLE 15 SP7 with GCC 14 against boost-1.78 ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - sfcgal: -DCGAL_DO_NOT_USE_BOOST_MP on SLE 15 as on EL8 (Boost 1.78 + GCC 14) ([#397](https://github.com/percona/obs-packaging/pull/397))
+  - sfcgal: rpmlintrc for SUSE's shared library naming policy (fatal on SLE 15) ([#397](https://github.com/percona/obs-packaging/pull/397))
+- ydiff: 1.4.2-4 → 1.4.2-5
+  - ydiff: SPDX license on SLE 15 ([#397](https://github.com/percona/obs-packaging/pull/397))
+
+### Security
+- percona-pgbouncer: 1.26.1→1.26.2 fixes CVE-2025-2291, CVE-2026-145678, CVE-2026-145679,
+  CVE-2026-145680, CVE-2026-145681, CVE-2026-145682, CVE-2026-145683, CVE-2026-145684,
+  CVE-2026-145685, CVE-2026-145686, CVE-2026-145687, CVE-2026-6665
+  (https://github.com/pgbouncer/pgbouncer/releases)
+- Go toolchain 1.26.11 → 1.26.12 (rebuilds of etcd, gosu, percona-telemetry-agent): fixes no CVE ids
+  published, plus security fixes in net/http, x/net/idna, net/http
+  (https://go.dev/doc/devel/release)
+- percona-distribution-postgresql [container image]: fixes 16 HIGH CVEs
+  - [ubi8] dbus 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi9] dbus 1:1.12.20-10.el9 (fix: 1:1.12.20-10.el9_9.1): CVE-2026-143951
+  - [ubi10] dbus 1:1.14.10-6.el10 (fix: 1:1.14.10-6.el10_3.1): CVE-2026-143951
+  - [ubi8] dbus-common 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi9] dbus-common 1:1.12.20-10.el9 (fix: 1:1.12.20-10.el9_9.1): CVE-2026-143951
+  - [ubi10] dbus-common 1:1.14.10-6.el10 (fix: 1:1.14.10-6.el10_3.1): CVE-2026-143951
+  - [ubi8] dbus-daemon 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi8] dbus-libs 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi8] dbus-tools 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi8] expat 2.5.0-10.el8_10 (fix: 2.5.0-12.el8_10): CVE-2026-137992
+  - [ubi9] expat 2.5.0-9.el9_9.8 (fix: 2.5.0-9.el9_9.11): CVE-2026-137992
+  - [ubi10] expat 2.7.3-2.el10_3.8 (fix: 2.7.3-2.el10_3.11): CVE-2026-137992
+  - [ubi8] glibc 2.28-251.el8_10.53 (fix: 2.28-251.el8_10.55): CVE-2026-136270
+  - [ubi9] glibc 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi10] glibc 2.39-147.el10_3 (fix: 2.39-147.el10_3.2): CVE-2026-136270
+  - [ubi8] glibc-common 2.28-251.el8_10.53 (fix: 2.28-251.el8_10.55): CVE-2026-136270
+  - [ubi9] glibc-common 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi10] glibc-common 2.39-147.el10_3 (fix: 2.39-147.el10_3.2): CVE-2026-136270
+  - [ubi9] glibc-devel 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi10] glibc-devel 2.39-147.el10_3 (fix: 2.39-147.el10_3.2): CVE-2026-136270
+  - [ubi8] glibc-gconv-extra 2.28-251.el8_10.53 (fix: 2.28-251.el8_10.55): CVE-2026-136270
+  - [ubi9] glibc-gconv-extra 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi10] glibc-gconv-extra 2.39-147.el10_3 (fix: 2.39-147.el10_3.2): CVE-2026-136270
+  - [ubi9] glibc-headers 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi8] glibc-langpack-en 2.28-251.el8_10.53 (fix: 2.28-251.el8_10.55): CVE-2026-136270
+  - [ubi9] glibc-langpack-en 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi10] glibc-langpack-en 2.39-147.el10_3 (fix: 2.39-147.el10_3.2): CVE-2026-136270
+  - [ubi8] glibc-minimal-langpack 2.28-251.el8_10.53 (fix: 2.28-251.el8_10.55): CVE-2026-136270
+  - [ubi9] glibc-minimal-langpack 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi10] glibc-minimal-langpack 2.39-147.el10_3 (fix: 2.39-147.el10_3.2): CVE-2026-136270
+  - [ubi9] libzstd 1.5.5-1.el9 (fix: 1.5.5-1.el9_9.1): CVE-2026-124851
+  - [ubi9] openssl 1:3.5.9-1.el9_9 (fix: 1:3.5.10-1.el9_9): CVE-2026-107494, CVE-2026-124709
+  - [ubi10] openssl 1:3.5.9-1.el10_3 (fix: 1:3.5.10-1.el10_3): CVE-2026-107494, CVE-2026-124709
+  - [ubi9] openssl-libs 1:3.5.9-1.el9_9 (fix: 1:3.5.10-1.el9_9): CVE-2026-107494, CVE-2026-124709
+  - [ubi10] openssl-libs 1:3.5.9-1.el10_3 (fix: 1:3.5.10-1.el10_3): CVE-2026-107494, CVE-2026-124709
+  - [ubi9] python3 3.9.25-17.el9_9 (fix: 3.9.25-17.el9_9.1): CVE-2026-82049
+  - [ubi10] python3-dns 2.6.1-1.el10 (fix: 2.9.2-1.el10_3): CVE-2026-114605
+  - [ubi9] python3-libs 3.9.25-17.el9_9 (fix: 3.9.25-17.el9_9.1): CVE-2026-82049
+  - [ubi10] python3-urllib3 1.26.19-4.el10_2.2 (fix: 1.26.19-7.el10_3): CVE-2026-97687, CVE-2026-97689
+  - [ubi8] stdlib v1.26.11 (fix: 1.26.12, 1.27.5): CVE-2026-97044, CVE-2026-97047, CVE-2026-97048, CVE-2026-97049, CVE-2026-97053
+  - [ubi9, ubi10] stdlib v1.27.4 (fix: 1.26.12, 1.27.5): CVE-2026-97044, CVE-2026-97047, CVE-2026-97048, CVE-2026-97049, CVE-2026-97053
+  - [ubi9, ubi10] stdlib v1.27.4 (fix: 1.27.5): CVE-2026-97050
+- percona-distribution-postgresql-with-postgis [container image]: fixes 16 HIGH CVEs
+  - [ubi8] dbus 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi9] dbus 1:1.12.20-10.el9 (fix: 1:1.12.20-10.el9_9.1): CVE-2026-143951
+  - [ubi10] dbus 1:1.14.10-6.el10 (fix: 1:1.14.10-6.el10_3.1): CVE-2026-143951
+  - [ubi8] dbus-common 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi9] dbus-common 1:1.12.20-10.el9 (fix: 1:1.12.20-10.el9_9.1): CVE-2026-143951
+  - [ubi10] dbus-common 1:1.14.10-6.el10 (fix: 1:1.14.10-6.el10_3.1): CVE-2026-143951
+  - [ubi8] dbus-daemon 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi8] dbus-libs 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi9] dbus-libs 1:1.12.20-10.el9 (fix: 1:1.12.20-10.el9_9.1): CVE-2026-143951
+  - [ubi10] dbus-libs 1:1.14.10-6.el10 (fix: 1:1.14.10-6.el10_3.1): CVE-2026-143951
+  - [ubi8] dbus-tools 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi8] expat 2.5.0-10.el8_10 (fix: 2.5.0-12.el8_10): CVE-2026-137992
+  - [ubi9] expat 2.5.0-9.el9_9.8 (fix: 2.5.0-9.el9_9.11): CVE-2026-137992
+  - [ubi10] expat 2.7.3-2.el10_3.8 (fix: 2.7.3-2.el10_3.11): CVE-2026-137992
+  - [ubi8] glibc 2.28-251.el8_10.53 (fix: 2.28-251.el8_10.55): CVE-2026-136270
+  - [ubi9] glibc 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi10] glibc 2.39-147.el10_3 (fix: 2.39-147.el10_3.2): CVE-2026-136270
+  - [ubi8] glibc-common 2.28-251.el8_10.53 (fix: 2.28-251.el8_10.55): CVE-2026-136270
+  - [ubi9] glibc-common 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi10] glibc-common 2.39-147.el10_3 (fix: 2.39-147.el10_3.2): CVE-2026-136270
+  - [ubi9] glibc-devel 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi10] glibc-devel 2.39-147.el10_3 (fix: 2.39-147.el10_3.2): CVE-2026-136270
+  - [ubi8] glibc-gconv-extra 2.28-251.el8_10.53 (fix: 2.28-251.el8_10.55): CVE-2026-136270
+  - [ubi9] glibc-gconv-extra 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi10] glibc-gconv-extra 2.39-147.el10_3 (fix: 2.39-147.el10_3.2): CVE-2026-136270
+  - [ubi9] glibc-headers 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi8] glibc-langpack-en 2.28-251.el8_10.53 (fix: 2.28-251.el8_10.55): CVE-2026-136270
+  - [ubi9] glibc-langpack-en 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi10] glibc-langpack-en 2.39-147.el10_3 (fix: 2.39-147.el10_3.2): CVE-2026-136270
+  - [ubi8] glibc-minimal-langpack 2.28-251.el8_10.53 (fix: 2.28-251.el8_10.55): CVE-2026-136270
+  - [ubi9] glibc-minimal-langpack 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi10] glibc-minimal-langpack 2.39-147.el10_3 (fix: 2.39-147.el10_3.2): CVE-2026-136270
+  - [ubi9] libzstd 1.5.5-1.el9 (fix: 1.5.5-1.el9_9.1): CVE-2026-124851
+  - [ubi9] openssl 1:3.5.9-1.el9_9 (fix: 1:3.5.10-1.el9_9): CVE-2026-107494, CVE-2026-124709
+  - [ubi10] openssl 1:3.5.9-1.el10_3 (fix: 1:3.5.10-1.el10_3): CVE-2026-107494, CVE-2026-124709
+  - [ubi9] openssl-libs 1:3.5.9-1.el9_9 (fix: 1:3.5.10-1.el9_9): CVE-2026-107494, CVE-2026-124709
+  - [ubi10] openssl-libs 1:3.5.9-1.el10_3 (fix: 1:3.5.10-1.el10_3): CVE-2026-107494, CVE-2026-124709
+  - [ubi9] python3 3.9.25-17.el9_9 (fix: 3.9.25-17.el9_9.1): CVE-2026-82049
+  - [ubi10] python3-dns 2.6.1-1.el10 (fix: 2.9.2-1.el10_3): CVE-2026-114605
+  - [ubi9] python3-libs 3.9.25-17.el9_9 (fix: 3.9.25-17.el9_9.1): CVE-2026-82049
+  - [ubi10] python3-urllib3 1.26.19-4.el10_2.2 (fix: 1.26.19-7.el10_3): CVE-2026-97687, CVE-2026-97689
+  - [ubi8] stdlib v1.26.11 (fix: 1.26.12, 1.27.5): CVE-2026-97044, CVE-2026-97047, CVE-2026-97048, CVE-2026-97049, CVE-2026-97053
+  - [ubi9, ubi10] stdlib v1.27.4 (fix: 1.26.12, 1.27.5): CVE-2026-97044, CVE-2026-97047, CVE-2026-97048, CVE-2026-97049, CVE-2026-97053
+  - [ubi9, ubi10] stdlib v1.27.4 (fix: 1.27.5): CVE-2026-97050
+
 ## [19.0-3] - 2026-12-07
 
 ### Changed
