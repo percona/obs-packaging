@@ -18,4 +18,6 @@ releases:
   tag: ppg/18.7-2
 - source_commit: dd67773c88490c5d2f6373fae946acf8cbe477d9
   tag: ppg/18.7-3
+- source_commit: 80a34c67c53216343142cdbffeb612dd2581682f
+  tag: ppg/18.7-4
 repository: ${PERCONA_OBS_PACKAGING_REPO}
