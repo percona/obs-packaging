@@ -44,7 +44,7 @@ project-config: '# --- from root/ppg/staging/common/tools/containers/project.yam
 
   Prefer: iptables-nft
 
-  # curl/libcurl 8.23.0 (ppg:common:deps) vs the UBI curl-minimal/
+  # curl/libcurl (ppg:common:deps) vs the UBI curl-minimal/
 
   # libcurl-minimal: both provide libcurl.so.4 / curl, so prefer ours.
 
@@ -266,8 +266,8 @@ qa:
 - name: ubi8-pgbouncer-pg14
   parameters:
     COMPONENT: pgbouncer
-    COMPONENT_VERSION: 1.26.1
-    DOCKER_COMPONENT_TAG: 1.26.1
+    COMPONENT_VERSION: 1.26.2
+    DOCKER_COMPONENT_TAG: 1.26.2
     DOCKER_SERVER_TAG: '14'
     REPOSITORY:
       image: percona-pgbouncer
@@ -283,8 +283,8 @@ qa:
 - name: ubi8-pgbouncer-pg15
   parameters:
     COMPONENT: pgbouncer
-    COMPONENT_VERSION: 1.26.1
-    DOCKER_COMPONENT_TAG: 1.26.1
+    COMPONENT_VERSION: 1.26.2
+    DOCKER_COMPONENT_TAG: 1.26.2
     DOCKER_SERVER_TAG: '15'
     REPOSITORY:
       image: percona-pgbouncer
@@ -300,8 +300,8 @@ qa:
 - name: ubi8-pgbouncer-pg16
   parameters:
     COMPONENT: pgbouncer
-    COMPONENT_VERSION: 1.26.1
-    DOCKER_COMPONENT_TAG: 1.26.1
+    COMPONENT_VERSION: 1.26.2
+    DOCKER_COMPONENT_TAG: 1.26.2
     DOCKER_SERVER_TAG: '16'
     REPOSITORY:
       image: percona-pgbouncer
@@ -317,8 +317,8 @@ qa:
 - name: ubi8-pgbouncer-pg17
   parameters:
     COMPONENT: pgbouncer
-    COMPONENT_VERSION: 1.26.1
-    DOCKER_COMPONENT_TAG: 1.26.1
+    COMPONENT_VERSION: 1.26.2
+    DOCKER_COMPONENT_TAG: 1.26.2
     DOCKER_SERVER_TAG: '17'
     REPOSITORY:
       image: percona-pgbouncer
@@ -334,8 +334,8 @@ qa:
 - name: ubi8-pgbouncer-pg18
   parameters:
     COMPONENT: pgbouncer
-    COMPONENT_VERSION: 1.26.1
-    DOCKER_COMPONENT_TAG: 1.26.1
+    COMPONENT_VERSION: 1.26.2
+    DOCKER_COMPONENT_TAG: 1.26.2
     DOCKER_SERVER_TAG: '18'
     REPOSITORY:
       image: percona-pgbouncer
@@ -351,8 +351,8 @@ qa:
 - name: ubi8-pgbouncer-pg19
   parameters:
     COMPONENT: pgbouncer
-    COMPONENT_VERSION: 1.26.1
-    DOCKER_COMPONENT_TAG: 1.26.1
+    COMPONENT_VERSION: 1.26.2
+    DOCKER_COMPONENT_TAG: 1.26.2
     DOCKER_SERVER_TAG: '19'
     REPOSITORY:
       image: percona-pgbouncer
@@ -470,8 +470,8 @@ qa:
 - name: ubi9-pgbouncer-pg14
   parameters:
     COMPONENT: pgbouncer
-    COMPONENT_VERSION: 1.26.1
-    DOCKER_COMPONENT_TAG: 1.26.1
+    COMPONENT_VERSION: 1.26.2
+    DOCKER_COMPONENT_TAG: 1.26.2
     DOCKER_SERVER_TAG: '14'
     REPOSITORY:
       image: percona-pgbouncer
@@ -487,8 +487,8 @@ qa:
 - name: ubi9-pgbouncer-pg15
   parameters:
     COMPONENT: pgbouncer
-    COMPONENT_VERSION: 1.26.1
-    DOCKER_COMPONENT_TAG: 1.26.1
+    COMPONENT_VERSION: 1.26.2
+    DOCKER_COMPONENT_TAG: 1.26.2
     DOCKER_SERVER_TAG: '15'
     REPOSITORY:
       image: percona-pgbouncer
@@ -504,8 +504,8 @@ qa:
 - name: ubi9-pgbouncer-pg16
   parameters:
     COMPONENT: pgbouncer
-    COMPONENT_VERSION: 1.26.1
-    DOCKER_COMPONENT_TAG: 1.26.1
+    COMPONENT_VERSION: 1.26.2
+    DOCKER_COMPONENT_TAG: 1.26.2
     DOCKER_SERVER_TAG: '16'
     REPOSITORY:
       image: percona-pgbouncer
@@ -521,8 +521,8 @@ qa:
 - name: ubi9-pgbouncer-pg17
   parameters:
     COMPONENT: pgbouncer
-    COMPONENT_VERSION: 1.26.1
-    DOCKER_COMPONENT_TAG: 1.26.1
+    COMPONENT_VERSION: 1.26.2
+    DOCKER_COMPONENT_TAG: 1.26.2
     DOCKER_SERVER_TAG: '17'
     REPOSITORY:
       image: percona-pgbouncer
@@ -538,8 +538,8 @@ qa:
 - name: ubi9-pgbouncer-pg18
   parameters:
     COMPONENT: pgbouncer
-    COMPONENT_VERSION: 1.26.1
-    DOCKER_COMPONENT_TAG: 1.26.1
+    COMPONENT_VERSION: 1.26.2
+    DOCKER_COMPONENT_TAG: 1.26.2
     DOCKER_SERVER_TAG: '18'
     REPOSITORY:
       image: percona-pgbouncer
@@ -555,8 +555,8 @@ qa:
 - name: ubi9-pgbouncer-pg19
   parameters:
     COMPONENT: pgbouncer
-    COMPONENT_VERSION: 1.26.1
-    DOCKER_COMPONENT_TAG: 1.26.1
+    COMPONENT_VERSION: 1.26.2
+    DOCKER_COMPONENT_TAG: 1.26.2
     DOCKER_SERVER_TAG: '19'
     REPOSITORY:
       image: percona-pgbouncer
@@ -759,8 +759,8 @@ qa:
 - name: ubi10-pgbouncer-pg14
   parameters:
     COMPONENT: pgbouncer
-    COMPONENT_VERSION: 1.26.1
-    DOCKER_COMPONENT_TAG: 1.26.1
+    COMPONENT_VERSION: 1.26.2
+    DOCKER_COMPONENT_TAG: 1.26.2
     DOCKER_SERVER_TAG: '14'
     REPOSITORY:
       image: percona-pgbouncer
@@ -776,8 +776,8 @@ qa:
 - name: ubi10-pgbouncer-pg15
   parameters:
     COMPONENT: pgbouncer
-    COMPONENT_VERSION: 1.26.1
-    DOCKER_COMPONENT_TAG: 1.26.1
+    COMPONENT_VERSION: 1.26.2
+    DOCKER_COMPONENT_TAG: 1.26.2
     DOCKER_SERVER_TAG: '15'
     REPOSITORY:
       image: percona-pgbouncer
@@ -793,8 +793,8 @@ qa:
 - name: ubi10-pgbouncer-pg16
   parameters:
     COMPONENT: pgbouncer
-    COMPONENT_VERSION: 1.26.1
-    DOCKER_COMPONENT_TAG: 1.26.1
+    COMPONENT_VERSION: 1.26.2
+    DOCKER_COMPONENT_TAG: 1.26.2
     DOCKER_SERVER_TAG: '16'
     REPOSITORY:
       image: percona-pgbouncer
@@ -810,8 +810,8 @@ qa:
 - name: ubi10-pgbouncer-pg17
   parameters:
     COMPONENT: pgbouncer
-    COMPONENT_VERSION: 1.26.1
-    DOCKER_COMPONENT_TAG: 1.26.1
+    COMPONENT_VERSION: 1.26.2
+    DOCKER_COMPONENT_TAG: 1.26.2
     DOCKER_SERVER_TAG: '17'
     REPOSITORY:
       image: percona-pgbouncer
@@ -827,8 +827,8 @@ qa:
 - name: ubi10-pgbouncer-pg18
   parameters:
     COMPONENT: pgbouncer
-    COMPONENT_VERSION: 1.26.1
-    DOCKER_COMPONENT_TAG: 1.26.1
+    COMPONENT_VERSION: 1.26.2
+    DOCKER_COMPONENT_TAG: 1.26.2
     DOCKER_SERVER_TAG: '18'
     REPOSITORY:
       image: percona-pgbouncer
@@ -844,8 +844,8 @@ qa:
 - name: ubi10-pgbouncer-pg19
   parameters:
     COMPONENT: pgbouncer
-    COMPONENT_VERSION: 1.26.1
-    DOCKER_COMPONENT_TAG: 1.26.1
+    COMPONENT_VERSION: 1.26.2
+    DOCKER_COMPONENT_TAG: 1.26.2
     DOCKER_SERVER_TAG: '19'
     REPOSITORY:
       image: percona-pgbouncer

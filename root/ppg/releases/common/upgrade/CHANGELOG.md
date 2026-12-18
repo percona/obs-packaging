@@ -4,6 +4,102 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [common-upgrade-6] - 2026-12-18
+
+### Changed
+#### Version updates
+- percona-distribution-postgresql-upgrade [container image]: update image common-upgrade-5 → common-upgrade-6
+  - [ubi8, ubi9, ubi10] updated: curl 8.23.0 → 8.24.0
+  - [ubi8, ubi9, ubi10] updated: libcurl 8.23.0 → 8.24.0
+- percona-distribution-postgresql-upgrade-18 [container image]: update image common-upgrade-5 → common-upgrade-6
+  - [ubi8, ubi9, ubi10] updated: curl 8.23.0 → 8.24.0
+  - [ubi8, ubi9, ubi10] updated: libcurl 8.23.0 → 8.24.0
+
+### Security
+- Go toolchain 1.26.11 → 1.26.12 (rebuilds of etcd, gosu, percona-telemetry-agent): fixes no CVE ids
+  published, plus security fixes in net/http, x/net/idna, net/http
+  (https://go.dev/doc/devel/release)
+- percona-distribution-postgresql-upgrade [container image]: fixes 7 HIGH CVEs
+  - [ubi8] dbus 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi9] dbus 1:1.12.20-10.el9 (fix: 1:1.12.20-10.el9_9.1): CVE-2026-143951
+  - [ubi10] dbus 1:1.14.10-6.el10 (fix: 1:1.14.10-6.el10_3.1): CVE-2026-143951
+  - [ubi8] dbus-common 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi9] dbus-common 1:1.12.20-10.el9 (fix: 1:1.12.20-10.el9_9.1): CVE-2026-143951
+  - [ubi10] dbus-common 1:1.14.10-6.el10 (fix: 1:1.14.10-6.el10_3.1): CVE-2026-143951
+  - [ubi8] dbus-daemon 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi8] dbus-libs 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi9] dbus-libs 1:1.12.20-10.el9 (fix: 1:1.12.20-10.el9_9.1): CVE-2026-143951
+  - [ubi10] dbus-libs 1:1.14.10-6.el10 (fix: 1:1.14.10-6.el10_3.1): CVE-2026-143951
+  - [ubi8] dbus-tools 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi8] expat 2.5.0-10.el8_10 (fix: 2.5.0-12.el8_10): CVE-2026-137992
+  - [ubi9] expat 2.5.0-9.el9_9.8 (fix: 2.5.0-9.el9_9.11): CVE-2026-137992
+  - [ubi10] expat 2.7.3-2.el10_3.8 (fix: 2.7.3-2.el10_3.11): CVE-2026-137992
+  - [ubi8] glibc 2.28-251.el8_10.53 (fix: 2.28-251.el8_10.55): CVE-2026-136270
+  - [ubi9] glibc 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi10] glibc 2.39-147.el10_3 (fix: 2.39-147.el10_3.2): CVE-2026-136270
+  - [ubi8] glibc-common 2.28-251.el8_10.53 (fix: 2.28-251.el8_10.55): CVE-2026-136270
+  - [ubi9] glibc-common 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi10] glibc-common 2.39-147.el10_3 (fix: 2.39-147.el10_3.2): CVE-2026-136270
+  - [ubi9] glibc-devel 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi10] glibc-devel 2.39-147.el10_3 (fix: 2.39-147.el10_3.2): CVE-2026-136270
+  - [ubi8] glibc-gconv-extra 2.28-251.el8_10.53 (fix: 2.28-251.el8_10.55): CVE-2026-136270
+  - [ubi9] glibc-gconv-extra 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi10] glibc-gconv-extra 2.39-147.el10_3 (fix: 2.39-147.el10_3.2): CVE-2026-136270
+  - [ubi9] glibc-headers 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi8] glibc-langpack-en 2.28-251.el8_10.53 (fix: 2.28-251.el8_10.55): CVE-2026-136270
+  - [ubi9] glibc-langpack-en 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi10] glibc-langpack-en 2.39-147.el10_3 (fix: 2.39-147.el10_3.2): CVE-2026-136270
+  - [ubi8] glibc-minimal-langpack 2.28-251.el8_10.53 (fix: 2.28-251.el8_10.55): CVE-2026-136270
+  - [ubi9] glibc-minimal-langpack 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi10] glibc-minimal-langpack 2.39-147.el10_3 (fix: 2.39-147.el10_3.2): CVE-2026-136270
+  - [ubi9] libzstd 1.5.5-1.el9 (fix: 1.5.5-1.el9_9.1): CVE-2026-124851
+  - [ubi9] openssl 1:3.5.9-1.el9_9 (fix: 1:3.5.10-1.el9_9): CVE-2026-107494, CVE-2026-124709
+  - [ubi10] openssl 1:3.5.9-1.el10_3 (fix: 1:3.5.10-1.el10_3): CVE-2026-107494, CVE-2026-124709
+  - [ubi9] openssl-libs 1:3.5.9-1.el9_9 (fix: 1:3.5.10-1.el9_9): CVE-2026-107494, CVE-2026-124709
+  - [ubi10] openssl-libs 1:3.5.9-1.el10_3 (fix: 1:3.5.10-1.el10_3): CVE-2026-107494, CVE-2026-124709
+  - [ubi9] python3 3.9.25-17.el9_9 (fix: 3.9.25-17.el9_9.1): CVE-2026-82049
+  - [ubi9] python3-libs 3.9.25-17.el9_9 (fix: 3.9.25-17.el9_9.1): CVE-2026-82049
+- percona-distribution-postgresql-upgrade-18 [container image]: fixes 7 HIGH CVEs
+  - [ubi8] dbus 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi9] dbus 1:1.12.20-10.el9 (fix: 1:1.12.20-10.el9_9.1): CVE-2026-143951
+  - [ubi10] dbus 1:1.14.10-6.el10 (fix: 1:1.14.10-6.el10_3.1): CVE-2026-143951
+  - [ubi8] dbus-common 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi9] dbus-common 1:1.12.20-10.el9 (fix: 1:1.12.20-10.el9_9.1): CVE-2026-143951
+  - [ubi10] dbus-common 1:1.14.10-6.el10 (fix: 1:1.14.10-6.el10_3.1): CVE-2026-143951
+  - [ubi8] dbus-daemon 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi8] dbus-libs 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi9] dbus-libs 1:1.12.20-10.el9 (fix: 1:1.12.20-10.el9_9.1): CVE-2026-143951
+  - [ubi10] dbus-libs 1:1.14.10-6.el10 (fix: 1:1.14.10-6.el10_3.1): CVE-2026-143951
+  - [ubi8] dbus-tools 1:1.12.8-28.el8_10 (fix: 1:1.12.8-29.el8_10): CVE-2026-143951
+  - [ubi8] expat 2.5.0-10.el8_10 (fix: 2.5.0-12.el8_10): CVE-2026-137992
+  - [ubi9] expat 2.5.0-9.el9_9.8 (fix: 2.5.0-9.el9_9.11): CVE-2026-137992
+  - [ubi10] expat 2.7.3-2.el10_3.8 (fix: 2.7.3-2.el10_3.11): CVE-2026-137992
+  - [ubi8] glibc 2.28-251.el8_10.53 (fix: 2.28-251.el8_10.55): CVE-2026-136270
+  - [ubi9] glibc 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi10] glibc 2.39-147.el10_3 (fix: 2.39-147.el10_3.2): CVE-2026-136270
+  - [ubi8] glibc-common 2.28-251.el8_10.53 (fix: 2.28-251.el8_10.55): CVE-2026-136270
+  - [ubi9] glibc-common 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi10] glibc-common 2.39-147.el10_3 (fix: 2.39-147.el10_3.2): CVE-2026-136270
+  - [ubi9] glibc-devel 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi10] glibc-devel 2.39-147.el10_3 (fix: 2.39-147.el10_3.2): CVE-2026-136270
+  - [ubi8] glibc-gconv-extra 2.28-251.el8_10.53 (fix: 2.28-251.el8_10.55): CVE-2026-136270
+  - [ubi9] glibc-gconv-extra 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi10] glibc-gconv-extra 2.39-147.el10_3 (fix: 2.39-147.el10_3.2): CVE-2026-136270
+  - [ubi9] glibc-headers 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi8] glibc-langpack-en 2.28-251.el8_10.53 (fix: 2.28-251.el8_10.55): CVE-2026-136270
+  - [ubi9] glibc-langpack-en 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi10] glibc-langpack-en 2.39-147.el10_3 (fix: 2.39-147.el10_3.2): CVE-2026-136270
+  - [ubi8] glibc-minimal-langpack 2.28-251.el8_10.53 (fix: 2.28-251.el8_10.55): CVE-2026-136270
+  - [ubi9] glibc-minimal-langpack 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi10] glibc-minimal-langpack 2.39-147.el10_3 (fix: 2.39-147.el10_3.2): CVE-2026-136270
+  - [ubi9] libzstd 1.5.5-1.el9 (fix: 1.5.5-1.el9_9.1): CVE-2026-124851
+  - [ubi9] openssl 1:3.5.9-1.el9_9 (fix: 1:3.5.10-1.el9_9): CVE-2026-107494, CVE-2026-124709
+  - [ubi10] openssl 1:3.5.9-1.el10_3 (fix: 1:3.5.10-1.el10_3): CVE-2026-107494, CVE-2026-124709
+  - [ubi9] openssl-libs 1:3.5.9-1.el9_9 (fix: 1:3.5.10-1.el9_9): CVE-2026-107494, CVE-2026-124709
+  - [ubi10] openssl-libs 1:3.5.9-1.el10_3 (fix: 1:3.5.10-1.el10_3): CVE-2026-107494, CVE-2026-124709
+  - [ubi9] python3 3.9.25-17.el9_9 (fix: 3.9.25-17.el9_9.1): CVE-2026-82049
+  - [ubi9] python3-libs 3.9.25-17.el9_9 (fix: 3.9.25-17.el9_9.1): CVE-2026-82049
+
 ## [common-upgrade-5] - 2026-12-07
 
 ### Changed
