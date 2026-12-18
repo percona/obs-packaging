@@ -3492,7 +3492,7 @@ def cmd_project_freeze(args: argparse.Namespace) -> None:
 
 
 def cmd_project_freeze_status(args: argparse.Namespace) -> None:
-    """Print release units that are frozen or partially frozen."""
+    """Print release units and shared projects that are frozen or partially frozen."""
     osc.conf.get_config(override_apiurl=args.apiurl)
     apiurl = osc.conf.config["apiurl"]
     found: "list[str]" = []
@@ -3505,6 +3505,12 @@ def cmd_project_freeze_status(args: argparse.Namespace) -> None:
             found.append(unit)
         elif any(s in ("frozen", "partial") for s in states):
             found.append(f"{unit} (partial)")
+    shared = unit_freeze.shared_holders(apiurl, args.rootprj)
+    for project, (state, holders) in sorted(shared.items()):
+        if state not in unit_freeze.REBUILD_LOCAL_STATES:
+            continue
+        held = f"held by {', '.join(holders)}" if holders else "no frozen unit"
+        found.append(f"{project} (shared, {held})")
     for line in found:
         print(line)
     if found and args.github_warning:

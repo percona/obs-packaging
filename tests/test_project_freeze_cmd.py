@@ -239,3 +239,32 @@ def test_unfreeze_shared_absent_on_obs_is_released(monkeypatch):
     monkeypatch.setattr(unit_freeze, "shared_holders", lambda api, r: {})
     _run(["-R", "r", "project", "unfreeze", "ppg:staging:18"])
     assert calls[1] == (["r:ppg:common:deps"], False, False)
+
+
+def test_freeze_status_lists_held_shared(monkeypatch, capsys):
+    _status_setup(monkeypatch, {"r:ppg:staging:18": "frozen"})
+    monkeypatch.setattr(
+        unit_freeze,
+        "shared_holders",
+        lambda api, r: {
+            "r:ppg:common:deps": ("frozen", ["ppg:staging:18"]),
+            "r:common:deps:build": ("unfrozen", []),
+        },
+    )
+    _run(["-R", "r", "project", "freeze-status"])
+    out = capsys.readouterr().out
+    assert "r:ppg:common:deps (shared, held by ppg:staging:18)" in out
+    assert "common:deps:build" not in out
+
+
+def test_freeze_status_warns_on_orphan_shared(monkeypatch, capsys):
+    _status_setup(monkeypatch, {})
+    monkeypatch.setattr(
+        unit_freeze,
+        "shared_holders",
+        lambda api, r: {"r:ppg:common:deps": ("partial", [])},
+    )
+    _run(["-R", "r", "project", "freeze-status", "--github-warning"])
+    out = capsys.readouterr().out
+    assert "r:ppg:common:deps (shared, no frozen unit)" in out
+    assert out.count("::warning::") == 1 and "no frozen unit" in out.splitlines()[-1]

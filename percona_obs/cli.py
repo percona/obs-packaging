@@ -1035,7 +1035,8 @@ def build_parser() -> argparse.ArgumentParser:
         freeze_parser.set_defaults(func=cmd_project_freeze, frozen=frozen)
 
     project_freeze_status_parser = project_subparsers.add_parser(
-        "freeze-status", help="List release units that are frozen or partially frozen."
+        "freeze-status",
+        help="List release units and shared projects that are frozen or partially frozen.",
     )
     project_freeze_status_parser.add_argument(
         "--github-warning",
