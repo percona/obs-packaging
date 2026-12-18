@@ -2109,20 +2109,98 @@ or without the other.
 - `<unit>` is a release unit root in the form `project release` takes
   (`ppg:staging:18`, `ppg:staging:17:extras`). Anything that is not a unit
   root is an error before any project is changed.
-- `freeze` and `unfreeze` print one line per project of the unit, with the
+- `freeze` and `unfreeze` print one line per project of the unit and of its shared projects, with the
   full OBS project name: `frozen`, `already frozen`, `unfrozen`,
   `already unfrozen`, or `absent` (the project does not exist on this
   instance, which builds only a slice of the tree). Both are idempotent.
   Each write is re-read, and the command fails if the state is not what was
   asked for. `--dry-run` prints the same lines without writing.
 - `freeze-status` prints one line per unit that is frozen, and
-  `<unit> (partial)` for a unit with some but not all projects frozen.
+  `<unit> (partial)` for a unit with some but not all projects frozen, then
+  one line per frozen shared project (see Shared projects below).
   `--github-warning` adds a `::warning::Frozen release units: ...` line, which
   GitHub shows as an annotation.
 
 `sync push` keeps the freeze: when it rewrites project meta it copies the
 `rebuild` attribute of each live repository, and a repository it adds to an
 already frozen project is created frozen.
+
+### Shared projects
+
+A unit aggregates binaries from projects that belong to no release unit, for
+example `ppg:common:deps`. If those stay unfrozen, a base-package update
+rebuilds them while the unit is frozen, and the unit's aggregates follow. So
+`project freeze` also freezes the **shared projects** of the units it names.
+
+The shared projects of a unit are the local projects named in the
+`obs/_aggregate` files of its packages (unit root and bundled children) that
+have a `project.yaml` in the tree and are not a member of any release unit.
+Today these are `ppg:common:deps` and `ppg:common:deps:postgis` for every PG
+major (`ppg:staging:14` to `19`), plus `ppg:common:deps:build` for
+`ppg:staging:18` and `ppg:staging:19`. The units `16:extras`, `17:extras`,
+`18:extras`, `16:tde`, `common:tools`, `common:upgrade` and
+`common:upgrade:extras` have none. `ppg:staging:common:tools` is aggregated by
+the majors but is a release unit, so its own freeze owns it.
+
+`project freeze` freezes the shared projects first, then the unit projects.
+`project unfreeze` unfreezes the unit projects, then each shared project unless
+another unit still holds it. A **holder** is a unit that aggregates from the
+shared project and has at least one project with `rebuild="local"` on some
+repository, so a partly frozen unit counts. Units named in the same command
+never count.
+
+```sh
+# Freeze two majors: the shared projects first, each once.
+./percona-obs -P labsmain project freeze ppg:staging:17 ppg:staging:18
+#   isv:percona:ppg:common:deps  frozen
+#   isv:percona:ppg:common:deps:build  frozen
+#   isv:percona:ppg:common:deps:postgis  frozen
+#   isv:percona:ppg:staging:17  frozen
+#   ...
+
+# Unfreeze 17 while 18 still holds the shared projects.
+./percona-obs -P labsmain project unfreeze ppg:staging:17
+#   isv:percona:ppg:staging:17  unfrozen
+#   ...
+#   isv:percona:ppg:common:deps  kept frozen (held by ppg:staging:18)
+#   isv:percona:ppg:common:deps:postgis  kept frozen (held by ppg:staging:18)
+
+# Unfreeze the last holder: the shared projects follow.
+./percona-obs -P labsmain project unfreeze ppg:staging:18
+#   isv:percona:ppg:staging:18  unfrozen
+#   ...
+#   isv:percona:ppg:common:deps  unfrozen
+#   isv:percona:ppg:common:deps:build  unfrozen
+#   isv:percona:ppg:common:deps:postgis  unfrozen
+```
+
+The project names above show the default root; the real lines carry the OBS
+project names of the profile in use.
+
+`project freeze-status` lists a frozen shared project after the unit lines as
+`<project> (shared, held by <unit>, ...)`, or `<project> (shared, no frozen
+unit)` when no unit holds it. Both go into the `--github-warning` line, so the
+nightly reminder shows them. A shared project frozen with no frozen unit is an
+orphan: run `project unfreeze` for any unit that aggregates from it to release
+it. The decision reads the live state of the instance and keeps no record; the
+**OBS Freeze** workflow runs one at a time per instance, so two unfreezes
+cannot race on the holder check.
+
+Consequences:
+
+- While any major is frozen, `ppg:common:deps`, `ppg:common:deps:postgis` (and
+  `ppg:common:deps:build` while 18 or 19 is frozen) get no base-update
+  rebuilds. `ppg:devel:*` builds against the same frozen copies.
+- The last unfreeze starts the postponed rebuilds of the shared projects
+  together with those of the unit.
+- A source push to a frozen shared project still builds. `sync push` and
+  `build propagate` trigger its dependents inside it and the aggregates in
+  frozen units, in stages, like for a frozen unit project.
+- Projects reached only through repository paths are not frozen
+  (`ppg:common:deps:tarballs`, `ppg:common:deps:runtime`). Open observation
+  from 2026-12-18: `percona-postgresql-tarball` rebuilt in the `ssl3.5`
+  repository of frozen `:tarballs` projects after changes in such path
+  projects; the cause is not established and a labs reproduction is pending.
 
 ### Workflow
 
@@ -2239,7 +2317,9 @@ Run it by hand when:
 `project unfreeze` removes `rebuild="local"`. OBS then rebuilds every package
 whose build inputs moved while the unit was frozen, so the rebuilds that were
 postponed start together. Plan for that before unfreezing a unit that has been
-frozen for days.
+frozen for days. A shared project of the unit is unfrozen in the same command
+once no other frozen unit holds it, and otherwise prints `kept frozen (held by
+...)` (see [Shared projects](#shared-projects)).
 
 ### Rehearsal before first production use
 

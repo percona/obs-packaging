@@ -234,6 +234,69 @@ a freeze lost that way.
   `<build>`, so the `rebuild` attribute is untouched.
 - Release mirrors and pre-release projects are not part of a unit's freeze.
 
+### 5.9 Shared aggregate sources
+
+Added 2026-12-18. A unit that aggregates binaries from a project that belongs
+to no release unit gets those binaries from that project's repositories. If
+the project is not frozen, a base-package update rebuilds it while the units
+are frozen, and the units' aggregates, and anything waiting for them, follow
+that churn. On 2026-12-18 the units were frozen at 03:27 UTC, `ppg:common:deps`
+was not, it rebuilt in two waves, and the pre-release of `ppg:staging:15`
+waited in the scheduler drain for the packages the major aggregates from it.
+
+**Derivation.** The shared projects of a unit are the local projects named in
+the `obs/_aggregate` files of its packages (the unit root and its bundled
+children) that have a `project.yaml` in the tree and are not a member of any
+release unit. With the current tree these are `ppg:common:deps` and
+`ppg:common:deps:postgis` for every PG major (`ppg:staging:14` to `19`), plus
+`ppg:common:deps:build` for `ppg:staging:18` and `ppg:staging:19`. The units
+`ppg:staging:16:extras`, `17:extras`, `18:extras`, `16:tde`, `common:tools`,
+`common:upgrade` and `common:upgrade:extras` have none. `ppg:staging:common:tools`
+is aggregated by the majors but is a release unit itself, so its own freeze
+owns it.
+
+**Freeze.** `project freeze` freezes the shared projects of the named units
+first, then the unit projects, in one pass. Output lines are the existing ones
+(`frozen`, `already frozen`, `absent`).
+
+**Unfreeze.** `project unfreeze` unfreezes the unit projects, then each shared
+project of the named units unless a unit outside the command line still holds
+it. A holder is a unit that aggregates from the shared project and has at
+least one project with `rebuild="local"` on some repository, so a partly
+frozen unit counts. Units named in the same command never count. A project
+that stays frozen prints `<project>  kept frozen (held by <unit>, <unit>)`.
+
+**Status.** `project freeze-status` prints, after the unit lines,
+`<project> (shared, held by <unit>, ...)` for a frozen shared project with
+holders and `<project> (shared, no frozen unit)` for one without. Both lines
+enter the `--github-warning` line, so the nightly reminder shows them. A shared
+project frozen with no frozen unit is an orphan; `project unfreeze` of any unit
+that aggregates from it releases it.
+
+**State and concurrency.** The decision is stateless and per OBS instance: it
+reads the live freeze state at unfreeze time. The `OBS Freeze` workflow
+serializes runs per instance, so two unfreezes cannot race on the check. The
+workflow is unchanged.
+
+**Propagation.** `release_unit_states` includes the shared projects, so `sync
+push` and `build propagate` treat a frozen shared project like a frozen unit
+project. A source push to it still builds, and its dependents inside it and
+the aggregates in frozen units are triggered in stages.
+
+**Consequences and limits.**
+
+- While any major is frozen, `ppg:common:deps` and `ppg:common:deps:postgis`
+  (and `ppg:common:deps:build` while 18 or 19 is frozen) get no base-update
+  rebuilds. `ppg:devel:*` builds against the same frozen copies.
+- The last unfreeze starts the postponed rebuilds of the shared projects
+  together with those of the unit.
+- Projects reached only through repository paths, not through `_aggregate`
+  files, are not frozen (`ppg:common:deps:tarballs`, `ppg:common:deps:runtime`).
+  Open observation from 2026-12-18: `percona-postgresql-tarball` rebuilt in
+  the `ssl3.5` repository of frozen `:tarballs` projects after changes in such
+  path projects. The cause is not established and a labs reproduction is
+  pending.
+
 ## 6. Constraints
 
 - `isv` is production: no write with `-P isv` outside the workflow without
@@ -285,13 +348,16 @@ text above disagree, this section describes the code.
 - **Early exit.** Dependency data is not fetched when no changed package's
   project is a frozen project, one of their repository-path projects, or an
   `_aggregate` source of those.
+- **Shared projects (5.9).** `project freeze` and `unfreeze` also act on the
+  shared aggregate sources of the named units, and `project freeze-status`
+  lists the frozen ones.
 - **Commands.** `project freeze-status [--github-warning]` lists frozen units.
   `build propagate` takes `<obs_project>/<package>` arguments with full OBS
   project names. The recovery command printed in logs carries the profile and
   the resolved `-A`/`-R`.
-- **Known gap.** A frozen unit that aggregates from a project that is not also
-  one of its repository paths is not triggered when that project is rebuilt
-  because of a change elsewhere.
+- **Known gap.** Shared aggregate sources (5.9) are frozen with the units, so
+  their rebuilds no longer reach a frozen unit. A project that a unit reaches
+  only through repository paths is still not frozen.
 - **Not done.** Rebuilds the tool triggers are not listed in the sync report.
   Release projects created from a frozen unit carry a copied `rebuild`
   attribute; builds are disabled there, so it has no effect.
