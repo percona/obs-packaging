@@ -10,4 +10,3 @@ build:
   Ubuntu_26.04: false
   SLE_16: false
   SLE_15_SP7: false
-  openSUSE_Tumbleweed: false

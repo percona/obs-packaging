@@ -366,7 +366,7 @@ build:
   Debian_13: false
 
 publish:
-  openSUSE_Tumbleweed: false
+  SLE_15_SP7: false
 ```
 
 ### Project-level flags in `project.yaml`

@@ -13,7 +13,6 @@ debuginfo:
   RockyLinux_9: true
   RockyLinux_9.6: true
   RockyLinux_10: true
-  openSUSE_Tumbleweed: true
   SLE_16: true
   SLE_15_SP7: true
 
@@ -52,7 +51,7 @@ project-config: |
   :Macros
   %endif
 
-  %if "%_repository" == "openSUSE_Tumbleweed" || "%_repository" == "SLE_16"
+  %if "%_repository" == "SLE_16"
   # percona-postgresqlNN-server conflicts with the SUSE postgresql-server and
   # postgresqlNN-server packages (all own /var/lib/pgsql). The DNF stack
   # (pulled in by percona-telemetry-agent -> yum-utils) recommends the SUSE

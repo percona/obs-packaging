@@ -1,7 +1,7 @@
 title: libdeflate (SLE 15 SP7 only)
 description: |
   libdeflate for gdal313 on SLE_15_SP7: SP7 does not ship it (Package Hub
-  only). SLE 16 and Tumbleweed have it in their distribution; every other
+  only). SLE 16 has it in its distribution; every other
   repository resolves libdeflate-devel from its existing paths. Ported from
   openSUSE:Backports:SLE-15-SP7/libdeflate (1.19), without the test suite.
 build:
@@ -17,6 +17,5 @@ build:
   Ubuntu_22.04: false
   Ubuntu_24.04: false
   Ubuntu_26.04: false
-  openSUSE_Tumbleweed: false
   SLE_16: false
   SLE_15_SP7: true
