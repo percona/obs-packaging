@@ -10,6 +10,8 @@ def _fake_osc(monkeypatch):
     monkeypatch.setitem(cmd_project.osc.conf.config, "apiurl", "https://obs.example")
     # Never read a real oscrc in tests.
     monkeypatch.setattr(cmd_project.osc.conf, "get_config", lambda **_kw: None)
+    monkeypatch.setattr(unit_freeze, "shared_obs_projects", lambda units, r: [])
+    monkeypatch.setattr(unit_freeze, "shared_holders", lambda api, r: {})
 
 
 def _run(argv):
@@ -171,3 +173,69 @@ def test_freeze_status_loads_osc_config_before_obs_calls(monkeypatch):
     _run(["-A", "https://cli.example", "-R", "r", "project", "freeze-status"])
     assert calls == ["https://cli.example"]
     assert seen == ["https://loaded.example"]
+
+
+def _shared(monkeypatch, holders):
+    monkeypatch.setattr(unit_freeze, "unit_obs_projects", lambda u, r: [f"r:{u}"])
+    monkeypatch.setattr(
+        unit_freeze, "shared_obs_projects", lambda units, r: ["r:ppg:common:deps"]
+    )
+    monkeypatch.setattr(
+        unit_freeze,
+        "shared_holders",
+        lambda api, r: {"r:ppg:common:deps": ("frozen", holders)},
+    )
+    calls = []
+    monkeypatch.setattr(
+        unit_freeze,
+        "apply_freeze",
+        lambda api, prjs, frozen, dry: calls.append((list(prjs), frozen, dry))
+        or [(p, "changed") for p in prjs],
+    )
+    return calls
+
+
+def test_freeze_puts_shared_first(monkeypatch, capsys):
+    calls = _shared(monkeypatch, [])
+    _run(["-R", "r", "project", "freeze", "ppg:staging:18", "ppg:staging:17"])
+    assert calls == [
+        (["r:ppg:common:deps", "r:ppg:staging:18", "r:ppg:staging:17"], True, False)
+    ]
+    assert "r:ppg:common:deps  frozen" in capsys.readouterr().out
+
+
+def test_unfreeze_keeps_shared_held_by_other_unit(monkeypatch, capsys):
+    calls = _shared(monkeypatch, ["ppg:staging:17", "ppg:staging:18"])
+    _run(["-R", "r", "project", "unfreeze", "ppg:staging:18"])
+    assert calls == [(["r:ppg:staging:18"], False, False)]
+    assert (
+        "r:ppg:common:deps  kept frozen (held by ppg:staging:17)"
+        in capsys.readouterr().out
+    )
+
+
+def test_unfreeze_releases_shared_when_last(monkeypatch, capsys):
+    calls = _shared(monkeypatch, ["ppg:staging:17", "ppg:staging:18"])
+    _run(
+        [
+            "-R",
+            "r",
+            "project",
+            "unfreeze",
+            "ppg:staging:18",
+            "ppg:staging:17",
+            "--dry-run",
+        ]
+    )
+    assert calls == [
+        (["r:ppg:staging:18", "r:ppg:staging:17"], False, True),
+        (["r:ppg:common:deps"], False, True),
+    ]
+    assert "r:ppg:common:deps  unfrozen" in capsys.readouterr().out
+
+
+def test_unfreeze_shared_absent_on_obs_is_released(monkeypatch):
+    calls = _shared(monkeypatch, [])
+    monkeypatch.setattr(unit_freeze, "shared_holders", lambda api, r: {})
+    _run(["-R", "r", "project", "unfreeze", "ppg:staging:18"])
+    assert calls[1] == (["r:ppg:common:deps"], False, False)
