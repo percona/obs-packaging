@@ -4,11 +4,13 @@
 A unit is frozen when its OBS projects (the unit root and its bundled
 children) carry ``rebuild="local"`` on all ``<repository>`` elements of the
 project meta.  This module only reads and writes that marker and resolves
-which OBS projects make up a unit.
+which OBS projects make up a unit, plus the shared projects (members of no
+unit) a unit aggregates binaries from.
 """
 
 import urllib.error
 import xml.etree.ElementTree as ET
+from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -21,7 +23,7 @@ from .common import (
     load_project_yaml,
 )
 from .obs_api import _edit_project_meta
-from .release_scope import list_release_units
+from .release_scope import aggregate_source_projects, list_release_units
 
 REBUILD_FROZEN = "local"
 
@@ -158,19 +160,94 @@ def frozen_or_partial(states: "dict[str, str]") -> "set[str]":
     return {prj for prj, state in states.items() if state in REBUILD_LOCAL_STATES}
 
 
+def _obs_name(project_id: str, rootprj: str, root: Path) -> str:
+    """OBS name of the local project *project_id*: ``name:`` or ``rootprj:id``."""
+    yaml_path = root.joinpath(*project_id.split(":"), "project.yaml")
+    return load_project_yaml(yaml_path).get("name") or f"{rootprj}:{project_id}"
+
+
+def shared_projects_by_unit(
+    root: Path = REPO_ROOT, *, units: "list[dict] | None" = None
+) -> "dict[str, set[str]]":
+    """``{unit: project ids it aggregates from that belong to no release unit}``.
+
+    *units* is a ``list_release_units()`` result; listed here when None.
+    """
+    if units is None:
+        units = list_release_units(root)
+    members = {m for u in units for m in u["members"]}
+    return {
+        u["unit"]: aggregate_source_projects(
+            root.joinpath(*u["unit"].split(":")), u["unit"], root
+        )
+        - members
+        for u in units
+    }
+
+
+def shared_obs_projects(
+    units: "Iterable[str]", rootprj: str, root: Path = REPO_ROOT
+) -> "list[str]":
+    """Sorted OBS names of the shared projects of *units* (tree only, no OBS)."""
+    by_unit = shared_projects_by_unit(root)
+    ids = {pid for unit in units for pid in by_unit[unit]}
+    return sorted(_obs_name(pid, rootprj, root) for pid in ids)
+
+
+def shared_holders(
+    apiurl: str, rootprj: str, root: Path = REPO_ROOT
+) -> "dict[str, tuple[str, list[str]]]":
+    """``{shared OBS project: (freeze_state, units holding it)}``.
+
+    A holder is a unit that aggregates from the project and has an OBS
+    project in ``REBUILD_LOCAL_STATES``; the units are sorted.  Projects
+    absent on OBS are omitted.  OBS is read once for everything.
+    """
+    listed = list_release_units(root)
+    names = {u["unit"] for u in listed}
+    unit_projects = {
+        unit: unit_obs_projects(unit, rootprj, root, units=names) for unit in names
+    }
+    shared = shared_projects_by_unit(root, units=listed)
+    shared_names = {
+        pid: _obs_name(pid, rootprj, root) for ids in shared.values() for pid in ids
+    }
+    states = frozen_projects(
+        apiurl,
+        sorted(
+            {p for projects in unit_projects.values() for p in projects}
+            | set(shared_names.values())
+        ),
+    )
+    out: "dict[str, tuple[str, list[str]]]" = {}
+    for pid, name in shared_names.items():
+        if name not in states:
+            continue
+        holders = sorted(
+            unit
+            for unit, ids in shared.items()
+            if pid in ids
+            and any(states.get(p) in REBUILD_LOCAL_STATES for p in unit_projects[unit])
+        )
+        out[name] = (states[name], holders)
+    return out
+
+
 def release_unit_states(
     apiurl: str, rootprj: str, root: Path = REPO_ROOT
 ) -> "dict[str, str]":
-    """``{project: freeze_state}`` of every OBS project of every release unit.
+    """``{project: freeze_state}`` of every OBS project of every release unit
+    and of every shared project a unit aggregates from.
 
     The tree is listed once; projects absent on OBS are omitted.
     """
-    units = {u["unit"] for u in list_release_units(root)}
-    projects = sorted(
-        {
-            prj
-            for unit in units
-            for prj in unit_obs_projects(unit, rootprj, root, units=units)
-        }
-    )
-    return frozen_projects(apiurl, projects)
+    listed = list_release_units(root)
+    units = {u["unit"] for u in listed}
+    projects = {
+        prj
+        for unit in units
+        for prj in unit_obs_projects(unit, rootprj, root, units=units)
+    }
+    for ids in shared_projects_by_unit(root, units=listed).values():
+        projects.update(_obs_name(pid, rootprj, root) for pid in ids)
+    return frozen_projects(apiurl, sorted(projects))

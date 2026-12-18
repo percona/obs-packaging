@@ -156,6 +156,90 @@ def _unit_tree(tmp_path):
         (d / "pkg" / "package.yaml").write_text("{}\n")
 
 
+def _aggregate(pkg, project_id):
+    (pkg / "obs").mkdir(parents=True)
+    (pkg / "package.yaml").write_text("{}\n")
+    (pkg / "obs" / "_aggregate").write_text(
+        "<aggregatelist>"
+        f'<aggregate project="${{OBS_ROOTPRJ}}:{project_id}">'
+        "<package>etcd</package></aggregate></aggregatelist>"
+    )
+
+
+def _shared_tree(tmp_path):
+    """Units 17, 18 (+containers) and common:tools; ppg:common:deps is shared."""
+    for unit in ("ppg/staging/17", "ppg/staging/18"):
+        d = tmp_path / unit
+        (d / "containers").mkdir(parents=True)
+        (d / "project.yaml").write_text("title: t\n")
+        (d / "containers" / "project.yaml").write_text("title: t\n")
+        _aggregate(d / "pkg-deps", "ppg:common:deps")
+        _aggregate(d / "pkg-tools", "ppg:staging:common:tools")
+    deps = tmp_path / "ppg/common/deps"
+    deps.mkdir(parents=True)
+    (deps / "project.yaml").write_text("title: t\n")
+    common = tmp_path / "ppg/staging/common"
+    (common / "tools" / "etcd").mkdir(parents=True)
+    (common / "project.yaml").write_text("title: t\n")
+    (common / "tools" / "project.yaml").write_text("title: t\n")
+    (common / "tools" / "etcd" / "package.yaml").write_text("{}\n")
+
+
+def test_shared_projects_by_unit_excludes_units(tmp_path):
+    _shared_tree(tmp_path)
+    got = uf.shared_projects_by_unit(tmp_path)
+    assert got["ppg:staging:18"] == {"ppg:common:deps"}
+    assert got["ppg:staging:17"] == {"ppg:common:deps"}
+    assert got["ppg:staging:common:tools"] == set()
+
+
+def test_shared_obs_projects_union_and_name_override(tmp_path):
+    _shared_tree(tmp_path)
+    assert uf.shared_obs_projects(
+        ["ppg:staging:18", "ppg:staging:17"], "r", tmp_path
+    ) == ["r:ppg:common:deps"]
+    (tmp_path / "ppg/common/deps/project.yaml").write_text("name: custom:deps\n")
+    assert uf.shared_obs_projects(["ppg:staging:18"], "r", tmp_path) == ["custom:deps"]
+
+
+def test_release_unit_states_includes_shared(tmp_path, monkeypatch):
+    _shared_tree(tmp_path)
+    read = []
+    monkeypatch.setattr(
+        uf,
+        "frozen_projects",
+        lambda apiurl, projects: read.append(list(projects)) or {},
+    )
+    uf.release_unit_states("api", "r", root=tmp_path)
+    assert len(read) == 1 and "r:ppg:common:deps" in read[0]
+    assert read[0] == sorted(read[0])
+
+
+def test_shared_holders(tmp_path, monkeypatch):
+    _shared_tree(tmp_path)
+    states = {
+        "r:ppg:common:deps": "frozen",
+        "r:ppg:staging:18": "unfrozen",
+        "r:ppg:staging:18:containers": "partial",
+        "r:ppg:staging:17": "unfrozen",
+        "r:ppg:staging:17:containers": "unfrozen",
+    }
+    monkeypatch.setattr(
+        uf,
+        "frozen_projects",
+        lambda apiurl, projects: {p: states[p] for p in projects if p in states},
+    )
+    assert uf.shared_holders("api", "r", tmp_path) == {
+        "r:ppg:common:deps": ("frozen", ["ppg:staging:18"])
+    }
+
+
+def test_shared_holders_omits_absent(tmp_path, monkeypatch):
+    _shared_tree(tmp_path)
+    monkeypatch.setattr(uf, "frozen_projects", lambda apiurl, projects: {})
+    assert uf.shared_holders("api", "r", tmp_path) == {}
+
+
 def test_unit_obs_projects_with_listed_units_does_not_list(tmp_path, monkeypatch):
     _unit_tree(tmp_path)
     monkeypatch.setattr(
