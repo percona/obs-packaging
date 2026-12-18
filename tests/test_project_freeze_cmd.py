@@ -241,6 +241,20 @@ def test_unfreeze_shared_absent_on_obs_is_released(monkeypatch):
     assert calls[1] == (["r:ppg:common:deps"], False, False)
 
 
+def test_unfreeze_held_shared_that_is_not_frozen(monkeypatch, capsys):
+    calls = _shared(monkeypatch, ["ppg:staging:17"])
+    monkeypatch.setattr(
+        unit_freeze,
+        "shared_holders",
+        lambda api, r: {"r:ppg:common:deps": ("unfrozen", ["ppg:staging:17"])},
+    )
+    _run(["-R", "r", "project", "unfreeze", "ppg:staging:18"])
+    out = capsys.readouterr().out
+    assert calls == [(["r:ppg:staging:18"], False, False)]
+    assert "r:ppg:common:deps  already unfrozen" in out
+    assert "kept frozen" not in out
+
+
 def test_freeze_status_lists_held_shared(monkeypatch, capsys):
     _status_setup(monkeypatch, {"r:ppg:staging:18": "frozen"})
     monkeypatch.setattr(
