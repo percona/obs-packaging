@@ -2242,7 +2242,7 @@ def _propagate_after_push(
         states = unit_freeze.release_unit_states(apiurl, args.rootprj)
     except (Exception, SystemExit) as exc:
         raise _PropagationError(
-            "reading the freeze state of the release units", exc
+            "reading the freeze state of the release units and shared projects", exc
         ) from exc
     frozen = unit_freeze.frozen_or_partial(states)
 

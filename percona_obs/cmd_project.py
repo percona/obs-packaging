@@ -164,7 +164,7 @@ def _resolve_aggregate_source(
     """Return (local_project_id, pkg_name) for the first resolvable local aggregate.
 
     Returns None for external aggregates or unparseable files.
-    local_project_id uses colon notation (e.g. 'ppg:common:deps:build').
+    local_project_id uses colon notation (e.g. 'common:deps:build').
     ``%!{OBS_PROJECT_TIER}`` in the project is the tier of *aggregate_file* as
     given (``<product>/<tier>/…``, see ``common.inject_computed_macros``).
     """
