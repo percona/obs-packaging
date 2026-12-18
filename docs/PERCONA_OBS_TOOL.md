@@ -2109,12 +2109,15 @@ or without the other.
 - `<unit>` is a release unit root in the form `project release` takes
   (`ppg:staging:18`, `ppg:staging:17:extras`). Anything that is not a unit
   root is an error before any project is changed.
-- `freeze` and `unfreeze` print one line per project of the unit and of its shared projects, with the
-  full OBS project name: `frozen`, `already frozen`, `unfrozen`,
-  `already unfrozen`, or `absent` (the project does not exist on this
-  instance, which builds only a slice of the tree). Both are idempotent.
-  Each write is re-read, and the command fails if the state is not what was
-  asked for. `--dry-run` prints the same lines without writing.
+- `freeze` and `unfreeze` print one line per project of the unit and of its
+  shared projects, with the full OBS project name: `frozen`,
+  `already frozen`, `unfrozen`, `already unfrozen`, or `absent` (the project
+  does not exist on this instance, which builds only a slice of the tree).
+  `unfreeze` also prints `kept frozen (held by <unit>, ...)` for a shared
+  project that another frozen unit still holds, and `already unfrozen` for a
+  held shared project that is not frozen. `freeze` and `unfreeze` are
+  idempotent. Each write is re-read, and the command fails if the state is not
+  what was asked for. `--dry-run` prints the same lines without writing.
 - `freeze-status` prints one line per unit that is frozen, and
   `<unit> (partial)` for a unit with some but not all projects frozen, then
   one line per frozen shared project (see Shared projects below).
@@ -2136,8 +2139,11 @@ The shared projects of a unit are the local projects named in the
 `obs/_aggregate` files of its packages (unit root and bundled children) that
 have a `project.yaml` in the tree and are not a member of any release unit.
 Today these are `ppg:common:deps` and `ppg:common:deps:postgis` for every PG
-major (`ppg:staging:14` to `19`), plus `ppg:common:deps:build` for
-`ppg:staging:18` and `ppg:staging:19`. The units `16:extras`, `17:extras`,
+major (`ppg:staging:14` to `19`), plus `common:deps:build` for
+`ppg:staging:18` and `ppg:staging:19`. `common:deps:build` is the
+cross-product toolchain project (compilers and language toolchains), not a
+ppg-only project, so freezing `ppg:staging:18` or `19` holds its base-update
+rebuilds too. The units `16:extras`, `17:extras`,
 `18:extras`, `16:tde`, `common:tools`, `common:upgrade` and
 `common:upgrade:extras` have none. `ppg:staging:common:tools` is aggregated by
 the majors but is a release unit, so its own freeze owns it.
@@ -2152,8 +2158,8 @@ never count.
 ```sh
 # Freeze two majors: the shared projects first, each once.
 ./percona-obs -P labsmain project freeze ppg:staging:17 ppg:staging:18
+#   isv:percona:common:deps:build  frozen
 #   isv:percona:ppg:common:deps  frozen
-#   isv:percona:ppg:common:deps:build  frozen
 #   isv:percona:ppg:common:deps:postgis  frozen
 #   isv:percona:ppg:staging:17  frozen
 #   ...
@@ -2169,10 +2175,14 @@ never count.
 ./percona-obs -P labsmain project unfreeze ppg:staging:18
 #   isv:percona:ppg:staging:18  unfrozen
 #   ...
+#   isv:percona:common:deps:build  unfrozen
 #   isv:percona:ppg:common:deps  unfrozen
-#   isv:percona:ppg:common:deps:build  unfrozen
 #   isv:percona:ppg:common:deps:postgis  unfrozen
 ```
+
+Units that were frozen before this behaviour existed do not have their shared
+projects frozen. Run `freeze` on them again (through the OBS Freeze workflow
+for production) to pick the shared projects up.
 
 The project names above show the default root; the real lines carry the OBS
 project names of the profile in use.
@@ -2189,18 +2199,28 @@ cannot race on the holder check.
 Consequences:
 
 - While any major is frozen, `ppg:common:deps`, `ppg:common:deps:postgis` (and
-  `ppg:common:deps:build` while 18 or 19 is frozen) get no base-update
+  `common:deps:build` while 18 or 19 is frozen) get no base-update
   rebuilds. `ppg:devel:*` builds against the same frozen copies.
 - The last unfreeze starts the postponed rebuilds of the shared projects
   together with those of the unit.
 - A source push to a frozen shared project still builds. `sync push` and
   `build propagate` trigger its dependents inside it and the aggregates in
-  frozen units, in stages, like for a frozen unit project.
+  frozen units, in stages, like for a frozen unit project. While a shared
+  project is frozen, propagation (`sync push`, `build propagate`) also reads
+  its dependency data; when that data cannot be fetched it falls back to
+  triggering every package of the frozen projects involved, which for
+  `ppg:common:deps` and `common:deps:build` is a large rebuild.
 - Projects reached only through repository paths are not frozen
   (`ppg:common:deps:tarballs`, `ppg:common:deps:runtime`). Open observation
   from 2026-12-18: `percona-postgresql-tarball` rebuilt in the `ssl3.5`
   repository of frozen `:tarballs` projects after changes in such path
   projects; the cause is not established and a labs reproduction is pending.
+
+**Shared project the tool no longer tracks.** Shared projects are derived from
+the current tree. If the last `_aggregate` reference to a frozen shared project
+is removed from the tree, no command lists or unfreezes it any more. A
+maintainer recovers by removing `rebuild="local"` from its repositories with
+`osc meta prj -e <project>` on each instance.
 
 ### Workflow
 

@@ -813,7 +813,7 @@ def propagate(
     ``release_unit_states`` result when the caller already has it.  A
     partly frozen project counts as frozen: its ``rebuild="local"``
     repositories skip dependency rebuilds too.  Does nothing, and queries no
-    dependency, when no release unit project is frozen, and fetches no
+    dependency, when no release unit or shared project is frozen, and fetches no
     dependency data when no seed can reach a frozen project.
 
     *profile* and *env_overrides* (the ``-P`` and ``-e`` values of this run)

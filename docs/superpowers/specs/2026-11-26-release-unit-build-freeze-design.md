@@ -249,7 +249,10 @@ the `obs/_aggregate` files of its packages (the unit root and its bundled
 children) that have a `project.yaml` in the tree and are not a member of any
 release unit. With the current tree these are `ppg:common:deps` and
 `ppg:common:deps:postgis` for every PG major (`ppg:staging:14` to `19`), plus
-`ppg:common:deps:build` for `ppg:staging:18` and `ppg:staging:19`. The units
+`common:deps:build` for `ppg:staging:18` and `ppg:staging:19`.
+`common:deps:build` is the cross-product toolchain project (compilers and
+language toolchains), not a ppg-only project, so freezing `ppg:staging:18` or
+`19` holds its base-update rebuilds too. The units
 `ppg:staging:16:extras`, `17:extras`, `18:extras`, `16:tde`, `common:tools`,
 `common:upgrade` and `common:upgrade:extras` have none. `ppg:staging:common:tools`
 is aggregated by the majors but is a release unit itself, so its own freeze
@@ -286,7 +289,7 @@ the aggregates in frozen units are triggered in stages.
 **Consequences and limits.**
 
 - While any major is frozen, `ppg:common:deps` and `ppg:common:deps:postgis`
-  (and `ppg:common:deps:build` while 18 or 19 is frozen) get no base-update
+  (and `common:deps:build` while 18 or 19 is frozen) get no base-update
   rebuilds. `ppg:devel:*` builds against the same frozen copies.
 - The last unfreeze starts the postponed rebuilds of the shared projects
   together with those of the unit.
@@ -355,9 +358,14 @@ text above disagree, this section describes the code.
   `build propagate` takes `<obs_project>/<package>` arguments with full OBS
   project names. The recovery command printed in logs carries the profile and
   the resolved `-A`/`-R`.
-- **Known gap.** Shared aggregate sources (5.9) are frozen with the units, so
-  their rebuilds no longer reach a frozen unit. A project that a unit reaches
-  only through repository paths is still not frozen.
+- **Known gap.** A frozen unit that aggregates from a project that is not
+  also one of its repository paths is not triggered when that project is
+  rebuilt indirectly. The gap is closed for shared projects (5.9), because
+  they are now frozen together with the unit. It remains for an aggregate
+  source that is itself a release unit and is not frozen (the majors aggregate
+  from `ppg:staging:common:tools`): freeze that unit too when it must not
+  move. Projects reached only through repository paths are not frozen by this
+  rule.
 - **Not done.** Rebuilds the tool triggers are not listed in the sync report.
   Release projects created from a frozen unit carry a copied `rebuild`
   attribute; builds are disabled there, so it has no effect.

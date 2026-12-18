@@ -189,7 +189,7 @@ def test_freeze_state_read_failure_names_the_step(spy, monkeypatch, capsys):
         )
     out = capsys.readouterr().out
     assert (
-        "error: reading the freeze state of the release units failed: "
+        "error: reading the freeze state of the release units and shared projects failed: "
         "meta read error" in out
     )
     assert "propagating" not in out
