@@ -3482,9 +3482,12 @@ def cmd_project_freeze(args: argparse.Namespace) -> None:
     holders = unit_freeze.shared_holders(apiurl, args.rootprj)
     release: "list[str]" = []
     for project in shared:
-        held = [u for u in holders.get(project, ("", []))[1] if u not in args.units]
-        if held:
+        state, holding = holders.get(project, ("", []))
+        held = [u for u in holding if u not in args.units]
+        if held and state in unit_freeze.REBUILD_LOCAL_STATES:
             print(f"{project}  kept frozen (held by {', '.join(held)})")
+        elif held:
+            print(f"{project}  {wording['unchanged']}")
         else:
             release.append(project)
     if release:
