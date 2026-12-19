@@ -92,7 +92,6 @@ License:	GPLv2+
 %endif
 Source0:	percona-postgis-%{version}.tar.gz
 Source2:        postgis.pdf
-Source4:	%{sname}%{postgissomajorversion}-filter-requires-perl-Pg.sh
 # PERCONA: PGDG's GEOS 3.15 support for 3.5.7 (stable-3.5 !445 + !465; ST_Split
 # of a line by points). Inert below GEOS 3.15. Drop with PostGIS 3.5.8.
 Patch0:		postgis35-3.5.7-geos315-backport.patch
@@ -260,7 +259,11 @@ Provides:	%{sname}2_%{pgmajorversion}-utils => %{postgismajorversion}.0
 The %{name}-utils package provides the utilities for PostGIS.
 %endif
 
-%global __perl_requires %{SOURCE4}
+# Drop the auto-generated perl(Pg) requirement, as PGDG does. Filter
+# inside rpm rather than wrapping perl.req in a script: a source file is not
+# executable in the build root, so the wrapper never ran, and rpm writing the
+# file list to the dead generator killed rpmbuild intermittently ("Broken pipe").
+%global __requires_exclude ^perl\\(Pg\\)
 
 %if %llvm
 %package llvmjit
