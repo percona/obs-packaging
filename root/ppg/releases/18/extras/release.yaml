@@ -2,4 +2,6 @@ project: ppg:staging:18:extras
 releases:
 - source_commit: 1982a48bab0a660989f1eb0501666d8c691fb4e7
   tag: ppg/extras-18.7-2
+- source_commit: 609260353d53338f52598d5b530285657d328760
+  tag: ppg/extras-18.7-3
 repository: ${PERCONA_OBS_PACKAGING_REPO}

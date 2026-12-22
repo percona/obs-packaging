@@ -2,4 +2,6 @@ project: ppg:staging:common:upgrade:extras
 releases:
 - source_commit: 6367f90849ced78a0076fee5db6e8d2081d25b37
   tag: ppg/common-upgrade-extras-1
+- source_commit: 609260353d53338f52598d5b530285657d328760
+  tag: ppg/common-upgrade-extras-2
 repository: ${PERCONA_OBS_PACKAGING_REPO}

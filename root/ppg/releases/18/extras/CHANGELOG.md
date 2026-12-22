@@ -4,6 +4,48 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [extras-18.7-3] - 2026-12-22
+
+### Changed
+#### Version updates
+- percona-distribution-postgresql-custom [container image]: update image extras-18.7-2 → extras-18.7-3
+  - [ubi9] removed: boost-serialization
+  - [ubi9] updated: curl 8.23.0 → 8.24.0
+  - [ubi9] updated: libcurl 8.23.0 → 8.24.0
+
+#### Packaging updates
+- percona-postgresql: 18.7-3 → 18.7-8
+  - percona-postgresql (rpm): provide arch-qualified -libs name ([#332](https://github.com/percona/obs-packaging/pull/332))
+  - PG-2969 Remove runtime dependency curl from server packages as it was leftover from call-home.sh script changes ([#372](https://github.com/percona/obs-packaging/pull/372))
+  - PG-2991 Curl provided in ppg-* repo replaces the system curl/libcurl on a plain dnf update ([#369](https://github.com/percona/obs-packaging/pull/369))
+  - PG-2992 Add epoch to PG minor-version in extensions spec wherever applicable. ([#368](https://github.com/percona/obs-packaging/pull/368))
+  - PG-3013 percona-postgresql rpm: keep plperl.so's rpath to perl CORE on SUSE ([#402](https://github.com/percona/obs-packaging/pull/402))
+
+### Security
+- Go toolchain 1.26.11 → 1.26.12 (rebuilds of etcd, gosu, percona-telemetry-agent): fixes no CVE ids
+  published, plus security fixes in none (https://go.dev/doc/devel/release)
+- percona-distribution-postgresql-custom [container image]: fixes 16 HIGH CVEs
+  - [ubi9] dbus 1:1.12.20-10.el9 (fix: 1:1.12.20-10.el9_9.1): CVE-2026-143951
+  - [ubi9] dbus-common 1:1.12.20-10.el9 (fix: 1:1.12.20-10.el9_9.1): CVE-2026-143951
+  - [ubi9] dbus-libs 1:1.12.20-10.el9 (fix: 1:1.12.20-10.el9_9.1): CVE-2026-143951
+  - [ubi9] expat 2.5.0-9.el9_9.8 (fix: 2.5.0-9.el9_9.11): CVE-2026-137992
+  - [ubi9] glibc 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi9] glibc-common 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi9] glibc-devel 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi9] glibc-gconv-extra 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi9] glibc-headers 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi9] glibc-langpack-en 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi9] glibc-minimal-langpack 2.34-290.el9_9 (fix: 2.34-290.el9_9.2): CVE-2026-136270
+  - [ubi9] json-glib 1.6.6-1.el9 (fix: 1.6.6-1.el9_9.1): CVE-2026-120194
+  - [ubi9] libzstd 1.5.5-1.el9 (fix: 1.5.5-1.el9_9.1): CVE-2026-124851
+  - [ubi9] openssl 1:3.5.9-1.el9_9 (fix: 1:3.5.10-1.el9_9): CVE-2026-107494, CVE-2026-124709
+  - [ubi9] openssl-libs 1:3.5.9-1.el9_9 (fix: 1:3.5.10-1.el9_9): CVE-2026-107494, CVE-2026-124709
+  - [ubi9] python3 3.9.25-16.el9_9 (fix: 3.9.25-17.el9_9.1): CVE-2026-82049
+  - [ubi9] python3-libs 3.9.25-16.el9_9 (fix: 3.9.25-17.el9_9.1): CVE-2026-82049
+  - [ubi9] sqlite-libs 3.34.1-11.el9_8 (fix: 3.34.1-12.el9_9): CVE-2026-119373, CVE-2026-119379, CVE-2026-119586
+  - [ubi9] stdlib v1.27.3 (fix: 1.26.12, 1.27.5): CVE-2026-97044, CVE-2026-97048, CVE-2026-97049, CVE-2026-97053
+  - [ubi9] stdlib v1.27.3 (fix: 1.27.5): CVE-2026-97050
+
 ## [extras-18.7-2] - 2026-11-23
 
 ### Added
