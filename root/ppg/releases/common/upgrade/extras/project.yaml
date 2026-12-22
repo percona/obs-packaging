@@ -4,8 +4,8 @@ debuginfo:
   RockyLinux_8: true
   RockyLinux_9: true
   RockyLinux_9.6: true
-  openSUSE_Leap_16: true
-  openSUSE_Tumbleweed: true
+  SLE_15_SP7: true
+  SLE_16: true
 description: 'Release project for ppg:staging:common:upgrade:extras (OBS project ppg:releases:common:upgrade:extras).
 
   Binaries are populated by osc release and builds are disabled.
@@ -22,6 +22,12 @@ project-config: '# --- from root/project.yaml ---
   # tier''s subprojects.yaml); the tool concatenates them and marks each block
 
   # with a "# --- from <file> ---" header.  See root/README.md.
+
+  # Only acts under rebuild="local" (a frozen unit): _aggregate packages stop
+
+  # re-copying when their source package rebuilds.
+
+  BuildFlags: aggregate-checklocal
 
   %if "%_repository" == "RockyLinux_8" || "%_repository" == "UBI_8"
 
@@ -110,40 +116,6 @@ project-config: '# --- from root/project.yaml ---
   %endif
 
 
-  %if "%_repository" == "Debian_12"
-
-  # ppg:common:deps/curl builds libcurl4t64 (curl 8.23.0), which takes over
-
-  # the distro libcurl4 here through "Provides: libcurl4". Both then satisfy
-
-  # libcurl4 dependencies (e.g. llvm-21''s) and OBS reports "have choice";
-
-  # prefer the Percona build. Harmless where it is not in the path. (Not on
-
-  # Ubuntu: ppg:common:deps/curl is not built there.)
-
-  Prefer: libcurl4t64
-
-  %endif
-
-
-  %if "%_repository" == "openSUSE_Leap_16"
-
-  # openSUSE:Backports:SLE-16.0 ships LLVM 21 and shadows the SLFO llvm/clang
-
-  # meta packages and clang-tools, but the Leap prjconf still lists only the
-
-  # SLFO compilers (clang15 clang17 clang19) as /usr/bin/clang providers, so
-
-  # clang-tools 21 is unresolvable ("have choice for /usr/bin/clang"). A
-
-  # FileProvides line replaces the inherited one for the same path.
-
-  FileProvides: /usr/bin/clang clang21
-
-  %endif
-
-
   %if "%_repository" == "Debian_12" || "%_repository" == "Debian_13" || "%_repository"
   == "Ubuntu_22.04" || "%_repository" == "Ubuntu_24.04"
 
@@ -209,6 +181,22 @@ project-config: '# --- from root/project.yaml ---
   %if "%_repository" == "Ubuntu_26.04"
 
   Release: <CI_CNT>.<B_CNT>.resolute
+
+  %endif
+
+  # SLE 15 and SLE 16 builds of a package must differ in file name and version
+
+  # (PGDG does the same), so the SLE 16 repository gets its own release suffix.
+
+  %if "%_repository" == "SLE_16"
+
+  Release: <CI_CNT>.<B_CNT>.sles16
+
+  %endif
+
+  %if "%_repository" == "SLE_15_SP7"
+
+  Release: <CI_CNT>.<B_CNT>.sles15
 
   %endif
 
@@ -321,7 +309,7 @@ project-config: '# --- from root/project.yaml ---
   %endif
 
 
-  %if "%_repository" == "openSUSE_Tumbleweed" || "%_repository" == "openSUSE_Leap_16"
+  %if "%_repository" == "SLE_16"
 
   # percona-postgresqlNN-server conflicts with the SUSE postgresql-server and
 
@@ -468,15 +456,15 @@ repositories:
 - archs:
   - x86_64
   - aarch64
-  name: openSUSE_Tumbleweed
+  name: SLE_16
   paths:
-  - project: openSUSE:Tumbleweed
+  - project: SUSE:SLFO:1.2
     repository: standard
 - archs:
   - x86_64
   - aarch64
-  name: openSUSE_Leap_16
+  name: SLE_15_SP7
   paths:
-  - project: openSUSE:Leap:16.0
+  - project: SUSE:SLE-15-SP7:Update
     repository: standard
 title: ppg releases common:upgrade:extras
