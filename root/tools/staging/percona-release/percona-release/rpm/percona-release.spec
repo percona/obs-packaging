@@ -32,7 +32,7 @@ Vendor:       Percona, LLC
 %{__install} -D -m 0644 rpm/RPM-GPG-KEY-Percona %{buildroot}%{_sysconfdir}/pki/rpm-gpg/RPM-GPG-KEY-Percona
 
 %files
-%defattr(-, root, root, 0644)
+%defattr(-, root, root, 0755)
 %license LICENSE
 %if 0%{?suse_version}
 # RHEL's release package owns these directories; on SUSE no package does.
