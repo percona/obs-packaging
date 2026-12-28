@@ -138,7 +138,7 @@ Requires:	libgmp10
 %else
 Requires:	gmp
 %endif
-BuildRequires:	proj%{projmajorversion}-devel >= %{projfullversion} flex
+BuildRequires:	proj%{projmajorversion}-devel >= %{projfullversion} flex bison
 %if 0%{?suse_version}
 BuildRequires:	libjson-c-devel
 %else

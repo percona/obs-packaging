@@ -10,6 +10,22 @@ export DH_OPTIONS
 # Enable hardening build flags
 export DEB_BUILD_MAINT_OPTIONS=hardening=+all
 
+# PostGIS master's raster2pgsql (raster/loader/rtloader_hdr.c) assumes newer
+# GDAL and libheif than the oldest distributions ship:
+# - GDT_UInt64 only exists in GDAL >= 3.5 (Ubuntu 22.04 has 3.4). A band can
+#   never have that type on an older GDAL, so alias it to the neighbouring
+#   comparison.
+# - heif_image_handle_release_auxiliary_type() is the libheif >= 1.16 name of
+#   heif_image_handle_free_auxiliary_types() (same signature; Debian 12 has
+#   1.15, Ubuntu 22.04 has 1.12).
+ifeq ($(shell pkg-config --atleast-version=3.5 gdal && echo yes),)
+DEB_CPPFLAGS_MAINT_APPEND += -DGDT_UInt64=GDT_UInt32
+endif
+ifeq ($(shell pkg-config --atleast-version=1.16 libheif && echo yes),)
+DEB_CPPFLAGS_MAINT_APPEND += -Dheif_image_handle_release_auxiliary_type=heif_image_handle_free_auxiliary_types
+endif
+export DEB_CPPFLAGS_MAINT_APPEND
+
 # Don't fail when d/control doesn't match template
 export PG_UPDATECONTROL=yes
 
@@ -56,6 +72,7 @@ COMMON_CONFIGURE_ARGS = --host=$(DEB_HOST_GNU_TYPE) \
 	--infodir=\$${prefix}/share/info \
 	--without-interrupt-tests \
 	--without-phony-revision \
+	--with-libheif \
 	--enable-lto
 
 NJOBS := -j1
