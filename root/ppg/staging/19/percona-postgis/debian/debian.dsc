@@ -13,6 +13,7 @@ Build-Depends:
  libcunit1-dev,
  libgdal-dev (>= 3.0),
  libgeos-dev (>= 3.6),
+ libheif-dev (>= 1.12),
  libproj-dev (>= 5.2.0),
  libsfcgal-dev (>= 1.3.1),
  libjson-c-dev | libjson0-dev (>= 0.9~),
