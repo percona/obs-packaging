@@ -54,11 +54,7 @@
 %{!?runselftest:%global runselftest 0}
 %{!?utils:%global	utils 1}
 %{!?shp2pgsqlgui:%global	shp2pgsqlgui 1}
-%if 0%{?suse_version} >= 1315
-%{!?raster:%global     raster 0}
-%else
 %{!?raster:%global     raster 1}
-%endif
 
 %if 0%{?fedora} >= 43 || 0%{?rhel} >= 9 || 0%{?suse_version} >= 1500
 %{!?sfcgal:%global	sfcgal 1}
@@ -541,6 +537,7 @@ fi
    %{pginstdir}/lib/bitcode/postgis_topology-%{postgissomajorversion}*.bc
    %{pginstdir}/lib/bitcode/postgis-%{postgissomajorversion}/*.bc
    %if %raster
+    %dir %{pginstdir}lib/bitcode/postgis_raster-%{postgissomajorversion}
     %{pginstdir}/lib/bitcode/postgis_raster-%{postgissomajorversion}*.bc
     %{pginstdir}/lib/bitcode/postgis_raster-%{postgissomajorversion}/*.bc
    %endif

@@ -59,11 +59,7 @@
 %else
 %{!?shp2pgsqlgui:%global	shp2pgsqlgui 1}
 %endif
-%if 0%{?suse_version} >= 1315
-%{!?raster:%global     raster 0}
-%else
 %{!?raster:%global     raster 1}
-%endif
 
 %if 0%{?fedora} >= 43 || 0%{?rhel} >= 8 || 0%{?suse_version} >= 1500
 %ifnarch ppc64 ppc64le
@@ -518,6 +514,7 @@ fi
 %{pginstdir}/lib/bitcode/postgis_topology-%{postgissomajorversion}*.bc
 %{pginstdir}/lib/bitcode/postgis-%{postgissomajorversion}/*.bc
 %if %raster
+  %dir %{pginstdir}lib/bitcode/postgis_raster-%{postgissomajorversion}
   %{pginstdir}/lib/bitcode/postgis_raster-%{postgissomajorversion}*.bc
   %{pginstdir}/lib/bitcode/postgis_raster-%{postgissomajorversion}/*.bc
 %endif

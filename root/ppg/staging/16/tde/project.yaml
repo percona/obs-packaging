@@ -286,6 +286,14 @@ project-config: |
   Release: <CI_CNT>.<B_CNT>.sles15
   %endif
 
+  %if "%_repository" == "SLE_15_SP7"
+  # gdal313-libs (percona-postgis raster) needs libqhull_r.so.7, which both
+  # our libqhull_r and SUSE's libqhull7-7_2_0 provide ("have choice").
+  # Keep in sync with root/ppg/staging/subprojects.yaml (this project opts
+  # out of the inherited build configuration).
+  Prefer: libqhull_r
+  %endif
+
   # RPM dist tag in the release — keep in sync with the root project.yaml
   # (this project opts out of the inherited build configuration).
   %if "%_repository" == "RockyLinux_8" || "%_repository" == "RockyLinux_9" || "%_repository" == "RockyLinux_9.6" || "%_repository" == "RockyLinux_10"
