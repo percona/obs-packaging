@@ -67,3 +67,9 @@ project-config: |
   Ignore: postgresql-server
   Ignore: postgresql
   %endif
+
+  %if "%_repository" == "SLE_15_SP7"
+  # gdal313-libs (percona-postgis raster) needs libqhull_r.so.7, which both
+  # our libqhull_r and SUSE's libqhull7-7_2_0 provide ("have choice").
+  Prefer: libqhull_r
+  %endif
